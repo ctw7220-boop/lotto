@@ -691,7 +691,6 @@
       <div class="section-title">2. 후보 번호 입력 / 엑셀 붙여넣기 (중복 자동 제거)</div>
       <textarea id="numInput" placeholder="예: 34, 12, 27, 18, 45, 7, 13, 33, 1, 20, 40, 14, 3, 24, 39"></textarea>
       <div class="row-actions">
-        <button class="btn btn-secondary" id="applyBtn">로또볼 장전 (중복제거)</button>
       </div>
 
       <div class="winter-card">
@@ -766,11 +765,7 @@
         <strong id="infoSheetTitle" style="font-size:1.05rem; color:#fef08a;">01_단순출현빈도</strong>
         <span id="infoSummaryLine" style="font-size:0.78rem; color:#86efac; margin-left:10px;">data.json 기준</span>
       </div>
-      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-        <label class="btn btn-secondary" style="padding:5px 10px; font-size:0.74rem; cursor:pointer; display:inline-flex; align-items:center; gap:5px;">
-          <span>📂 data.json 불러오기</span>
-          <input type="file" id="infoJsonFileInput" accept=".json,application/json" style="display:none;" />
-        </label>
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">        
         <span id="infoRoundRangeBadge" class="badge">최신 회차순</span>
       </div>
     </div>
@@ -846,13 +841,13 @@ const TRACK_LEFT = 26;
 const TRACK_RIGHT = 684;
 const TRACK_W = TRACK_RIGHT - TRACK_LEFT;
 const TRACK_CX = (TRACK_LEFT + TRACK_RIGHT) / 2;
-const WORLD_H = 7800;
-const FINISH_Y = 7705;
+const WORLD_H = 8450;
+const FINISH_Y = 8355;
 
 const FINAL_LEFT_X = 252;
 const FINAL_RIGHT_X = 458;
 const FINAL_TOP_Y = 7270;
-const FINAL_BOT_Y = 7670;
+const FINAL_BOT_Y = 8320;
 
 let selectedSheetIndices = [0];
 let currentSheetName = SHEET_PRESETS[0].name;
@@ -1027,8 +1022,11 @@ function buildWinterXmasCourse() {
   addWall(FINAL_RIGHT_X, FINAL_TOP_Y, FINAL_RIGHT_X, FINAL_BOT_Y, 9, "#7dd3fc");
 
   spinners.push(
-    { x: TRACK_CX, y: 7405, len: 86, blades: 4, angle: 0.2, speed: 0.052, isFinalRotor: true },
-    { x: TRACK_CX, y: 7565, len: 84, blades: 2, angle: 1.1, speed: -0.058, isFinalRotor: true }
+    { x: TRACK_CX, y: 7415, len: 88, blades: 4, angle: 0.2, speed: 0.054, isFinalRotor: true },
+    { x: TRACK_CX, y: 7615, len: 86, blades: 2, angle: 1.1, speed: -0.060, isFinalRotor: true },
+    { x: TRACK_CX, y: 7815, len: 88, blades: 4, angle: 0.6, speed: 0.058, isFinalRotor: true },
+    { x: TRACK_CX, y: 8015, len: 86, blades: 2, angle: 2.0, speed: -0.064, isFinalRotor: true },
+    { x: TRACK_CX, y: 8205, len: 88, blades: 4, angle: 0.9, speed: 0.062, isFinalRotor: true }
   );
 }
 
@@ -1880,7 +1878,7 @@ function renderInfoWorkspace() {
   drawRows.forEach(r => {
     const tr = document.createElement("tr");
     const is3Plus = r.hitCount >= 3;
-    if (is3Plus) tr.classList.add("hit3-row");
+    //if (is3Plus) tr.classList.add("hit3-row");
 
     const tdRound = document.createElement("td");
     tdRound.textContent = r.roundText;
@@ -1893,9 +1891,11 @@ function renderInfoWorkspace() {
     r.ranks15.forEach(n => {
       const td = document.createElement("td");
       const numVal = Number(n);
-      if (numVal > 0 && r.drawNumsSet.has(numVal)) {
-        td.classList.add("hit-rank");
+      if (numVal > 0) {
         td.textContent = String(numVal);
+        if (r.drawNumsSet.has(numVal)) {
+          td.classList.add("hit-rank");
+        }
       } else {
         td.textContent = "";
       }
@@ -1957,22 +1957,6 @@ async function autoLoadLatestDataJson() {
   }
 }
 
-document.getElementById("infoJsonFileInput").addEventListener("change", (e) => {
-  const file = e.target.files && e.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    try {
-      const json = JSON.parse(String(reader.result || "{}"));
-      applyLoadedDataJson(json);
-      renderInfoWorkspace();
-    } catch (err) {
-      alert("JSON 파일을 읽는 중 오류가 발생했습니다: " + err.message);
-    }
-  };
-  reader.readAsText(file, "utf-8");
-});
-
 canvas.addEventListener("wheel", (e) => {
   e.preventDefault();
   manualCameraOverride = true;
@@ -2007,15 +1991,6 @@ document.getElementById("multiSheetCheck").addEventListener("change", (e) => {
   }
 });
 
-document.getElementById("applyBtn").onclick = () => {
-  const raw = document.getElementById("numInput").value;
-  const parsed = raw.split(/[^0-9]+/).filter(Boolean).map(Number);
-  currentSheetName = "직접입력";
-  document.getElementById("slipSheetLabel").textContent = "직접입력";
-  selectedSheetIndices = [];
-  syncSheetButtonStates();
-  loadNumbers(parsed);
-};
 
 document.getElementById("startBtn").onclick = () => {
   autoQueue = 0;
