@@ -1634,10 +1634,12 @@ function updateCameraAndHud(idleOnly) {
   const sortedByY = [...(activeBalls.length ? activeBalls : balls)].sort((a, b) => b.y - a.y);
   const leadY = sortedByY[0]?.y || 0;
 
-  if (!idleOnly && AUTO_TRACK_LEAD && !manualCameraOverride && !isDragging) {
+  if (!idleOnly && AUTO_TRACK_LEAD) {
+    manualCameraOverride = false;
     const targetY = leadY - VIEW_H * 0.46;
     const clamped = Math.max(0, Math.min(WORLD_H - VIEW_H, targetY));
-    cameraY += (clamped - cameraY) * 0.08;
+    const lerpFactor = isDragging ? 0.14 : 0.09;
+    cameraY += (clamped - cameraY) * lerpFactor;
   }
 }
 
@@ -2388,13 +2390,14 @@ async function initDataFiles() {
 
 canvas.addEventListener("wheel", (e) => {
   e.preventDefault();
-  manualCameraOverride = true;
-  cameraY = Math.max(0, Math.min(WORLD_H - VIEW_H, cameraY + e.deltaY * 0.95));
+  if (!isRunning) {
+    manualCameraOverride = true;
+    cameraY = Math.max(0, Math.min(WORLD_H - VIEW_H, cameraY + e.deltaY * 0.95));
+  }
 }, { passive: false });
 
 canvas.addEventListener("mousedown", (e) => {
   isDragging = true;
-  manualCameraOverride = true;
   dragStartY = e.clientY;
   dragStartCamY = cameraY;
 });
