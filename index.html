@@ -215,6 +215,42 @@
     color: #dcfce7;
     font-weight: 700;
   }
+  .exclude-sheet-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 5px;
+  }
+  .exclude-sheet-btn {
+    background: #081022;
+    color: #fde68a;
+    border: 1px dashed rgba(245, 158, 11, 0.55);
+    border-radius: 8px;
+    padding: 6px 8px;
+    font-size: 0.74rem;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .exclude-sheet-btn:hover {
+    border-color: #facc15;
+    background: #1b1911;
+  }
+  .exclude-sheet-btn.active {
+    background: linear-gradient(135deg, rgba(250, 204, 21, 0.24), rgba(239, 68, 68, 0.14));
+    border-style: solid;
+    border-color: #facc15;
+    color: #fef9c3;
+    font-weight: 800;
+  }
+  .exclude-hint {
+    font-size: 0.69rem;
+    color: #fde047;
+    margin-top: 5px;
+    line-height: 1.35;
+  }
   textarea {
     width: 100%;
     height: 60px;
@@ -705,6 +741,15 @@
       </div>
       <div class="sheet-grid" id="sheetGrid"></div>
 
+      <div class="section-title" style="margin-top:12px;">
+        <span>1-2. 제외수 낙하 순서 지연 (선택 시트 포함 번호 뒤로)</span>
+        <span style="font-size:0.69rem; color:#fde047;" id="excludeDeferBadge">선택 0개</span>
+      </div>
+      <div class="exclude-sheet-grid" id="excludeSheetGrid"></div>
+      <div class="exclude-hint" id="excludeDeferSummary">
+        제외수 시트를 선택하면 해당 시트에 포함된 번호일수록 낙하 순서가 뒤로 밀립니다.
+      </div>
+
       <div class="section-title">2. 후보 번호 입력 / 엑셀 붙여넣기 (중복 자동 제거)</div>
       <textarea id="numInput" placeholder="예: 34, 12, 27, 18, 45, 7, 13, 33, 1, 20, 40, 14, 3, 24, 39"></textarea>
       <div class="row-actions"></div>
@@ -889,6 +934,7 @@ let INCLUDE_STORE = {};  // 포함수 시트 데이터
 let EXCLUDE_STORE = {};  // 제외수 시트 데이터
 
 let selectedSheetIndices = [0];
+let selectedExcludeSheetNames = [];
 let currentSheetName = SHEET_PRESETS[0].name;
 let candidateList = [...SHEET_PRESETS[0].nums];
 let balls = [];
@@ -901,6 +947,20 @@ let snowflakes = [];
 let finishedBalls = [];
 let isRunning = false;
 let autoQueue = 0;
+let releaseQueue = [];
+let releaseCooldown = 0;
+const TUNNEL_LEFT = TRACK_LEFT + 28;
+const TUNNEL_RIGHT = TRACK_RIGHT - 28;
+const TUNNEL_TOP = 24;
+const TUNNEL_BOT = 104;
+const DROP_CHUTE_X = TRACK_CX;
+const DROP_CHUTE_HALF_W = 26;
+const DROP_CHUTE_BOT = 148;
+const CHUTE_X1 = TUNNEL_LEFT + 14;
+const CHUTE_Y1 = TUNNEL_TOP + 18;
+const CHUTE_X2 = TUNNEL_RIGHT - 14;
+const CHUTE_Y2 = TUNNEL_BOT - 14;
+const CHUTE_DROP_T = 0.50;
 let historyRecords = [];
 let simTime = 0;
 let cameraY = 0;
@@ -1183,38 +1243,145 @@ function loadNumbers(nums) {
   return true;
 }
 
+function getChutePoint(t) {
+  const clamped = Math.max(0, Math.min(1, t));
+  return {
+    x: CHUTE_X1 + (CHUTE_X2 - CHUTE_X1) * clamped,
+    y: CHUTE_Y1 + (CHUTE_Y2 - CHUTE_Y1) * clamped
+  };
+}
+
+function getSheetCandidateSetFromStore(sourceObj, sheetName) {
+  const numSet = new Set();
+  const rows = sourceObj && Array.isArray(sourceObj[sheetName]) ? sourceObj[sheetName] : [];
+  for (const r of rows) {
+    if (!r || typeof r !== "object") continue;
+    const vals = Object.values(r);
+    const firstStr = String(vals[0] ?? "").trim();
+    if (firstStr.includes("예측") || String(vals[1] ?? "").includes("후보 TOP 15")) {
+      for (let c = 2; c <= 16; c++) {
+        const n = Number(vals[c]);
+        if (Number.isInteger(n) && n >= 1 && n <= 45) numSet.add(n);
+      }
+      extractNumbersFromTextOrVal(vals[18]).forEach(n => numSet.add(n));
+    }
+  }
+  if (numSet.size === 0) {
+    const preset = SHEET_PRESETS.find(p => p.name === sheetName);
+    if (preset) preset.nums.forEach(n => numSet.add(n));
+  }
+  return numSet;
+}
+
+function getExcludeDeferScore(num) {
+  if (!selectedExcludeSheetNames.length) return 0;
+  let score = 0;
+  for (const sheetName of selectedExcludeSheetNames) {
+    const numSet = getSheetCandidateSetFromStore(EXCLUDE_STORE, sheetName);
+    if (numSet.has(num)) {
+      score += 1;
+    }
+  }
+  return score;
+}
+
+function getOrderedItemsForDrop() {
+  const baseItems = candidateList.map((num, idx) => ({
+    num,
+    rank: idx + 1,
+    deferScore: getExcludeDeferScore(num)
+  }));
+  if (!selectedExcludeSheetNames.length) {
+    return baseItems;
+  }
+  return [...baseItems].sort((a, b) => {
+    if (a.deferScore !== b.deferScore) return a.deferScore - b.deferScore;
+    return a.rank - b.rank;
+  });
+}
+
+function renderExcludeSheetSelector() {
+  const grid = document.getElementById("excludeSheetGrid");
+  const badge = document.getElementById("excludeDeferBadge");
+  const summary = document.getElementById("excludeDeferSummary");
+  if (!grid) return;
+
+  const { excludeSheets } = classifyIncludeExcludeSheets();
+  selectedExcludeSheetNames = selectedExcludeSheetNames.filter(name => excludeSheets.includes(name));
+
+  grid.innerHTML = "";
+  excludeSheets.forEach(sheetName => {
+    const isSelected = selectedExcludeSheetNames.includes(sheetName);
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "exclude-sheet-btn" + (isSelected ? " active" : "");
+    btn.textContent = (isSelected ? "☑ " : "☐ ") + sheetName;
+    btn.title = "선택 시 이 제외수 시트에 포함된 번호일수록 낙하 순서가 뒤로 밀립니다.";
+    btn.onclick = () => {
+      if (isSelected) {
+        selectedExcludeSheetNames = selectedExcludeSheetNames.filter(n => n !== sheetName);
+      } else {
+        selectedExcludeSheetNames.push(sheetName);
+      }
+      renderExcludeSheetSelector();
+      if (!isRunning) {
+        setupBalls(false);
+      }
+    };
+    grid.appendChild(btn);
+  });
+
+  if (badge) {
+    badge.textContent = `선택 ${selectedExcludeSheetNames.length}개`;
+  }
+  if (summary) {
+    if (!selectedExcludeSheetNames.length) {
+      summary.textContent = "제외수 시트를 선택하면 해당 시트에 포함된 번호일수록 낙하 순서가 뒤로 밀립니다.";
+    } else {
+      const deferredNums = candidateList.filter(n => getExcludeDeferScore(n) > 0);
+      summary.textContent =
+        `지연 적용 중 (${selectedExcludeSheetNames.length}개 시트) · 대상 번호 ${deferredNums.length}개 뒤로 배치`;
+    }
+  }
+}
+
 function setupBalls(release) {
   finishedBalls = [];
+  releaseQueue = [];
+  releaseCooldown = 0;
   simTime = 0;
   cameraY = 0;
   manualCameraOverride = false;
 
-  const items = candidateList.map((num, idx) => ({ num, rank: idx + 1 }));
-  const leftPad = TRACK_LEFT + 34;
-  const rightPad = TRACK_RIGHT - 34;
-  const count = items.length;
-  const cols = Math.min(count, 18);
+  const orderedItems = getOrderedItemsForDrop();
+  const count = orderedItems.length;
+  const radius = count > 24 ? 11.5 : 14;
 
-  balls = items.map((it, i) => {
-    const col = i % cols;
-    const row = Math.floor(i / cols);
-    const x = cols > 1
-      ? leftPad + ((rightPad - leftPad) * col) / (cols - 1)
-      : TRACK_CX;
-    const y = 64 + row * 24 + (col % 2) * 8;
+  balls = orderedItems.map((it, i) => {
+    const frac = count > 1 ? i / (count - 1) : 0.5;
+    const laneX = TUNNEL_LEFT + 34 + (TUNNEL_RIGHT - TUNNEL_LEFT - 68) * frac;
+    const laneY = (TUNNEL_TOP + TUNNEL_BOT) * 0.5 + 4;
     return {
       num: it.num,
       rank: it.rank,
-      x,
-      y,
-      vx: release ? (Math.random() - 0.5) * 1.4 : 0,
-      vy: release ? 0.35 + Math.random() * 0.35 : 0,
-      r: count > 24 ? 11.5 : 14,
+      deferScore: it.deferScore,
+      x: laneX,
+      y: laneY,
+      vx: 0,
+      vy: 0,
+      r: radius,
+      queued: release,
+      released: !release,
       finished: false,
       finishOrder: null,
       stuckFrames: 0
     };
   });
+
+  if (release) {
+    releaseQueue = [...balls];
+    releaseCooldown = 10;
+  }
 }
 
 function startDrop() {
@@ -1223,7 +1390,8 @@ function startDrop() {
   renderEmptySlots();
   renderSlipPreview([]);
   isRunning = true;
-  document.getElementById("statusText").textContent = "추첨 진행 중... (0 / 6구 도착)";
+  document.getElementById("statusText").textContent =
+    `기울어진 막대에서 순서대로 낙하 중... (대기 ${releaseQueue.length}개 · 0 / 6구 도착)`;
 }
 
 function collideSegment(b, x1, y1, x2, y2, radiusPad, restitution = 0.72, extraVx = 0, extraVy = 0) {
@@ -1290,8 +1458,24 @@ function updatePhysics() {
   }
 
   for (let s = 0; s < subSteps; s++) {
+    if (releaseCooldown > 0) {
+      releaseCooldown -= dt;
+    } else if (releaseQueue.length > 0) {
+      const nextBall = releaseQueue.shift();
+      if (nextBall && !nextBall.finished) {
+        nextBall.x = DROP_CHUTE_X + (Math.random() - 0.5) * 8;
+        nextBall.y = TUNNEL_BOT - 6;
+        nextBall.vx = (Math.random() - 0.5) * 0.45;
+        nextBall.vy = 1.5;
+        nextBall.queued = false;
+        nextBall.released = true;
+        releaseCooldown = 26;
+      }
+    }
+
     for (const b of balls) {
       if (b.finished) continue;
+      if (b.queued && !b.released) continue;
 
       const inFinalChamber = (b.y >= FINAL_TOP_Y && b.y <= FINAL_BOT_Y);
       b.vy += (inFinalChamber ? 0.10 : 0.13) * dt;
@@ -1628,13 +1812,46 @@ function drawWorld() {
   ctx.fillStyle = "rgba(125, 211, 252, 0.08)";
   ctx.fillRect(FINAL_LEFT_X, FINAL_TOP_Y, FINAL_RIGHT_X - FINAL_LEFT_X, FINAL_BOT_Y - FINAL_TOP_Y);
 
-  ctx.strokeStyle = isRunning ? "rgba(125, 211, 252, 0.25)" : "rgba(74, 222, 128, 0.85)";
-  ctx.setLineDash([6, 6]);
+  // 상단 통로 (수평 정렬 · 번호 표시 유지 · 회전 장치 상단 중앙에서 순차 낙하)
+  ctx.save();
+  ctx.fillStyle = "rgba(8, 20, 44, 0.90)";
+  ctx.strokeStyle = "#7dd3fc";
+  ctx.lineWidth = 3;
   ctx.beginPath();
-  ctx.moveTo(TRACK_LEFT + 6, 102);
-  ctx.lineTo(TRACK_RIGHT - 6, 102);
+  ctx.roundRect(TUNNEL_LEFT, TUNNEL_TOP, TUNNEL_RIGHT - TUNNEL_LEFT, TUNNEL_BOT - TUNNEL_TOP, 12);
+  ctx.fill();
   ctx.stroke();
-  ctx.setLineDash([]);
+
+  // 중앙 낙하 통로(회전 장치 위쪽 높이)
+  ctx.fillStyle = "rgba(15, 38, 74, 0.92)";
+  ctx.fillRect(DROP_CHUTE_X - DROP_CHUTE_HALF_W, TUNNEL_BOT - 2, DROP_CHUTE_HALF_W * 2, DROP_CHUTE_BOT - TUNNEL_BOT + 4);
+
+  ctx.strokeStyle = "#4ade80";
+  ctx.lineWidth = 3.5;
+  ctx.beginPath();
+  ctx.moveTo(DROP_CHUTE_X - DROP_CHUTE_HALF_W, TUNNEL_BOT);
+  ctx.lineTo(DROP_CHUTE_X - DROP_CHUTE_HALF_W, DROP_CHUTE_BOT);
+  ctx.moveTo(DROP_CHUTE_X + DROP_CHUTE_HALF_W, TUNNEL_BOT);
+  ctx.lineTo(DROP_CHUTE_X + DROP_CHUTE_HALF_W, DROP_CHUTE_BOT);
+  ctx.stroke();
+
+  const remainingCount = releaseQueue.length;
+  const totalCount = balls.length || 1;
+  ctx.fillStyle = "#fef08a";
+  ctx.font = "bold 11px sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText(
+    isRunning
+      ? `상단 통로 대기 ${remainingCount}/${totalCount} · 낙하 순서대로 중앙 낙하`
+      : `상단 통로 준비 완료 (${totalCount}개 · 낙하 순서 정렬)`,
+    TRACK_CX,
+    TUNNEL_TOP + 14
+  );
+
+  ctx.fillStyle = "#4ade80";
+  ctx.font = "bold 10px sans-serif";
+  ctx.fillText("▼ 중앙 낙하 ▼", DROP_CHUTE_X, DROP_CHUTE_BOT + 12);
+  ctx.restore();
 
   ctx.fillStyle = "rgba(34, 197, 94, 0.22)";
   ctx.fillRect(TRACK_LEFT, FINISH_Y, TRACK_W, WORLD_H - 20 - FINISH_Y);
@@ -2064,6 +2281,10 @@ function applyLoadedDataSources() {
   }
 
   document.getElementById("infoLoadNotice").style.display = "none";
+  renderExcludeSheetSelector();
+  if (!isRunning) {
+    setupBalls(false);
+  }
   if (document.getElementById("infoWorkspace").classList.contains("active")) {
     renderInfoWorkspace();
   }
@@ -2189,6 +2410,7 @@ document.getElementById("copyBtn").onclick = () => {
 initSnowflakes();
 buildWinterXmasCourse();
 renderSheetButtons();
+renderExcludeSheetSelector();
 document.getElementById("numInput").value = SHEET_PRESETS[0].nums.join(", ");
 renderSlipPreview([]);
 renderEmptySlots();
