@@ -501,6 +501,64 @@
   .info-workspace.active {
     display: block;
   }
+  .info-source-bar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+    padding: 10px 12px;
+    background: #081022;
+    border: 1px solid #28416e;
+    border-radius: 12px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .info-source-btns {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .info-source-btn {
+    background: #132340;
+    color: #cbd5e1;
+    border: 1.5px solid #28416e;
+    border-radius: 10px;
+    padding: 8px 16px;
+    font-size: 0.84rem;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    transition: all 0.15s ease;
+  }
+  .info-source-btn:hover {
+    border-color: #7dd3fc;
+  }
+  .info-source-btn.active-include {
+    background: linear-gradient(135deg, rgba(34, 197, 94, 0.25), rgba(16, 185, 129, 0.18));
+    border-color: #4ade80;
+    color: #dcfce7;
+  }
+  .info-source-btn.active-exclude {
+    background: linear-gradient(135deg, rgba(250, 204, 21, 0.25), rgba(245, 158, 11, 0.18));
+    border-color: #facc15;
+    color: #fef9c3;
+  }
+  .source-pill {
+    font-size: 0.72rem;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-weight: 900;
+  }
+  .source-pill.include {
+    background: rgba(34, 197, 94, 0.25);
+    color: #86efac;
+  }
+  .source-pill.exclude {
+    background: rgba(250, 204, 21, 0.25);
+    color: #fde047;
+  }
   .info-sheet-bar {
     display: flex;
     gap: 6px;
@@ -516,11 +574,20 @@
     font-size: 0.78rem;
     font-weight: 700;
     cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
   }
   .info-sheet-chip.active {
     background: rgba(125, 211, 252, 0.22);
     border-color: #7dd3fc;
     color: #fff;
+  }
+  .info-sheet-chip.exclude-chip {
+    opacity: 0.78;
+    border-style: dashed;
+    border-color: #f59e0b;
+    color: #fde68a;
   }
   .round-table-wrap {
     max-height: 620px;
@@ -611,7 +678,7 @@
 
     <div class="studio-meta">
       <div class="round-chip">
-        <span class="lbl">DATA.JSON / DATA1.JSON</span>
+        <span class="lbl">LATEST ROUND</span>
         <span class="val" id="bannerLatestRound">로딩 중...</span>
       </div>
       <div class="round-chip">
@@ -709,18 +776,37 @@
 
   <!-- 정보탭 -->
   <div class="card info-workspace" id="infoWorkspace">
+    <!-- 포함수 / 제외수 구분 전환 바 -->
+    <div class="info-source-bar">
+      <div class="info-source-btns">
+        <button type="button" class="info-source-btn active-include" id="btnGroupInclude">
+          <span>포함수</span>
+          <span class="source-pill include" id="countGroupInclude">0개 시트</span>
+        </button>
+        <button type="button" class="info-source-btn" id="btnGroupExclude">
+          <span>제외수</span>
+          <span class="source-pill exclude" id="countGroupExclude">0개 시트</span>
+        </button>
+      </div>
+      <div style="font-size:0.75rem; color:#94a3b8;" id="groupStatusHint">
+        포함수 시트와 제외수 시트를 구분해 표시합니다.
+      </div>
+    </div>
+
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
       <div>
         <strong id="infoSheetTitle" style="font-size:1.05rem; color:#fef08a;">01_단순출현빈도</strong>
-        <span id="infoSummaryLine" style="font-size:0.78rem; color:#86efac; margin-left:10px;">data.json 기준</span>
+        <span id="infoSummaryLine" style="font-size:0.78rem; color:#86efac; margin-left:10px;">포함수 기준</span>
       </div>
       <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <span id="infoActiveGroupBadge" class="badge">포함수</span>
         <span id="infoRoundRangeBadge" class="badge">최신 회차순</span>
       </div>
     </div>
+
     <div id="infoLoadNotice" style="display:none; margin-bottom:10px; padding:9px 12px; border-radius:9px; background:rgba(250, 204, 21, 0.14); border:1px solid rgba(250, 204, 21, 0.45); color:#fef08a; font-size:0.78rem; line-height:1.45;">
-      <code>data.json</code> 또는 <code>data1.json</code> 파일을 불러오지 못했습니다.
-      로컬 서버(예: <code>python -m http.server</code> 또는 VS Code Live Server)에서 실행해 주세요.
+      데이터 파일을 불러오지 못했습니다.
+      웹 호스팅 또는 로컬 서버 환경에서 실행해 주세요.
     </div>
 
     <div class="info-sheet-bar" id="infoSheetSelector"></div>
@@ -798,10 +884,9 @@ const FINAL_RIGHT_X = 458;
 const FINAL_TOP_Y = 7270;
 const FINAL_BOT_Y = 8320;
 
-/* 외부 JSON 데이터 변수 */
-let DATA_MAIN = null;  // data.json
-let DATA_SUB = null;   // data1.json
-let rawDataJson = {};
+/* 내부 데이터 저장소 */
+let INCLUDE_STORE = {};  // 포함수 시트 데이터
+let EXCLUDE_STORE = {};  // 제외수 시트 데이터
 
 let selectedSheetIndices = [0];
 let currentSheetName = SHEET_PRESETS[0].name;
@@ -827,7 +912,8 @@ let dragStartCamY = 0;
 /* 정보탭 상태 */
 let latestWinningNums = [];
 let latestRoundLabel = "최신";
-let infoSheetIdx = 0;
+let infoGroupMode = "include"; // "include" (포함수) | "exclude" (제외수)
+let infoSelectedSheetName = SHEET_PRESETS[0].name;
 
 function initSnowflakes() {
   snowflakes = [];
@@ -1690,7 +1776,7 @@ function loop() {
   requestAnimationFrame(loop);
 }
 
-/* ================= 정보탭 로직 ================= */
+/* ================= 정보탭 로직 (포함수 / 제외수 구분) ================= */
 function extractNumbersFromTextOrVal(val) {
   if (Array.isArray(val)) {
     return val.map(Number).filter(n => Number.isInteger(n) && n >= 1 && n <= 45);
@@ -1706,8 +1792,38 @@ function parseRoundNumber(label) {
   return m ? Number(m[1]) : 0;
 }
 
-function parseSheetTableData(preset) {
-  const rows = rawDataJson && Array.isArray(rawDataJson[preset.name]) ? rawDataJson[preset.name] : [];
+function hasValidSheetRows(sourceObj, sheetName) {
+  if (!sourceObj || !Array.isArray(sourceObj[sheetName])) return false;
+  return sourceObj[sheetName].some(r => {
+    if (!r || typeof r !== "object") return false;
+    const firstStr = String(Object.values(r)[0] ?? "").trim();
+    return parseRoundNumber(firstStr) > 0 || firstStr.includes("예측");
+  });
+}
+
+function getStoreSheetNames(sourceObj, fallbackCount = 10) {
+  const names = [];
+  if (sourceObj && typeof sourceObj === "object") {
+    Object.keys(sourceObj).forEach(k => {
+      if (!names.includes(k)) names.push(k);
+    });
+  }
+  if (names.length === 0) {
+    for (let i = 0; i < Math.min(fallbackCount, SHEET_PRESETS.length); i++) {
+      names.push(SHEET_PRESETS[i].name);
+    }
+  }
+  return names;
+}
+
+function classifyIncludeExcludeSheets() {
+  const includeSheets = getStoreSheetNames(INCLUDE_STORE, 10);
+  const excludeSheets = getStoreSheetNames(EXCLUDE_STORE, 10);
+  return { includeSheets, excludeSheets };
+}
+
+function parseSheetTableDataFromSource(sourceObj, sheetName) {
+  const rows = sourceObj && Array.isArray(sourceObj[sheetName]) ? sourceObj[sheetName] : [];
   let summaryText = "";
   let predRow = null;
   const drawRows = [];
@@ -1781,32 +1897,77 @@ function switchTopTab(tab) {
   }
 }
 
+function setInfoGroupMode(mode) {
+  infoGroupMode = mode;
+  const { includeSheets, excludeSheets } = classifyIncludeExcludeSheets();
+  const targetList = mode === "include" ? includeSheets : excludeSheets;
+  if (targetList.length && !targetList.includes(infoSelectedSheetName)) {
+    infoSelectedSheetName = targetList[0];
+  }
+  renderInfoWorkspace();
+}
+
 function renderInfoWorkspace() {
+  const { includeSheets, excludeSheets } = classifyIncludeExcludeSheets();
+
+  document.getElementById("countGroupInclude").textContent = `${includeSheets.length}개 시트`;
+  document.getElementById("countGroupExclude").textContent = `${excludeSheets.length}개 시트`;
+
+  const btnInc = document.getElementById("btnGroupInclude");
+  const btnExc = document.getElementById("btnGroupExclude");
+  btnInc.className = "info-source-btn" + (infoGroupMode === "include" ? " active-include" : "");
+  btnExc.className = "info-source-btn" + (infoGroupMode === "exclude" ? " active-exclude" : "");
+
+  const isIncludeMode = infoGroupMode === "include";
+  const visibleSheets = isIncludeMode ? includeSheets : excludeSheets;
+
+  if (visibleSheets.length && !visibleSheets.includes(infoSelectedSheetName)) {
+    infoSelectedSheetName = visibleSheets[0];
+  }
+
   const selector = document.getElementById("infoSheetSelector");
   selector.innerHTML = "";
-  SHEET_PRESETS.forEach((p, idx) => {
+  visibleSheets.forEach(sheetName => {
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.className = "info-sheet-chip" + (infoSheetIdx === idx ? " active" : "");
-    btn.textContent = p.name;
+    btn.className =
+      "info-sheet-chip" +
+      (infoSelectedSheetName === sheetName ? " active" : "") +
+      (!isIncludeMode ? " exclude-chip" : "");
+    btn.textContent = sheetName;
     btn.onclick = () => {
-      infoSheetIdx = idx;
+      infoSelectedSheetName = sheetName;
       renderInfoWorkspace();
     };
     selector.appendChild(btn);
   });
 
-  const preset = SHEET_PRESETS[infoSheetIdx] || SHEET_PRESETS[0];
-  const { summaryText, predRow, drawRows } = parseSheetTableData(preset);
+  const activeStore = isIncludeMode ? INCLUDE_STORE : EXCLUDE_STORE;
+  const groupLabel = isIncludeMode ? "포함수" : "제외수";
+  const { summaryText, predRow, drawRows } = parseSheetTableDataFromSource(activeStore, infoSelectedSheetName);
 
-  document.getElementById("infoSheetTitle").textContent = preset.name;
+  document.getElementById("infoSheetTitle").textContent = infoSelectedSheetName || "시트 없음";
+  document.getElementById("infoActiveGroupBadge").textContent = groupLabel;
   document.getElementById("infoSummaryLine").textContent =
-    summaryText || (latestWinningNums.length ? `최신(${latestRoundLabel}) 당첨번호: ${latestWinningNums.map(n => String(n).padStart(2, "0")).join(", ")}` : "data.json 기준");
+    summaryText || (latestWinningNums.length
+      ? `최신(${latestRoundLabel}) 당첨번호: ${latestWinningNums.map(n => String(n).padStart(2, "0")).join(", ")}`
+      : `${groupLabel} 기준`);
   document.getElementById("infoRoundRangeBadge").textContent =
-    drawRows.length ? `${drawRows[0].roundText} ~ ${drawRows[drawRows.length - 1].roundText} (최신순)` : "최신 회차순";
+    drawRows.length ? `${drawRows[0].roundText} ~ ${drawRows[drawRows.length - 1].roundText} (최신순)` : `${groupLabel} 데이터 없음`;
 
   const tbody = document.getElementById("infoFullHistoryBody");
   const frag = document.createDocumentFragment();
+
+  if (!predRow && !drawRows.length) {
+    const tr = document.createElement("tr");
+    const td = document.createElement("td");
+    td.colSpan = 19;
+    td.style.padding = "22px";
+    td.style.color = "#fde047";
+    td.textContent = `[${infoSelectedSheetName}] ${groupLabel} 시트 데이터가 없습니다.`;
+    tr.appendChild(td);
+    frag.appendChild(tr);
+  }
 
   if (predRow) {
     const tr = document.createElement("tr");
@@ -1870,25 +2031,36 @@ function renderInfoWorkspace() {
   tbody.appendChild(frag);
 }
 
-function applyLoadedDataJson(json) {
-  if (!json || typeof json !== "object") return;
-  rawDataJson = json;
+function applyLoadedDataSources() {
+  const { includeSheets, excludeSheets } = classifyIncludeExcludeSheets();
 
-  const firstSheetKey = Object.keys(json)[0];
-  const sheetRows = firstSheetKey && Array.isArray(json[firstSheetKey]) ? json[firstSheetKey] : [];
-  for (const r of sheetRows) {
-    if (!r || typeof r !== "object") continue;
-    const vals = Object.values(r);
-    const firstStr = String(vals[0] ?? "").trim();
-    if (/^\d+회$/.test(firstStr)) {
-      latestRoundLabel = firstStr.replace(/회$/, "");
-      latestWinningNums = extractNumbersFromTextOrVal(vals[1]);
-      document.getElementById("bannerLatestRound").textContent = `${latestRoundLabel}회차`;
-      break;
+  const searchPool = [INCLUDE_STORE, EXCLUDE_STORE];
+  let foundLatest = false;
+  for (const src of searchPool) {
+    if (!src || typeof src !== "object") continue;
+    for (const key of Object.keys(src)) {
+      const rows = Array.isArray(src[key]) ? src[key] : [];
+      for (const r of rows) {
+        if (!r || typeof r !== "object") continue;
+        const vals = Object.values(r);
+        const firstStr = String(vals[0] ?? "").trim();
+        if (/^\d+회$/.test(firstStr)) {
+          latestRoundLabel = firstStr.replace(/회$/, "");
+          latestWinningNums = extractNumbersFromTextOrVal(vals[1]);
+          document.getElementById("bannerLatestRound").textContent =
+            `${latestRoundLabel}회차 (포함 ${includeSheets.length} · 제외 ${excludeSheets.length})`;
+          foundLatest = true;
+          break;
+        }
+      }
+      if (foundLatest) break;
     }
+    if (foundLatest) break;
   }
-  if (!document.getElementById("bannerLatestRound").textContent.includes("회차")) {
-    document.getElementById("bannerLatestRound").textContent = "로드 완료";
+
+  if (!foundLatest) {
+    document.getElementById("bannerLatestRound").textContent =
+      `포함 ${includeSheets.length} · 제외 ${excludeSheets.length}`;
   }
 
   document.getElementById("infoLoadNotice").style.display = "none";
@@ -1904,24 +2076,26 @@ async function initDataFiles() {
       throw new Error(`파일 로드 실패: ${fileName}(${res.status})`);
     }
     const rawText = await res.text();
-    // JSON 비표준 토큰인 NaN / Infinity / -Infinity를 null로 치환
     const sanitizedText = rawText.replace(/\b(-?Infinity|NaN)\b/g, "null");
     return JSON.parse(sanitizedText);
   };
 
   try {
-    const [mainJson, subJson] = await Promise.all([
+    const [incResult, excResult] = await Promise.allSettled([
       loadSingleJson("./data.json"),
       loadSingleJson("./data1.json")
     ]);
 
-    DATA_MAIN = mainJson;
-    DATA_SUB = subJson;
+    INCLUDE_STORE = incResult.status === "fulfilled" ? incResult.value : {};
+    EXCLUDE_STORE = excResult.status === "fulfilled" ? excResult.value : {};
 
-    console.log("데이터 로드 완료:", { DATA_MAIN, DATA_SUB });
-    applyLoadedDataJson(DATA_MAIN);
+    if (incResult.status === "rejected" && excResult.status === "rejected") {
+      throw new Error("데이터 파일을 불러오지 못했습니다.");
+    }
+
+    applyLoadedDataSources();
   } catch (error) {
-    console.error("JSON 파일을 불러오는 중 오류가 발생했습니다:", error);
+    console.error("데이터 로드 오류:", error);
     document.getElementById("bannerLatestRound").textContent = "로드 실패";
     document.getElementById("infoLoadNotice").style.display = "block";
   }
@@ -1952,6 +2126,9 @@ window.addEventListener("mouseup", () => {
 
 document.getElementById("topGameTabBtn").onclick = () => switchTopTab("game");
 document.getElementById("topInfoTabBtn").onclick = () => switchTopTab("info");
+
+document.getElementById("btnGroupInclude").onclick = () => setInfoGroupMode("include");
+document.getElementById("btnGroupExclude").onclick = () => setInfoGroupMode("exclude");
 
 document.getElementById("multiSheetCheck").addEventListener("change", (e) => {
   if (!e.target.checked && selectedSheetIndices.length > 1) {
