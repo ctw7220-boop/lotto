@@ -1898,18 +1898,25 @@ function applyLoadedDataJson(json) {
 }
 
 async function initDataFiles() {
+  const loadSingleJson = async (fileName) => {
+    const res = await fetch(fileName, { cache: "no-store" });
+    if (!res.ok) {
+      throw new Error(`파일 로드 실패: ${fileName}(${res.status})`);
+    }
+    const rawText = await res.text();
+    // JSON 비표준 토큰인 NaN / Infinity / -Infinity를 null로 치환
+    const sanitizedText = rawText.replace(/\b(-?Infinity|NaN)\b/g, "null");
+    return JSON.parse(sanitizedText);
+  };
+
   try {
-    const [res1, res2] = await Promise.all([
-      fetch("./data.json", { cache: "no-store" }),
-      fetch("./data1.json", { cache: "no-store" })
+    const [mainJson, subJson] = await Promise.all([
+      loadSingleJson("./data.json"),
+      loadSingleJson("./data1.json")
     ]);
 
-    if (!res1.ok || !res2.ok) {
-      throw new Error(`파일 로드 실패: data.json(${res1.status}), data1.json(${res2.status})`);
-    }
-
-    DATA_MAIN = await res1.json();
-    DATA_SUB = await res2.json();
+    DATA_MAIN = mainJson;
+    DATA_SUB = subJson;
 
     console.log("데이터 로드 완료:", { DATA_MAIN, DATA_SUB });
     applyLoadedDataJson(DATA_MAIN);
