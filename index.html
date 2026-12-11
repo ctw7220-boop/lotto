@@ -464,6 +464,66 @@
     opacity: 0.85;
     line-height: 1;
   }
+  .result-analysis-panel {
+    margin-top: 10px;
+    padding: 9px 11px;
+    border-radius: 10px;
+    background: rgba(15, 29, 54, 0.88);
+    border: 1px solid rgba(125, 211, 252, 0.28);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .analysis-metrics-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  .metric-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: #081022;
+    border: 1px solid #294473;
+    border-radius: 8px;
+    padding: 4px 9px;
+    font-size: 0.76rem;
+    color: #e2e8f0;
+  }
+  .metric-pill strong {
+    color: #fef08a;
+    font-weight: 800;
+  }
+  .past-win-alert {
+    font-size: 0.76rem;
+    padding: 5px 9px;
+    border-radius: 8px;
+    line-height: 1.4;
+  }
+  .past-win-alert.exact-match {
+    background: rgba(239, 68, 68, 0.2);
+    border: 1px solid rgba(248, 113, 113, 0.65);
+    color: #fecaca;
+    font-weight: 800;
+  }
+  .past-win-alert.near-match {
+    background: rgba(250, 204, 21, 0.14);
+    border: 1px solid rgba(250, 204, 21, 0.45);
+    color: #fef08a;
+    font-weight: 700;
+  }
+  .past-win-alert.no-match {
+    background: rgba(34, 197, 94, 0.12);
+    border: 1px solid rgba(74, 222, 128, 0.35);
+    color: #bbf7d0;
+  }
+  .history-meta-sub {
+    display: block;
+    font-size: 0.71rem;
+    color: #94a3b8;
+    margin-top: 2px;
+  }
   .history-list {
     margin-top: 11px;
     max-height: 150px;
@@ -797,11 +857,11 @@
           <span>현재 속도:</span>
           <div class="stepper-control" role="group" aria-label="게임 속도 조절">
             <button type="button" class="stepper-btn" id="speedDownBtn" title="속도 낮추기 (최소 0.6x)">▼</button>
-            <span class="stepper-val" id="gameSpeedVal">0.6x (최소)</span>
+            <span class="stepper-val" id="gameSpeedVal">1.5x (기본)</span>
             <button type="button" class="stepper-btn" id="speedUpBtn" title="속도 올리기 (최대 4.0x)">▲</button>
           </div>
         </div>
-        <span id="gameSpeedHint" style="font-size:0.7rem; color:#94a3b8;">최소 속도</span>
+        <span id="gameSpeedHint" style="font-size:0.7rem; color:#94a3b8;">기본 속도</span>
       </div>
 
       <div class="section-title" style="margin-top:12px;">
@@ -849,6 +909,7 @@
         </div>
 
         <div class="picked-row" id="pickedRow"></div>
+        <div class="result-analysis-panel" id="resultAnalysisPanel" style="display:none;"></div>
 
         <div class="history-list" id="historyList"></div>
       </div>
@@ -983,7 +1044,7 @@ function buildFallbackStore(mapObj, labelPrefix) {
 
 
 const GAME_SPEED_OPTIONS = [0.6, 1.0, 1.5, 2.0, 3.0, 4.0];
-let gameSpeedIndex = 0; // 최소 속도부터 시작
+let gameSpeedIndex = 2; // 기본 속도 1.5x
 let SLOW_SPEED_MULT = GAME_SPEED_OPTIONS[gameSpeedIndex];
 const AUTO_TRACK_LEAD = true;
 const HEAVY_BLIZZARD = true;
@@ -1473,6 +1534,7 @@ function startDrop() {
   setupBalls(true);
   renderEmptySlots();
   renderSlipPreview([]);
+  renderResultAnalysis([]);
   isRunning = true;
   document.getElementById("statusText").textContent =
     `기울어진 막대에서 순서대로 낙하 중... (대기 ${releaseQueue.length}개 · 0 / 6구 도착)`;
@@ -1753,6 +1815,452 @@ function updateLivePicked() {
   document.getElementById("statusText").textContent = `추첨 진행: ${finishedBalls.length} / 6구 도착`;
 }
 
+const LOTTO_TOTAL_COMBINATIONS = 8145060; // 45C6
+
+// 1~45 중 6개를 뽑을 때 총합계(21~255)별 정확한 경우의 수 사전 계산
+const LOTTO_SUM_COUNTS = (() => {
+  const dp = Array.from({ length: 7 }, () => new Float64Array(256));
+  dp[0][0] = 1;
+  for (let num = 1; num <= 45; num++) {
+    for (let k = 6; k >= 1; k--) {
+      const prev = dp[k - 1];
+      const curr = dp[k];
+      for (let s = num; s <= 255; s++) {
+        curr[s] += prev[s - num];
+      }
+    }
+  }
+  return dp[6];
+})();
+
+// AC값(0~10)별 전체 8,145,060 조합 내 정확한 경우의 수
+const LOTTO_AC_COUNTS = [180, 858, 7873, 26292, 103461, 239998, 823318, 1148170, 2675680, 1609174, 1510056];
+
+// 끝수합(0~54)별 전체 8,145,060 조합 내 정확한 경우의 수
+const LOTTO_END_SUM_COUNTS = [
+  0, 0, 10, 65, 265, 754, 1800, 3775, 7120, 12455,
+  20414, 31829, 47320, 67675, 93116, 124091, 159946, 200415, 244036, 289735,
+  335066, 378507, 417222, 449787, 473708, 488267, 492082, 485603, 468518, 442583,
+  408810, 369569, 326490, 282095, 237960, 196075, 157462, 123271, 93912, 69563,
+  49938, 34723, 23304, 15038, 9303, 5473, 3062, 1596, 766, 324,
+  124, 32, 6, 0, 0
+];
+
+function nCr(n, r) {
+  if (r < 0 || r > n) return 0;
+  if (r === 0 || r === n) return 1;
+  let res = 1;
+  for (let i = 1; i <= r; i++) {
+    res = (res * (n - i + 1)) / i;
+  }
+  return Math.round(res);
+}
+
+function getOddEvenTheoryPct(oddCount) {
+  const ways = nCr(23, oddCount) * nCr(22, 6 - oddCount);
+  return (ways / LOTTO_TOTAL_COMBINATIONS) * 100;
+}
+
+function getLowHighTheoryPct(lowCount) {
+  const ways = nCr(22, lowCount) * nCr(23, 6 - lowCount);
+  return (ways / LOTTO_TOTAL_COMBINATIONS) * 100;
+}
+
+function getAcTheoryPct(ac) {
+  const ways = LOTTO_AC_COUNTS[ac] || 0;
+  return (ways / LOTTO_TOTAL_COMBINATIONS) * 100;
+}
+
+function getEndSumTheoryPct(endSum) {
+  const ways = LOTTO_END_SUM_COUNTS[endSum] || 0;
+  return (ways / LOTTO_TOTAL_COMBINATIONS) * 100;
+}
+
+// 연속번호 구간 및 패턴 분석
+function analyzeConsecutiveNumbers(sortedNums) {
+  const runs = [];
+  let curRun = [sortedNums[0]];
+  for (let i = 1; i < sortedNums.length; i++) {
+    if (sortedNums[i] === sortedNums[i - 1] + 1) {
+      curRun.push(sortedNums[i]);
+    } else {
+      if (curRun.length >= 2) runs.push(curRun);
+      curRun = [sortedNums[i]];
+    }
+  }
+  if (curRun.length >= 2) runs.push(curRun);
+
+  const maxRunLen = runs.length > 0 ? Math.max(...runs.map(r => r.length)) : 0;
+  const runCount = runs.length;
+  const consecutiveNumCount = runs.reduce((acc, r) => acc + r.length, 0);
+
+  let patternKey = "NONE";
+  let patternLabel = "없음";
+  if (runCount === 0) {
+    patternKey = "NONE";
+    patternLabel = "없음";
+  } else if (maxRunLen === 2 && runCount === 1) {
+    patternKey = "2_SINGLE";
+    patternLabel = "2연속(1쌍)";
+  } else if (maxRunLen === 2 && runCount >= 2) {
+    patternKey = `2_MULTI_${runCount}`;
+    patternLabel = `2연속(${runCount}쌍)`;
+  } else if (maxRunLen === 3 && runCount === 1) {
+    patternKey = "3_SINGLE";
+    patternLabel = "3연속";
+  } else if (maxRunLen === 3 && runCount >= 2) {
+    patternKey = "3_PLUS_OTHER";
+    patternLabel = "3연속+2연속";
+  } else {
+    patternKey = `${maxRunLen}_PLUS`;
+    patternLabel = `${maxRunLen}연속`;
+  }
+
+  const runsText = runs.length > 0
+    ? runs.map(r => r.map(n => String(n).padStart(2, "0")).join("-")).join(", ")
+    : "연속 없음";
+
+  // 이론 확률 근사 (%)
+  // 45C6 중 연속 없음: C(40,6)=3,838,380 (47.13%), 2연속 1쌍 이상 포함: ~52.87%
+  let theoryPct = 47.1;
+  if (patternKey === "NONE") theoryPct = 47.13;
+  else if (patternKey === "2_SINGLE") theoryPct = 35.85;
+  else if (patternKey.startsWith("2_MULTI_2")) theoryPct = 7.45;
+  else if (patternKey === "3_SINGLE") theoryPct = 6.95;
+  else theoryPct = 2.62;
+
+  return {
+    runs,
+    runCount,
+    maxRunLen,
+    consecutiveNumCount,
+    patternKey,
+    patternLabel,
+    runsText,
+    theoryPct
+  };
+}
+
+function analyzeLottoNumbers(nums) {
+  if (!Array.isArray(nums) || nums.length !== 6) return null;
+  const sorted = [...nums].sort((a, b) => a - b);
+  const sum = sorted.reduce((acc, n) => acc + n, 0);
+  const oddCount = sorted.filter(n => n % 2 === 1).length;
+  const evenCount = 6 - oddCount;
+  const lowCount = sorted.filter(n => n <= 22).length;
+  const highCount = 6 - lowCount;
+
+  const diffs = new Set();
+  for (let i = 0; i < sorted.length; i++) {
+    for (let j = i + 1; j < sorted.length; j++) {
+      diffs.add(sorted[j] - sorted[i]);
+    }
+  }
+  const ac = diffs.size - 5;
+  const endDigitSum = sorted.reduce((acc, n) => acc + (n % 10), 0);
+  const consec = analyzeConsecutiveNumbers(sorted);
+
+  return {
+    sum,
+    oddCount,
+    evenCount,
+    oddEvenText: `${oddCount}:${evenCount}`,
+    lowCount,
+    highCount,
+    lowHighText: `${lowCount}:${highCount}`,
+    ac,
+    endDigitSum,
+    consec,
+    oddEvenTheoryPct: getOddEvenTheoryPct(oddCount),
+    lowHighTheoryPct: getLowHighTheoryPct(lowCount),
+    acTheoryPct: getAcTheoryPct(ac),
+    endDigitTheoryPct: getEndSumTheoryPct(endDigitSum)
+  };
+}
+
+function getAllHistoricalWinningDraws() {
+  const roundMap = new Map();
+  const stores = [INCLUDE_STORE, EXCLUDE_STORE];
+  for (const store of stores) {
+    if (!store || typeof store !== "object") continue;
+    for (const sheetName of Object.keys(store)) {
+      const rows = store[sheetName];
+      if (!Array.isArray(rows)) continue;
+      for (const r of rows) {
+        if (!r || typeof r !== "object") continue;
+        const vals = Object.values(r);
+        const firstStr = String(vals[0] ?? "").trim();
+        if (!firstStr || firstStr.startsWith("기준 데이터:") || firstStr === "회차" || firstStr.includes("예측")) continue;
+        const roundNum = parseRoundNumber(firstStr);
+        if (roundNum <= 0 || roundMap.has(roundNum)) continue;
+        const drawNums = extractNumbersFromTextOrVal(vals[1]);
+        if (drawNums.length >= 6) {
+          const main6 = [...new Set(drawNums.slice(0, 6))].sort((a, b) => a - b);
+          if (main6.length === 6) {
+            roundMap.set(roundNum, {
+              roundNum,
+              roundText: firstStr.endsWith("회") ? firstStr : `${roundNum}회`,
+              nums: main6
+            });
+          }
+        }
+      }
+    }
+  }
+  return Array.from(roundMap.values()).sort((a, b) => b.roundNum - a.roundNum);
+}
+
+// 지금까지 나온 역대 당첨번호 합계 통계(최소합, 최대합, 평균합, 회차별 합계 출현횟수) 산출
+function getHistoricalSumStats(allDraws) {
+  let minSum = Infinity;
+  let maxSum = -Infinity;
+  let sumTotal = 0;
+  let count = 0;
+  const sumFreqMap = new Map();
+
+  for (const d of allDraws) {
+    if (!Array.isArray(d.nums) || d.nums.length !== 6) continue;
+    const s = d.nums.reduce((acc, n) => acc + n, 0);
+    if (s < minSum) minSum = s;
+    if (s > maxSum) maxSum = s;
+    sumTotal += s;
+    count++;
+    sumFreqMap.set(s, (sumFreqMap.get(s) || 0) + 1);
+  }
+
+  let maxSumFreq = 0;
+  for (const freq of sumFreqMap.values()) {
+    if (freq > maxSumFreq) maxSumFreq = freq;
+  }
+
+  return {
+    hasHistData: count > 0,
+    roundCount: count,
+    minSum: count > 0 ? minSum : 48,
+    maxSum: count > 0 ? maxSum : 238,
+    avgSum: count > 0 ? (sumTotal / count) : 138,
+    sumFreqMap,
+    maxSumFreq: Math.max(1, maxSumFreq)
+  };
+}
+
+function evaluatePatternProbability(nums, stats) {
+  const allDraws = getAllHistoricalWinningDraws();
+  const histSum = getHistoricalSumStats(allDraws);
+  const totalRounds = allDraws.length;
+
+  let oddEvenHits = 0;
+  let lowHighHits = 0;
+  let consecHits = 0;
+  let acHits = 0;
+  let endDigitHits = 0;
+
+  for (const d of allDraws) {
+    const dStats = analyzeLottoNumbers(d.nums);
+    if (!dStats) continue;
+    if (dStats.oddCount === stats.oddCount) oddEvenHits++;
+    if (dStats.lowCount === stats.lowCount) lowHighHits++;
+    if (dStats.consec.patternKey === stats.consec.patternKey) consecHits++;
+    if (dStats.ac === stats.ac) acHits++;
+    if (dStats.endDigitSum === stats.endDigitSum) endDigitHits++;
+  }
+
+  const exactSumHits = histSum.sumFreqMap.get(stats.sum) || 0;
+  const exactSumHistPct = totalRounds > 0 ? (exactSumHits / totalRounds) * 100 : 0;
+
+  // 1) 총합계 기준: 지금까지 나온 당첨번호 합계의 최소~최대 범위 안이면 100%, 밖이면 0%
+  const isSumInRange = stats.sum >= histSum.minSum && stats.sum <= histSum.maxSum;
+  const sumPassPct = isSumInRange ? 100 : 0;
+
+  // 2) 홀짝비율 기준: 역대 당첨에 포함되지 않은 경우(0회) 0%, 포함된 경우 실제 당첨 출현 비율(%)
+  const oddEvenIncluded = totalRounds > 0 ? oddEvenHits > 0 : (stats.oddCount >= 1 && stats.oddCount <= 5);
+  const oddEvenScorePct = !oddEvenIncluded
+    ? 0
+    : (totalRounds > 0 ? (oddEvenHits / totalRounds) * 100 : stats.oddEvenTheoryPct);
+  const oddEvenNorm = !oddEvenIncluded ? 0 : Math.min(100, (oddEvenScorePct / 33.3) * 100);
+
+  // 3) 고저비율 기준: 역대 당첨에 포함되지 않은 경우(0회) 0%, 포함된 경우 실제 당첨 출현 비율(%)
+  const lowHighIncluded = totalRounds > 0 ? lowHighHits > 0 : (stats.lowCount >= 1 && stats.lowCount <= 5);
+  const lowHighScorePct = !lowHighIncluded
+    ? 0
+    : (totalRounds > 0 ? (lowHighHits / totalRounds) * 100 : stats.lowHighTheoryPct);
+  const lowHighNorm = !lowHighIncluded ? 0 : Math.min(100, (lowHighScorePct / 33.3) * 100);
+
+  // 4) 연속번호 기준: 역대 당첨에 포함되지 않은 연속 패턴(0회, 예: 4연속/5연속 등)이면 0%, 포함된 패턴이면 실제 출현 비율(%)
+  const consecIncluded = totalRounds > 0 ? consecHits > 0 : (stats.consec.maxRunLen <= 3);
+  const consecScorePct = !consecIncluded
+    ? 0
+    : (totalRounds > 0 ? (consecHits / totalRounds) * 100 : stats.consec.theoryPct);
+  const consecNorm = !consecIncluded ? 0 : Math.min(100, (consecScorePct / 47.1) * 100);
+
+  // 5) AC값 / 끝수합 미출현 여부 체크
+  const acIncluded = totalRounds > 0 ? acHits > 0 : (stats.ac >= 4 && stats.ac <= 10);
+  const endIncluded = totalRounds > 0 ? endDigitHits > 0 : (stats.endDigitSum >= 8 && stats.endDigitSum <= 46);
+  const acNorm = !acIncluded ? 0 : Math.min(100, ((totalRounds > 0 ? (acHits / totalRounds) * 100 : stats.acTheoryPct) / 32.8) * 100);
+  const endNorm = !endIncluded ? 0 : Math.min(100, ((totalRounds > 0 ? (endDigitHits / totalRounds) * 100 : stats.endDigitTheoryPct) / 6.04) * 100);
+
+  // 역대 합계 중복 빈도 가중치
+  const sumFreqNorm = !isSumInRange
+    ? 0
+    : (totalRounds > 0 ? Math.min(100, (Math.max(1, exactSumHits) / histSum.maxSumFreq) * 100) : 75);
+
+  const excludedReasons = [];
+  if (!isSumInRange) excludedReasons.push(`역대 합계범위(${histSum.minSum}~${histSum.maxSum}) 이탈 (${stats.sum}점)`);
+  if (!oddEvenIncluded) excludedReasons.push(`홀짝 미포함 (${stats.oddEvenText})`);
+  if (!lowHighIncluded) excludedReasons.push(`고저 미포함 (${stats.lowHighText})`);
+  if (!consecIncluded) excludedReasons.push(`연속번호 미포함 (${stats.consec.patternLabel})`);
+  if (!acIncluded) excludedReasons.push(`AC값 미포함 (${stats.ac})`);
+  if (!endIncluded) excludedReasons.push(`끝수합 미포함 (${stats.endDigitSum})`);
+
+  let combinedPatternPct = 0;
+  if (isSumInRange && oddEvenIncluded && lowHighIncluded && consecIncluded && acIncluded && endIncluded) {
+    combinedPatternPct =
+      sumPassPct * 0.22 +
+      sumFreqNorm * 0.13 +
+      oddEvenNorm * 0.20 +
+      lowHighNorm * 0.20 +
+      consecNorm * 0.15 +
+      (acNorm * 0.05 + endNorm * 0.05);
+  }
+
+  let gradeLabel = "역대 합계·패턴 부합";
+  let gradeColor = "#4ade80";
+  if (combinedPatternPct === 0) {
+    gradeLabel = "미포함(0%) 패턴";
+    gradeColor = "#f87171";
+  } else if (combinedPatternPct < 60) {
+    gradeLabel = "저빈도 패턴";
+    gradeColor = "#facc15";
+  }
+
+  return {
+    totalRounds,
+    hasHistData: histSum.hasHistData,
+    minHistSum: histSum.minSum,
+    maxHistSum: histSum.maxSum,
+    avgHistSum: histSum.avgSum,
+    exactSumHits,
+    exactSumHistPct,
+    isSumInRange,
+    sumPassPct,
+    oddEvenIncluded,
+    oddEvenHits,
+    oddEvenScorePct,
+    lowHighIncluded,
+    lowHighHits,
+    lowHighScorePct,
+    consecIncluded,
+    consecHits,
+    consecScorePct,
+    acIncluded,
+    acHits,
+    endIncluded,
+    endDigitHits,
+    excludedReasons,
+    combinedPatternPct,
+    gradeLabel,
+    gradeColor
+  };
+}
+
+function findPastWinningMatches(nums) {
+  const sorted = [...nums].sort((a, b) => a - b);
+  const allDraws = getAllHistoricalWinningDraws();
+  const exact6 = [];
+  const match5 = [];
+  const match4 = [];
+
+  for (const d of allDraws) {
+    const overlap = sorted.filter(n => d.nums.includes(n));
+    if (overlap.length === 6) {
+      exact6.push({ ...d, overlap });
+    } else if (overlap.length === 5) {
+      match5.push({ ...d, overlap });
+    } else if (overlap.length === 4) {
+      match4.push({ ...d, overlap });
+    }
+  }
+
+  return {
+    totalCheckedRounds: allDraws.length,
+    exact6,
+    match5,
+    match4
+  };
+}
+
+function renderResultAnalysis(nums) {
+  const panel = document.getElementById("resultAnalysisPanel");
+  if (!panel) return;
+  if (!Array.isArray(nums) || nums.length !== 6) {
+    panel.style.display = "none";
+    panel.innerHTML = "";
+    return;
+  }
+
+  const stats = analyzeLottoNumbers(nums);
+  const pat = evaluatePatternProbability(nums, stats);
+  const past = findPastWinningMatches(nums);
+
+  let pastHtml = "";
+  if (past.exact6.length > 0) {
+    const listStr = past.exact6.map(x => `${x.roundText} (${x.nums.map(n => String(n).padStart(2, "0")).join(", ")})`).join(" / ");
+    pastHtml = `<div class="past-win-alert exact-match">🚨 기존 1등 당첨번호와 6개 전부 일치! → ${listStr}</div>`;
+  } else if (past.match5.length > 0) {
+    const listStr = past.match5.slice(0, 3).map(x => `${x.roundText} [일치: ${x.overlap.map(n => String(n).padStart(2, "0")).join(",")}]`).join(" · ");
+    const extra = past.match5.length > 3 ? ` 외 ${past.match5.length - 3}건` : "";
+    pastHtml = `<div class="past-win-alert near-match">⚠ 역대 5개 번호 일치 이력 (${past.match5.length}회): ${listStr}${extra}</div>`;
+  } else if (past.match4.length > 0) {
+    const listStr = past.match4.slice(0, 3).map(x => `${x.roundText}`).join(", ");
+    const extra = past.match4.length > 3 ? ` 외 ${past.match4.length - 3}건` : "";
+    pastHtml = `<div class="past-win-alert near-match">ℹ 역대 4개 번호 일치 이력 (${past.match4.length}회): ${listStr}${extra}</div>`;
+  } else {
+    const checkedLabel = past.totalCheckedRounds > 0 ? `로드된 ${past.totalCheckedRounds}개 회차 기준 ` : "";
+    pastHtml = `<div class="past-win-alert no-match">✓ ${checkedLabel}기존 1등(6개 일치) 중복 이력 없음</div>`;
+  }
+
+  const rangeLabel = pat.hasHistData
+    ? `역대 ${pat.totalRounds}회 합계 ${pat.minHistSum}~${pat.maxHistSum} · 동일합 ${pat.exactSumHits}회(${pat.exactSumHistPct.toFixed(1)}%)`
+    : `기준 합계 ${pat.minHistSum}~${pat.maxHistSum}`;
+
+  const sumTag = pat.isSumInRange
+    ? `<span style="color:#4ade80; font-weight:800;">(100% · ${rangeLabel})</span>`
+    : `<span style="color:#fca5a5; font-weight:800;">(0% · ${rangeLabel})</span>`;
+
+  const oddTag = pat.oddEvenIncluded
+    ? `<span style="color:#7dd3fc; font-weight:700;">(${pat.oddEvenScorePct.toFixed(1)}% · ${pat.oddEvenHits}회)</span>`
+    : `<span style="color:#fca5a5; font-weight:800;">(0% · 미포함)</span>`;
+
+  const lowTag = pat.lowHighIncluded
+    ? `<span style="color:#7dd3fc; font-weight:700;">(${pat.lowHighScorePct.toFixed(1)}% · ${pat.lowHighHits}회)</span>`
+    : `<span style="color:#fca5a5; font-weight:800;">(0% · 미포함)</span>`;
+
+  const consecDetailStr = stats.consec.runCount > 0
+    ? `${stats.consec.patternLabel} [${stats.consec.runsText}]`
+    : `없음`;
+  const consecTag = pat.consecIncluded
+    ? `<span style="color:#7dd3fc; font-weight:700;">(${pat.consecScorePct.toFixed(1)}% · ${pat.consecHits}회)</span>`
+    : `<span style="color:#fca5a5; font-weight:800;">(0% · 미포함)</span>`;
+
+  const combinedBannerHtml = pat.combinedPatternPct === 0
+    ? `<div class="past-win-alert exact-match">📊 종합 패턴 확률: <strong>0.0%</strong> (${pat.excludedReasons.join(" · ")})</div>`
+    : `<div class="past-win-alert no-match">📊 종합 패턴 확률: <strong style="color:${pat.gradeColor}; font-size:0.86rem;">${pat.combinedPatternPct.toFixed(1)}%</strong> (${pat.gradeLabel} · 역대 평균합 ${pat.avgHistSum.toFixed(1)}점)</div>`;
+
+  panel.innerHTML = `
+    <div class="analysis-metrics-row">
+      <span class="metric-pill">총합계: <strong>${stats.sum}점</strong> ${sumTag}</span>
+      <span class="metric-pill">홀짝비율: <strong>${stats.oddEvenText}</strong> ${oddTag}</span>
+      <span class="metric-pill">고저비율: <strong>${stats.lowHighText}</strong> ${lowTag}</span>
+      <span class="metric-pill">연속번호: <strong>${consecDetailStr}</strong> ${consecTag}</span>
+      <span class="metric-pill">AC값: <strong>${stats.ac}</strong> ${!pat.acIncluded ? '<span style="color:#fca5a5; font-weight:800;">(0%)</span>' : ''}</span>
+      <span class="metric-pill">끝수합: <strong>${stats.endDigitSum}</strong> ${!pat.endIncluded ? '<span style="color:#fca5a5; font-weight:800;">(0%)</span>' : ''}</span>
+    </div>
+    ${combinedBannerHtml}
+    ${pastHtml}
+  `;
+  panel.style.display = "flex";
+}
+
 function finishRace() {
   isRunning = false;
   cameraY = WORLD_H - VIEW_H;
@@ -1767,6 +2275,7 @@ function finishRace() {
   });
 
   renderSlipPreview(sortedNums);
+  renderResultAnalysis(sortedNums);
 
   document.getElementById("statusText").textContent =
     `추첨 완료! (${(simTime / 60).toFixed(1)}초) 당첨번호: ${sortedNums.map(n => String(n).padStart(2, "0")).join(", ")}`;
@@ -1804,11 +2313,13 @@ function deleteHistoryItem(idx) {
         row.appendChild(createLottoBallEl(num, `${i + 1}구`));
       });
       renderSlipPreview(latest.nums);
+      renderResultAnalysis(latest.nums);
       document.getElementById("statusText").textContent =
         `선택 기록 삭제됨 · 현재 최신 번호: ${latest.nums.map(n => String(n).padStart(2, "0")).join(", ")}`;
     } else {
       renderEmptySlots();
       renderSlipPreview([]);
+      renderResultAnalysis([]);
       document.getElementById("statusText").textContent = "추첨 기록이 모두 삭제되었습니다.";
     }
   }
@@ -1822,8 +2333,26 @@ function renderHistory() {
     div.className = "history-item";
     const numStr = rec.nums.map(n => String(n).padStart(2, "0")).join(" - ");
 
+    const stats = analyzeLottoNumbers(rec.nums);
+    const past = findPastWinningMatches(rec.nums);
+    let pastTag = "";
+    if (past.exact6.length > 0) {
+      pastTag = ` <span style="background:rgba(239,68,68,0.25); color:#fca5a5; border:1px solid #f87171; padding:1px 5px; border-radius:5px; font-size:0.68rem; font-weight:800;">기존1등(${past.exact6[0].roundText})</span>`;
+    } else if (past.match5.length > 0) {
+      pastTag = ` <span style="background:rgba(250,204,21,0.18); color:#fde047; border:1px solid #facc15; padding:1px 5px; border-radius:5px; font-size:0.68rem; font-weight:700;">5개일치(${past.match5[0].roundText})</span>`;
+    }
+
+    const pat = stats ? evaluatePatternProbability(rec.nums, stats) : null;
+    let neverTag = "";
+    if (pat && pat.combinedPatternPct === 0) {
+      neverTag = ` <span style="background:rgba(248,113,113,0.2); color:#fecaca; border:1px solid #f87171; padding:1px 5px; border-radius:5px; font-size:0.68rem; font-weight:800;">종합 0%</span>`;
+    }
+
     const leftSpan = document.createElement("span");
-    leftSpan.innerHTML = `<strong>#${historyRecords.length - idx}회</strong> <span class="badge">${rec.sheet}</span> <span style="color:var(--muted); font-size:0.72rem;">(${rec.sec}s)</span>`;
+    leftSpan.innerHTML = `<strong>#${historyRecords.length - idx}회</strong> <span class="badge">${rec.sheet}</span> <span style="color:var(--muted); font-size:0.72rem;">(${rec.sec}s)</span>${pastTag}${neverTag}` +
+      (stats && pat
+        ? `<span class="history-meta-sub">총합 ${stats.sum}(${pat.sumPassPct}%) · 홀짝 ${stats.oddEvenText}(${pat.oddEvenIncluded ? pat.oddEvenScorePct.toFixed(1) + '%' : '0%'}) · 고저 ${stats.lowHighText}(${pat.lowHighIncluded ? pat.lowHighScorePct.toFixed(1) + '%' : '0%'}) · 연속 ${stats.consec.runCount > 0 ? stats.consec.runsText : '없음'}(${pat.consecIncluded ? pat.consecScorePct.toFixed(1) + '%' : '0%'}) · 종합 패턴 ${pat.combinedPatternPct.toFixed(1)}%</span>`
+        : "");
 
     const rightBox = document.createElement("span");
     rightBox.style.display = "inline-flex";
@@ -2818,12 +3347,13 @@ function updateGameSpeedDisplay() {
   const valEl = document.getElementById("gameSpeedVal");
   const hintEl = document.getElementById("gameSpeedHint");
   const isMin = gameSpeedIndex === 0;
+  const isDefault = gameSpeedIndex === 2;
   const isMax = gameSpeedIndex === GAME_SPEED_OPTIONS.length - 1;
   if (valEl) {
-    valEl.textContent = isMin ? `${val.toFixed(1)}x (최소)` : `${val.toFixed(1)}x`;
+    valEl.textContent = isDefault ? `${val.toFixed(1)}x (기본)` : (isMin ? `${val.toFixed(1)}x (최소)` : `${val.toFixed(1)}x`);
   }
   if (hintEl) {
-    hintEl.textContent = isMin ? "최소 속도" : (isMax ? "최대 속도" : "속도 상향됨");
+    hintEl.textContent = isDefault ? "기본 속도" : (isMin ? "최소 속도" : (isMax ? "최대 속도" : "속도 조절됨"));
   }
 }
 
