@@ -2718,23 +2718,23 @@ function loop() {
 
 function extractLatestRoundNumsFromStore(sourceObj, sheetName) {
   const parsed = parseSheetTableDataFromSource(sourceObj, sheetName);
-  // 1) 가장 최근 회차(drawRows[0], 내림차순 정렬되어 있으므로 첫 번째가 마지막 회차)의 1~15위 번호 우선
-  if (parsed.drawRows && parsed.drawRows.length > 0) {
-    const latestRow = parsed.drawRows[0];
-    const nums = latestRow.ranks15
+  // 1) 차회/최종 예측행(predRow)이 존재하고 유효한 후보 번호(6개 이상)가 있으면 최우선 반영
+  if (parsed.predRow && Array.isArray(parsed.predRow.ranks15)) {
+    const predNums = parsed.predRow.ranks15
       .map(Number)
       .filter(n => Number.isInteger(n) && n >= 1 && n <= 45);
-    const uniqueNums = [];
-    for (const n of nums) {
-      if (!uniqueNums.includes(n)) uniqueNums.push(n);
+    const uniquePred = [];
+    for (const n of predNums) {
+      if (!uniquePred.includes(n)) uniquePred.push(n);
     }
-    if (uniqueNums.length >= 6) {
-      return uniqueNums;
+    if (uniquePred.length >= 6) {
+      return uniquePred;
     }
   }
-  // 2) 예측행이 있으면 예측행의 1~15위 번호 사용
-  if (parsed.predRow && Array.isArray(parsed.predRow.ranks15)) {
-    const nums = parsed.predRow.ranks15
+  // 2) 예측행이 없으면 회차 번호 기준 가장 마지막(최신) 회차(drawRows[0])의 1~15위 번호 사용
+  if (parsed.drawRows && parsed.drawRows.length > 0) {
+    const finalRoundRow = parsed.drawRows[0];
+    const nums = finalRoundRow.ranks15
       .map(Number)
       .filter(n => Number.isInteger(n) && n >= 1 && n <= 45);
     const uniqueNums = [];
@@ -3028,7 +3028,10 @@ function applyLoadedDataSources() {
   const { includeSheets, excludeSheets } = classifyIncludeExcludeSheets();
 
   const searchPool = [INCLUDE_STORE, EXCLUDE_STORE];
-  let foundLatest = false;
+  let maxRoundNum = -1;
+  let bestRoundLabel = "";
+  let bestWinNums = [];
+
   for (const src of searchPool) {
     if (!src || typeof src !== "object") continue;
     for (const key of Object.keys(src)) {
@@ -3037,21 +3040,25 @@ function applyLoadedDataSources() {
         if (!r || typeof r !== "object") continue;
         const vals = Object.values(r);
         const firstStr = String(vals[0] ?? "").trim();
-        if (/^\d+회$/.test(firstStr)) {
-          latestRoundLabel = firstStr.replace(/회$/, "");
-          latestWinningNums = extractNumbersFromTextOrVal(vals[1]);
-          document.getElementById("bannerLatestRound").textContent =
-            `${latestRoundLabel}회차 (포함 ${includeSheets.length} · 제외 ${excludeSheets.length})`;
-          foundLatest = true;
-          break;
+        const rNum = parseRoundNumber(firstStr);
+        if (rNum > 0 && !firstStr.includes("예측")) {
+          const drawNums = extractNumbersFromTextOrVal(vals[1]);
+          if (rNum > maxRoundNum && drawNums.length >= 6) {
+            maxRoundNum = rNum;
+            bestRoundLabel = String(rNum);
+            bestWinNums = drawNums.slice(0, 6);
+          }
         }
       }
-      if (foundLatest) break;
     }
-    if (foundLatest) break;
   }
 
-  if (!foundLatest) {
+  if (maxRoundNum > 0) {
+    latestRoundLabel = bestRoundLabel;
+    latestWinningNums = bestWinNums;
+    document.getElementById("bannerLatestRound").textContent =
+      `${latestRoundLabel}회차 (포함 ${includeSheets.length} · 제외 ${excludeSheets.length})`;
+  } else {
     document.getElementById("bannerLatestRound").textContent =
       `포함 ${includeSheets.length} · 제외 ${excludeSheets.length}`;
   }
