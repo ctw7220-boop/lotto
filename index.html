@@ -863,6 +863,13 @@
         </div>
         <span id="gameSpeedHint" style="font-size:0.7rem; color:#94a3b8;">기본 속도</span>
       </div>
+      <div class="row-actions" style="margin-top:6px; align-items:center; justify-content:space-between;">
+        <label style="font-size:0.76rem; color:#fde047; display:inline-flex; align-items:center; gap:6px; cursor:pointer; user-select:none;">
+          <input type="checkbox" id="hideGameScreenChk" style="accent-color:#facc15; width:15px; height:15px; cursor:pointer;" />
+          <span>게임 화면 숨기기 (최대 속도로 실제 진행)</span>
+        </label>
+        <span id="instantModeBadge" style="font-size:0.69rem; color:#94a3b8;">화면 표시 중</span>
+      </div>
 
       <div class="section-title" style="margin-top:12px;">
         <span>3. 선택 연속게임 설정</span>
@@ -894,6 +901,10 @@
     </div>
 
     <div class="card board-wrap">
+      <div id="hiddenScreenNotice" style="display:none; width:100%; padding:14px 16px; border-radius:12px; background:rgba(15,23,42,0.85); border:1px dashed rgba(250,204,21,0.45); color:#fef08a; font-size:0.82rem; align-items:center; justify-content:space-between; gap:10px;">
+        <span>⚡ <strong>게임 화면 숨김 모드</strong> — 화면 렌더링을 끄고 최대 속도(24x)로 실제 게임을 진행합니다.</span>
+        <button type="button" class="btn btn-ghost" id="showGameScreenBtn" style="padding:5px 10px; font-size:0.74rem;">게임 화면 다시 보기</button>
+      </div>
       <canvas id="board" width="790" height="660"></canvas>
 
       <div class="result-box">
@@ -1529,15 +1540,21 @@ function setupBalls(release) {
   }
 }
 
+function isGameScreenHidden() {
+  return Boolean(document.getElementById("hideGameScreenChk")?.checked);
+}
+
 function startDrop() {
   if (isRunning) return;
+  const hidden = isGameScreenHidden();
   setupBalls(true);
   renderEmptySlots();
   renderSlipPreview([]);
   renderResultAnalysis([]);
   isRunning = true;
-  document.getElementById("statusText").textContent =
-    `기울어진 막대에서 순서대로 낙하 중... (대기 ${releaseQueue.length}개 · 0 / 6구 도착)`;
+  document.getElementById("statusText").textContent = hidden
+    ? `⚡ 화면 숨김 · 최대 속도(${HIDDEN_MAX_SPEED_MULT.toFixed(0)}x)로 실제 게임 진행 중...`
+    : `기울어진 막대에서 순서대로 낙하 중... (대기 ${releaseQueue.length}개 · 0 / 6구 도착)`;
 }
 
 function collideSegment(b, x1, y1, x2, y2, radiusPad, restitution = 0.72, extraVx = 0, extraVy = 0) {
@@ -1586,20 +1603,32 @@ function updateSnow(speedMult) {
   }
 }
 
+const HIDDEN_MAX_SPEED_MULT = 24.0;
+
+function getEffectiveSpeedMult() {
+  return isGameScreenHidden() ? HIDDEN_MAX_SPEED_MULT : SLOW_SPEED_MULT;
+}
+
 function updatePhysics() {
-  const speedMult = SLOW_SPEED_MULT;
-  const subSteps = Math.max(4, Math.ceil(speedMult * 4));
+  const hidden = isGameScreenHidden();
+  const speedMult = getEffectiveSpeedMult();
+  // 화면 숨김 고속 진행 시에도 공이 벽이나 핀을 통과하지 않도록 subSteps를 충분히 분할하되 연산 과부하 방지
+  const subSteps = hidden
+    ? Math.min(24, Math.max(12, Math.ceil(speedMult * 0.8)))
+    : Math.max(4, Math.ceil(speedMult * 4));
   const dt = speedMult / subSteps;
 
   simTime += speedMult;
-  updateSnow(speedMult);
+  if (!hidden) {
+    updateSnow(speedMult);
+  }
 
   spinners.forEach(sp => {
     sp.angle += sp.speed * speedMult;
   });
 
   if (!isRunning) {
-    updateCameraAndHud(true);
+    if (!hidden) updateCameraAndHud(true);
     return;
   }
 
@@ -1730,7 +1759,9 @@ function updatePhysics() {
         b.finished = true;
         finishedBalls.push(b);
         b.finishOrder = finishedBalls.length;
-        updateLivePicked();
+        if (!hidden) {
+          updateLivePicked();
+        }
 
         if (finishedBalls.length >= 6) {
           finishRace();
@@ -1772,7 +1803,9 @@ function updatePhysics() {
     }
   }
 
-  updateCameraAndHud(false);
+  if (!hidden) {
+    updateCameraAndHud(false);
+  }
 }
 
 function updateCameraAndHud(idleOnly) {
@@ -2293,9 +2326,10 @@ function finishRace() {
 
   if (autoQueue > 0) {
     autoQueue--;
+    const delayMs = isGameScreenHidden() ? 40 : 700;
     setTimeout(() => {
       if (!isRunning) startDrop();
-    }, 700);
+    }, delayMs);
   }
 }
 
@@ -2652,9 +2686,33 @@ function drawWorld() {
   }
 }
 
+function syncGameScreenVisibility() {
+  const hidden = isGameScreenHidden();
+  const canvasEl = document.getElementById("board");
+  const noticeEl = document.getElementById("hiddenScreenNotice");
+  const badgeEl = document.getElementById("instantModeBadge");
+  if (canvasEl) canvasEl.style.display = hidden ? "none" : "block";
+  if (noticeEl) noticeEl.style.display = hidden ? "flex" : "none";
+  if (badgeEl) {
+    badgeEl.textContent = hidden ? `⚡ 최대 속도(${HIDDEN_MAX_SPEED_MULT.toFixed(0)}x)` : "선택 속도 적용";
+    badgeEl.style.color = hidden ? "#4ade80" : "#94a3b8";
+  }
+}
+
+document.getElementById("hideGameScreenChk")?.addEventListener("change", syncGameScreenVisibility);
+document.getElementById("showGameScreenBtn")?.addEventListener("click", () => {
+  const chk = document.getElementById("hideGameScreenChk");
+  if (chk) {
+    chk.checked = false;
+    syncGameScreenVisibility();
+  }
+});
+
 function loop() {
   updatePhysics();
-  drawWorld();
+  if (!isGameScreenHidden()) {
+    drawWorld();
+  }
   requestAnimationFrame(loop);
 }
 
@@ -3160,8 +3218,8 @@ function getCleanBallColor(n) {
 }
 
 function drawLottoSlipPageCanvas(chunkRecords, pageIndex, totalPages, totalGamesCount) {
-  const slipW = 540;
-  const slipH = 740;
+  const slipW = 580;
+  const slipH = 840;
   const c = document.createElement("canvas");
   c.width = slipW;
   c.height = slipH;
@@ -3181,42 +3239,42 @@ function drawLottoSlipPageCanvas(chunkRecords, pageIndex, totalPages, totalGames
   g.font = "900 24px 'Malgun Gothic', sans-serif";
   g.textAlign = "left";
   g.textBaseline = "top";
-  g.fillText("LOTTO 6/45", 32, 30);
+  g.fillText("LOTTO 6/45", 32, 28);
 
   g.fillStyle = "#475569";
   g.font = "bold 12px 'Malgun Gothic', sans-serif";
   g.textAlign = "right";
-  g.fillText(`용지 ${pageIndex + 1} / ${totalPages}  (총 ${totalGamesCount}게임)`, slipW - 32, 36);
+  g.fillText(`용지 ${pageIndex + 1} / ${totalPages}  (총 ${totalGamesCount}게임)`, slipW - 32, 34);
 
   g.strokeStyle = "#94a3b8";
   g.lineWidth = 1.2;
   g.beginPath();
-  g.moveTo(28, 68);
-  g.lineTo(slipW - 28, 68);
+  g.moveTo(28, 66);
+  g.lineTo(slipW - 28, 66);
   g.stroke();
 
   g.fillStyle = "#334155";
   g.font = "bold 12px 'Malgun Gothic', sans-serif";
   g.textAlign = "left";
-  g.fillText(`발행일시 : ${dateStr}`, 32, 80);
+  g.fillText(`발행일시 : ${dateStr}`, 32, 76);
 
   const firstDrawn = chunkRecords[0]?.drawnAt || dateStr;
   g.fillStyle = "#64748b";
   g.font = "11px 'Malgun Gothic', sans-serif";
-  g.fillText(`추첨기준 : ${firstDrawn}  ·  자동 번호 추출`, 32, 100);
+  g.fillText(`추첨기준 : ${firstDrawn}  ·  자동 번호 추출 & 패턴 확률 분석`, 32, 95);
 
   g.save();
   g.setLineDash([4, 4]);
   g.strokeStyle = "#cbd5e1";
   g.beginPath();
-  g.moveTo(28, 124);
-  g.lineTo(slipW - 28, 124);
+  g.moveTo(28, 118);
+  g.lineTo(slipW - 28, 118);
   g.stroke();
   g.restore();
 
   const rowLabels = ["A", "B", "C", "D", "E"];
-  const startY = 136;
-  const rowH = 98;
+  const startY = 128;
+  const rowH = 118;
 
   for (let i = 0; i < 5; i++) {
     const ry = startY + i * rowH;
@@ -3243,26 +3301,20 @@ function drawLottoSlipPageCanvas(chunkRecords, pageIndex, totalPages, totalGames
     g.font = "900 16px sans-serif";
     g.textAlign = "left";
     g.textBaseline = "middle";
-    g.fillText(rowLabels[i], 38, ry + 34);
+    g.fillText(rowLabels[i], 38, ry + 32);
 
     if (rec) {
-      g.fillStyle = "#64748b";
-      g.font = "11px 'Malgun Gothic', sans-serif";
-      g.textAlign = "left";
-      g.fillText(`${rec.sheet}`, 38, ry + 76);
+      const stats = analyzeLottoNumbers(rec.nums);
+      const pat = stats ? evaluatePatternProbability(rec.nums, stats) : null;
+      const past = findPastWinningMatches(rec.nums);
 
-      if (rec.drawnAt) {
-        g.textAlign = "right";
-        g.fillText(rec.drawnAt.slice(5), slipW - 38, ry + 76);
-      }
-
-      const ballRadius = 23;
-      const startBallX = 96;
-      const gapX = 66;
+      const ballRadius = 22;
+      const startBallX = 104;
+      const gapX = 72;
 
       rec.nums.forEach((num, idx) => {
         const bx = startBallX + idx * gapX;
-        const by = ry + 36;
+        const by = ry + 32;
 
         g.beginPath();
         g.arc(bx, by, ballRadius, 0, Math.PI * 2);
@@ -3270,11 +3322,80 @@ function drawLottoSlipPageCanvas(chunkRecords, pageIndex, totalPages, totalGames
         g.fill();
 
         g.fillStyle = "#ffffff";
-        g.font = "bold 20px 'Malgun Gothic', sans-serif";
+        g.font = "bold 19px 'Malgun Gothic', sans-serif";
         g.textAlign = "center";
         g.textBaseline = "middle";
         g.fillText(String(num), bx, by + 1);
       });
+
+      // 1줄차 하단: 시트명 · 추첨시각 · 역대 당첨 대조
+      g.fillStyle = "#475569";
+      g.font = "bold 11px 'Malgun Gothic', sans-serif";
+      g.textAlign = "left";
+      g.fillText(`${rec.sheet}`, 38, ry + 68);
+
+      let pastNote = "기존1등 중복없음";
+      let pastColor = "#15803d";
+      if (past.exact6.length > 0) {
+        pastNote = `🚨기존1등일치(${past.exact6[0].roundText})`;
+        pastColor = "#dc2626";
+      } else if (past.match5.length > 0) {
+        pastNote = `⚠5개일치(${past.match5[0].roundText})`;
+        pastColor = "#b45309";
+      } else if (past.match4.length > 0) {
+        pastNote = `4개일치(${past.match4.length}회)`;
+        pastColor = "#0369a1";
+      }
+
+      g.fillStyle = pastColor;
+      g.font = "bold 10.5px 'Malgun Gothic', sans-serif";
+      g.textAlign = "center";
+      g.fillText(pastNote, slipW / 2 + 12, ry + 68);
+
+      if (rec.drawnAt) {
+        g.fillStyle = "#64748b";
+        g.font = "10.5px 'Malgun Gothic', sans-serif";
+        g.textAlign = "right";
+        g.fillText(rec.drawnAt.slice(5), slipW - 38, ry + 68);
+      }
+
+      // 2줄차 하단: 총합계 · 홀짝 · 고저 · 연속번호 · 종합 패턴 확률(%)
+      if (stats && pat) {
+        const sumTxt = `총합 ${stats.sum}(${pat.sumPassPct}%)`;
+        const oddTxt = `홀짝 ${stats.oddEvenText}(${pat.oddEvenIncluded ? pat.oddEvenScorePct.toFixed(1) + "%" : "0%"})`;
+        const lowTxt = `고저 ${stats.lowHighText}(${pat.lowHighIncluded ? pat.lowHighScorePct.toFixed(1) + "%" : "0%"})`;
+        const consecVal = stats.consec.runCount > 0 ? stats.consec.runsText : "없음";
+        const consecTxt = `연속 ${consecVal}(${pat.consecIncluded ? pat.consecScorePct.toFixed(1) + "%" : "0%"})`;
+
+        g.fillStyle = "#334155";
+        g.font = "10.5px 'Malgun Gothic', sans-serif";
+        g.textAlign = "left";
+        g.fillText(`${sumTxt} · ${oddTxt} · ${lowTxt} · ${consecTxt}`, 38, ry + 93);
+
+        const combPct = pat.combinedPatternPct;
+        const badgeText = `종합 ${combPct.toFixed(1)}%`;
+        g.font = "900 11px 'Malgun Gothic', sans-serif";
+        const textW = g.measureText(badgeText).width;
+        const padX = 8;
+        const badgeW = textW + padX * 2;
+        const badgeH = 20;
+        const badgeX = slipW - 36 - badgeW;
+        const badgeY = ry + 93 - badgeH / 2;
+
+        g.fillStyle = combPct === 0 ? "#fee2e2" : (combPct < 60 ? "#fef3c7" : "#dcfce7");
+        g.beginPath();
+        g.roundRect(badgeX, badgeY, badgeW, badgeH, 5);
+        g.fill();
+
+        g.strokeStyle = combPct === 0 ? "#fca5a5" : (combPct < 60 ? "#fcd34d" : "#86efac");
+        g.lineWidth = 1;
+        g.stroke();
+
+        g.fillStyle = combPct === 0 ? "#b91c1c" : (combPct < 60 ? "#92400e" : "#15803d");
+        g.textAlign = "center";
+        g.textBaseline = "middle";
+        g.fillText(badgeText, badgeX + badgeW / 2, ry + 93);
+      }
     } else {
       g.fillStyle = "#cbd5e1";
       g.font = "bold 13px 'Malgun Gothic', sans-serif";
@@ -3295,7 +3416,7 @@ function drawLottoSlipPageCanvas(chunkRecords, pageIndex, totalPages, totalGames
   const barY = footerY + 24;
   g.fillStyle = "#0f172a";
   const pattern = [3, 1, 2, 4, 1, 2, 1, 3, 2, 1, 4, 2, 1, 3, 1, 2, 3, 2, 1, 4, 1, 2, 3, 1, 2, 2, 3, 1, 4, 2];
-  let curX = 68;
+  let curX = 88;
   pattern.forEach((w, idx) => {
     if (idx % 2 === 0) {
       g.fillRect(curX, barY, w * 4, 34);
