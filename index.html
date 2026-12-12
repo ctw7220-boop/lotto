@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>WINTER XMAS LOTTO 6/45 · 게임탭 &amp; 정보탭</title>
+<title>WINTER XMAS LOTTO 6/45 · 게임탭 · 정보탭 · 당첨번호탭</title>
 <style>
   :root {
     --bg: #050b18;
@@ -148,7 +148,7 @@
     max-width: 1280px;
     margin: 0 auto 14px;
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(3, 1fr);
     gap: 10px;
   }
   .top-tab-btn {
@@ -346,6 +346,31 @@
     border-style: solid;
     border-color: #facc15;
     color: #fef9c3;
+    font-weight: 800;
+  }
+  .exclude-remove-btn {
+    background: #081022;
+    color: #fca5a5;
+    border: 1px dashed rgba(248, 113, 113, 0.55);
+    border-radius: 8px;
+    padding: 6px 8px;
+    font-size: 0.74rem;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .exclude-remove-btn:hover {
+    border-color: #f87171;
+    background: #231116;
+  }
+  .exclude-remove-btn.active {
+    background: linear-gradient(135deg, rgba(239, 68, 68, 0.28), rgba(185, 28, 28, 0.18));
+    border-style: solid;
+    border-color: #f87171;
+    color: #fecaca;
     font-weight: 800;
   }
   .exclude-hint {
@@ -661,6 +686,125 @@
     color: #ffffff;
     border-color: #ef4444;
   }
+  .pattern-filter-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-top: 6px;
+  }
+  .pattern-filter-item {
+    background: #081022;
+    border: 1px solid #233861;
+    border-radius: 10px;
+    padding: 8px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 0.78rem;
+    color: #e2e8f0;
+    transition: border-color 0.15s ease, background 0.15s ease, opacity 0.15s ease;
+  }
+  .pattern-filter-item.active-row {
+    border-color: rgba(74, 222, 128, 0.55);
+    background: rgba(12, 27, 50, 0.96);
+  }
+  .pattern-filter-item.inactive-row {
+    opacity: 0.58;
+    border-style: dashed;
+  }
+  .pattern-filter-item.wide {
+    border-color: rgba(250, 204, 21, 0.5);
+    background: rgba(15, 29, 54, 0.92);
+  }
+  .pattern-check-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-weight: 800;
+    cursor: pointer;
+    user-select: none;
+    min-height: 28px;
+  }
+  .pattern-check-label input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: #4ade80;
+    cursor: pointer;
+    margin: 0;
+  }
+  .pattern-controls-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .pct-preset-btn {
+    background: #132340;
+    color: #e2e8f0;
+    border: 1px solid #2b4778;
+    border-radius: 7px;
+    padding: 5px 8px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    cursor: pointer;
+    min-height: 30px;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: rgba(74, 222, 128, 0.25);
+    position: relative;
+    z-index: 2;
+  }
+  .pct-preset-btn:hover, .pct-preset-btn.active {
+    background: rgba(74, 222, 128, 0.24);
+    border-color: #4ade80;
+    color: #dcfce7;
+  }
+  .pattern-filter-item input[type="number"] {
+    width: 54px;
+    background: #0f1d36;
+    border: 1px solid #334e7d;
+    border-radius: 7px;
+    color: #fef08a;
+    font-weight: 800;
+    font-size: 0.8rem;
+    padding: 4px 6px;
+    text-align: right;
+    min-height: 28px;
+  }
+  .excluded-history-box {
+    margin-top: 10px;
+    padding: 9px 11px;
+    border-radius: 10px;
+    background: rgba(127, 29, 29, 0.16);
+    border: 1px solid rgba(248, 113, 113, 0.4);
+  }
+  .excluded-history-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: #fca5a5;
+    margin-bottom: 6px;
+  }
+  .excluded-history-list {
+    max-height: 135px;
+    overflow-y: auto;
+    font-size: 0.76rem;
+  }
+  .excluded-history-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 5px 6px;
+    border-bottom: 1px solid rgba(248, 113, 113, 0.22);
+    gap: 8px;
+  }
+  .excluded-history-item:last-child {
+    border-bottom: none;
+  }
   .badge {
     background: #142442;
     color: #86efac;
@@ -856,6 +1000,120 @@
     color: #16803c !important;
     font-weight: 900;
   }
+
+  /* 당첨번호탭 전용 스타일 */
+  .winning-workspace {
+    max-width: 1280px;
+    margin: 0 auto;
+    display: none;
+  }
+  .winning-workspace.active {
+    display: block;
+  }
+  .winning-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .winning-stat-card {
+    background: #081022;
+    border: 1px solid #28416e;
+    border-radius: 12px;
+    padding: 10px 12px;
+  }
+  .winning-stat-card .w-lbl {
+    display: block;
+    font-size: 0.72rem;
+    color: #94a3b8;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .winning-stat-card .w-val {
+    display: block;
+    font-size: 1.02rem;
+    color: #fef08a;
+    font-weight: 900;
+  }
+  .winning-stat-card .w-sub {
+    display: block;
+    font-size: 0.71rem;
+    color: #86efac;
+    margin-top: 2px;
+  }
+  .winning-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+    padding: 9px 12px;
+    background: #081022;
+    border: 1px solid #28416e;
+    border-radius: 12px;
+  }
+  .winning-search-input {
+    background: #0e1a30;
+    border: 1px solid #334e7d;
+    border-radius: 8px;
+    color: #f8fafc;
+    padding: 6px 10px;
+    font-size: 0.78rem;
+    width: 190px;
+  }
+  .winning-search-input:focus {
+    outline: none;
+    border-color: #7dd3fc;
+  }
+  .winning-table-wrap {
+    max-height: 620px;
+    overflow: auto;
+    border: 1px solid #28416e;
+    border-radius: 10px;
+    background: #0b1528;
+  }
+  table.winning-table {
+    width: 100%;
+    min-width: 1120px;
+    border-collapse: collapse;
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+  }
+  table.winning-table th {
+    position: sticky;
+    top: 0;
+    background: #1e3a5f;
+    color: #ffffff;
+    font-weight: 800;
+    padding: 7px 6px;
+    text-align: center;
+    border: 1px solid rgba(255,255,255,0.16);
+    white-space: nowrap;
+    z-index: 2;
+  }
+  table.winning-table td {
+    padding: 6px 6px;
+    text-align: center;
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    color: #e2e8f0;
+    white-space: nowrap;
+  }
+  table.winning-table tr:nth-child(even) td {
+    background: rgba(18, 33, 60, 0.55);
+  }
+  .score-high {
+    color: #4ade80 !important;
+    font-weight: 900;
+  }
+  .score-mid {
+    color: #fef08a !important;
+    font-weight: 800;
+  }
+  .score-zero {
+    color: #fca5a5 !important;
+    font-weight: 900;
+  }
 </style>
 </head>
 <body>
@@ -893,11 +1151,13 @@
     </div>
 
     <div class="studio-meta">
-      <div class="local-json-picker-box" id="localJsonPickerBox" title="로컬 파일(file://)이나 별도 폴더의 data.json / data1.json을 직접 선택해 반영합니다.">
+      <div class="local-json-picker-box" id="localJsonPickerBox" title="로컬 파일(file://)이나 별도 폴더의 data.json / data1.json / data2.json을 직접 선택해 반영합니다.">
         <button type="button" class="local-file-btn" id="pickIncludeJsonBtn">📂 data.json 선택</button>
         <button type="button" class="local-file-btn" id="pickExcludeJsonBtn">📂 data1.json 선택</button>
+        <button type="button" class="local-file-btn" id="pickWinningJsonBtn">📂 data2.json 선택</button>
         <input type="file" id="includeJsonInput" accept=".json,application/json" style="display:none;" />
         <input type="file" id="excludeJsonInput" accept=".json,application/json" style="display:none;" />
+        <input type="file" id="winningJsonInput" accept=".json,application/json" style="display:none;" />
       </div>
       <div class="round-chip">
         <span class="lbl">LATEST ROUND</span>
@@ -913,6 +1173,7 @@
   <nav class="top-level-tabs">
     <button type="button" class="top-tab-btn active" id="topGameTabBtn">🎮 게임탭</button>
     <button type="button" class="top-tab-btn" id="topInfoTabBtn">📊 정보탭</button>
+    <button type="button" class="top-tab-btn" id="topWinningTabBtn">🏆 당첨번호탭</button>
   </nav>
 
   <!-- 게임탭 휴식/준비중 화면 (토요일 20:00 ~ 월요일 06:00) -->
@@ -939,7 +1200,7 @@
   <div class="container" id="gameWorkspace">
     <div class="card">
       <div class="section-title">
-        <span>1. 통계 시트 선택</span>
+        <span>통계 시트 선택</span>
         <label class="multi-toggle" title="체크하면 여러 통계 시트를 동시에 선택하고 중복 번호를 제거해 합칩니다.">
           <input type="checkbox" id="multiSheetCheck" />
           <span>다중 시트 선택</span>
@@ -948,7 +1209,7 @@
       <div class="sheet-grid" id="sheetGrid"></div>
 
       <div class="section-title" style="margin-top:12px;">
-        <span>1-2. 제외수 낙하 순서 지연 (선택 시트 포함 번호 뒤로)</span>
+        <span>제외수 낙하 순서 지연 (선택 시트 포함 번호 뒤로)</span>
         <span style="font-size:0.69rem; color:#fde047;" id="excludeDeferBadge">선택 0개</span>
       </div>
       <div class="exclude-sheet-grid" id="excludeSheetGrid"></div>
@@ -956,9 +1217,17 @@
         제외수 시트를 선택하면 해당 시트에 포함된 번호일수록 낙하 순서가 뒤로 밀립니다.
       </div>
 
-      <div class="section-title">2. 후보 번호 입력 / 엑셀 붙여넣기 (중복 자동 제거)</div>
-      <textarea id="numInput" placeholder="예: 34, 12, 27, 18, 45, 7, 13, 33, 1, 20, 40, 14, 3, 24, 39"></textarea>
+      <div class="section-title" style="margin-top:12px;">
+        <span>제외수 번호 실제 제거 (선택 시트 포함 번호 제외)</span>
+        <span style="font-size:0.69rem; color:#fca5a5;" id="excludeRemoveBadge">선택 0개</span>
+      </div>
+      <div class="exclude-sheet-grid" id="excludeRemoveSheetGrid"></div>
+      <div class="exclude-hint" style="color:#fca5a5;" id="excludeRemoveSummary">
+        제외수 시트를 선택하면 해당 시트에 포함된 번호를 후보에서 완전히 제거합니다.
+      </div>
 
+      <div class="section-title">후보 번호 입력 / 엑셀 붙여넣기 (중복 자동 제거)</div>
+      <textarea id="numInput" placeholder="예: 34, 12, 27, 18, 45, 7, 13, 33, 1, 20, 40, 14, 3, 24, 39"></textarea>
 
       <div class="winter-card">
         <svg class="winter-mini-svg" viewBox="0 0 60 60">
@@ -978,7 +1247,84 @@
       </div>
 
       <div class="section-title" style="margin-top:12px;">
-        <span>2-2. 게임 속도 조절</span>
+        <span>패턴 확률 미달 자동 제외 (체크 항목만 적용)</span>
+        <label class="multi-toggle" title="체크된 항목의 설정 % 미만 조합만 자동 제외합니다.">
+          <input type="checkbox" id="patternFilterEnableChk" checked />
+          <span>필터 활성</span>
+        </label>
+      </div>
+      <div class="pattern-filter-grid" id="patternFilterGrid">
+        <div class="pattern-filter-item" data-filter-row="sum">
+          <label class="pattern-check-label">
+            <input type="checkbox" id="useSumFilterChk" />
+            <span>총합조건</span>
+          </label>
+          <div class="pattern-controls-right">
+            <button type="button" class="pct-preset-btn" data-target="minSumPctInput" data-val="0" onclick="if(typeof applyPctPresetButton==='function'){applyPctPresetButton(this);return false;}">0%</button>
+            <button type="button" class="pct-preset-btn" data-target="minSumPctInput" data-val="100" onclick="if(typeof applyPctPresetButton==='function'){applyPctPresetButton(this);return false;}">100%</button>
+            <input type="number" id="minSumPctInput" min="0" max="100" step="100" value="0" />
+            <span style="font-size:0.72rem; color:#94a3b8;">%</span>
+          </div>
+        </div>
+        <div class="pattern-filter-item" data-filter-row="oddeven">
+          <label class="pattern-check-label">
+            <input type="checkbox" id="useOddEvenFilterChk" />
+            <span>홀짝비율</span>
+          </label>
+          <div class="pattern-controls-right">
+            <button type="button" class="pct-preset-btn" data-target="minOddEvenPctInput" data-val="1" onclick="if(typeof applyPctPresetButton==='function'){applyPctPresetButton(this);return false;}">1%</button>
+            <button type="button" class="pct-preset-btn" data-target="minOddEvenPctInput" data-val="15" onclick="if(typeof applyPctPresetButton==='function'){applyPctPresetButton(this);return false;}">15%</button>
+            <button type="button" class="pct-preset-btn" data-target="minOddEvenPctInput" data-val="30" onclick="if(typeof applyPctPresetButton==='function'){applyPctPresetButton(this);return false;}">30%</button>
+            <input type="number" id="minOddEvenPctInput" min="0" max="100" step="1" value="1" />
+            <span style="font-size:0.72rem; color:#94a3b8;">%</span>
+          </div>
+        </div>
+        <div class="pattern-filter-item" data-filter-row="lowhigh">
+          <label class="pattern-check-label">
+            <input type="checkbox" id="useLowHighFilterChk" />
+            <span>고저비율</span>
+          </label>
+          <div class="pattern-controls-right">
+            <button type="button" class="pct-preset-btn" data-target="minLowHighPctInput" data-val="1" onclick="if(typeof applyPctPresetButton==='function'){applyPctPresetButton(this);return false;}">1%</button>
+            <button type="button" class="pct-preset-btn" data-target="minLowHighPctInput" data-val="15" onclick="if(typeof applyPctPresetButton==='function'){applyPctPresetButton(this);return false;}">15%</button>
+            <button type="button" class="pct-preset-btn" data-target="minLowHighPctInput" data-val="30" onclick="if(typeof applyPctPresetButton==='function'){applyPctPresetButton(this);return false;}">30%</button>
+            <input type="number" id="minLowHighPctInput" min="0" max="100" step="1" value="1" />
+            <span style="font-size:0.72rem; color:#94a3b8;">%</span>
+          </div>
+        </div>
+        <div class="pattern-filter-item" data-filter-row="consec">
+          <label class="pattern-check-label">
+            <input type="checkbox" id="useConsecFilterChk" />
+            <span>연속번호</span>
+          </label>
+          <div class="pattern-controls-right">
+            <button type="button" class="pct-preset-btn" data-target="minConsecPctInput" data-val="1" onclick="if(typeof applyPctPresetButton==='function'){applyPctPresetButton(this);return false;}">1%</button>
+            <button type="button" class="pct-preset-btn" data-target="minConsecPctInput" data-val="10" onclick="if(typeof applyPctPresetButton==='function'){applyPctPresetButton(this);return false;}">10%</button>
+            <button type="button" class="pct-preset-btn" data-target="minConsecPctInput" data-val="40" onclick="if(typeof applyPctPresetButton==='function'){applyPctPresetButton(this);return false;}">40%</button>
+            <input type="number" id="minConsecPctInput" min="0" max="100" step="1" value="1" />
+            <span style="font-size:0.72rem; color:#94a3b8;">%</span>
+          </div>
+        </div>
+        <div class="pattern-filter-item wide" data-filter-row="combined">
+          <label class="pattern-check-label">
+            <input type="checkbox" id="useCombinedFilterChk" checked />
+            <span>종합패턴 확률</span>
+          </label>
+          <div class="pattern-controls-right">
+            <button type="button" class="pct-preset-btn" data-target="minCombinedPctInput" data-val="30" onclick="if(typeof applyPctPresetButton==='function'){applyPctPresetButton(this);return false;}">30%</button>
+            <button type="button" class="pct-preset-btn" data-target="minCombinedPctInput" data-val="50" onclick="if(typeof applyPctPresetButton==='function'){applyPctPresetButton(this);return false;}">50%</button>
+            <button type="button" class="pct-preset-btn" data-target="minCombinedPctInput" data-val="70" onclick="if(typeof applyPctPresetButton==='function'){applyPctPresetButton(this);return false;}">70%</button>
+            <input type="number" id="minCombinedPctInput" min="0" max="100" step="1" value="50" />
+            <span style="font-size:0.72rem; color:#fde047;">% 미만 제외</span>
+          </div>
+        </div>
+      </div>
+      <div id="patternFilterSummaryBar" style="margin-top:6px; padding:6px 10px; border-radius:8px; background:#081022; border:1px solid #233861; font-size:0.73rem; color:#cbd5e1; line-height:1.4;">
+        적용 기준: <strong style="color:#4ade80;">종합패턴 50% 미만 제외</strong>
+      </div>
+
+      <div class="section-title" style="margin-top:12px;">
+        <span>게임 속도 조절</span>
         <span style="font-size:0.69rem; color:#7dd3fc;">최소 ~ 고속 단계 조절</span>
       </div>
       <div class="row-actions" style="margin-top:4px; align-items:center; justify-content:space-between;">
@@ -1001,7 +1347,7 @@
       </div>
 
       <div class="section-title" style="margin-top:12px;">
-        <span>3. 선택 연속게임 설정</span>
+        <span>선택 연속게임 설정</span>
         <span style="font-size:0.69rem; color:#86efac;">현재 시트/번호로 원하는 횟수 연속 추첨</span>
       </div>
       <div class="row-actions" style="margin-top:4px; align-items:center;">
@@ -1044,7 +1390,6 @@
           </div>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <button class="btn btn-success" id="downloadSlipImgBtn" style="padding:6px 12px; font-size:0.78rem;">🖼 로또용지 이미지 저장 (5게임씩)</button>
-
           </div>
         </div>
 
@@ -1052,13 +1397,22 @@
         <div class="result-analysis-panel" id="resultAnalysisPanel" style="display:none;"></div>
 
         <div class="history-list" id="historyList"></div>
+
+        <div class="excluded-history-box" id="excludedHistoryBox">
+          <div class="excluded-history-header">
+            <span>🚫 제외 번호 분류 (기준 % 미만 자동 제외 · 유효 회차 재추첨)</span>
+            <span style="font-size:0.72rem; color:#fecaca;" id="excludedCountBadge">제외 0건</span>
+          </div>
+          <div class="excluded-history-list" id="excludedHistoryList">
+            <div style="color:#94a3b8; font-size:0.74rem; padding:4px 2px;">기준 % 미만으로 제외된 번호 조합이 없습니다.</div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
 
   <!-- 정보탭 -->
   <div class="card info-workspace" id="infoWorkspace">
-    <!-- 포함수 / 제외수 구분 전환 바 -->
     <div class="info-source-bar">
       <div class="info-source-btns">
         <button type="button" class="info-source-btn active-include" id="btnGroupInclude">
@@ -1118,6 +1472,50 @@
     </div>
   </div>
 
+  <!-- 당첨번호탭 (data2.json 역대 당첨번호 지표 & 총평점수 뷰어) -->
+  <div class="card winning-workspace" id="winningWorkspace">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+      <div>
+        <strong style="font-size:1.05rem; color:#fef08a;">🏆 역대 당첨번호 분석 (data2.json)</strong>
+        <span id="winningMetaLine" style="font-size:0.78rem; color:#86efac; margin-left:10px;">로딩 대기 중</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <span id="winningCountBadge" class="badge">0개 회차</span>
+      </div>
+    </div>
+
+    <div class="winning-summary-grid" id="winningSummaryGrid"></div>
+
+    <div class="winning-toolbar">
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <input type="text" id="winningRoundSearch" class="winning-search-input" placeholder="회차 또는 번호 검색 (예: 1140)" />
+        <button type="button" class="btn btn-secondary" id="winningResetFilterBtn" style="padding:6px 10px; font-size:0.75rem;">전체 보기</button>
+      </div>
+      <div style="font-size:0.75rem; color:#94a3b8;" id="winningFilteredInfo">
+        최신 회차부터 내림차순 표시 · 총평점수는 종합 패턴 확률(%) 기준
+      </div>
+    </div>
+
+    <div class="winning-table-wrap">
+      <table class="winning-table">
+        <thead>
+          <tr>
+            <th>회차</th>
+            <th>당첨번호 (6개)</th>
+            <th>총합계</th>
+            <th>홀짝</th>
+            <th>고저</th>
+            <th>연속번호</th>
+            <th>AC값</th>
+            <th>끝수합</th>
+            <th>총평점수</th>
+          </tr>
+        </thead>
+        <tbody id="winningTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
 <script>
 const SHEET_NAMES = [
   "01_단순출현빈도",
@@ -1132,7 +1530,6 @@ const SHEET_NAMES = [
   "10_동반출현궁합"
 ];
 
-// 로드 실패 시 사용할 하드코딩 임시 포함수 번호 (시트별 15개)
 const FALLBACK_INCLUDE_NUMS = {
   "01_단순출현빈도": [34, 12, 27, 18, 45, 7, 13, 33, 1, 20, 40, 14, 3, 24, 39],
   "02_공백초과도":   [5, 19, 28, 41, 9, 22, 36, 11, 30, 44, 2, 16, 25, 38, 43],
@@ -1146,7 +1543,6 @@ const FALLBACK_INCLUDE_NUMS = {
   "10_동반출현궁합": [12, 27, 34, 18, 45, 1, 14, 20, 33, 40, 7, 13, 24, 39, 43]
 };
 
-// 로드 실패 시 사용할 하드코딩 임시 제외수 번호 (시트별 15개)
 const FALLBACK_EXCLUDE_NUMS = {
   "01_단순출현빈도": [9, 22, 29, 32, 41, 2, 15, 23, 31, 44, 6, 19, 28, 37, 42],
   "02_공백초과도":   [1, 13, 20, 33, 45, 7, 14, 24, 35, 40, 3, 18, 27, 39, 12],
@@ -1182,9 +1578,8 @@ function buildFallbackStore(mapObj, labelPrefix) {
   return store;
 }
 
-
 const GAME_SPEED_OPTIONS = [0.6, 1.0, 1.5, 2.0, 3.0, 4.0];
-let gameSpeedIndex = 2; // 기본 속도 1.5x
+let gameSpeedIndex = 2;
 let SLOW_SPEED_MULT = GAME_SPEED_OPTIONS[gameSpeedIndex];
 const AUTO_TRACK_LEAD = true;
 const HEAVY_BLIZZARD = true;
@@ -1214,12 +1609,14 @@ const FINAL_RIGHT_X = 458;
 const FINAL_TOP_Y = 7270;
 const FINAL_BOT_Y = 8320;
 
-/* 내부 데이터 저장소 */
-let INCLUDE_STORE = {};  // 포함수 시트 데이터
-let EXCLUDE_STORE = {};  // 제외수 시트 데이터
+let INCLUDE_STORE = {};
+let EXCLUDE_STORE = {};
+let WINNING_STORE = null;
+let winningSearchQuery = "";
 
 let selectedSheetIndices = [0];
 let selectedExcludeSheetNames = [];
+let selectedExcludeRemoveSheetNames = [];
 let currentSheetName = SHEET_NAMES[0];
 let candidateList = [];
 let balls = [];
@@ -1245,8 +1642,10 @@ const CHUTE_X1 = TUNNEL_LEFT + 14;
 const CHUTE_Y1 = TUNNEL_TOP + 18;
 const CHUTE_X2 = TUNNEL_RIGHT - 14;
 const CHUTE_Y2 = TUNNEL_BOT - 14;
-const CHUTE_DROP_T = 0.50;
 let historyRecords = [];
+let excludedHistoryRecords = [];
+let consecutiveRejectCount = 0;
+const MAX_CONSECUTIVE_REJECTS = 80;
 let simTime = 0;
 let cameraY = 0;
 let manualCameraOverride = false;
@@ -1254,10 +1653,9 @@ let isDragging = false;
 let dragStartY = 0;
 let dragStartCamY = 0;
 
-/* 정보탭 상태 */
 let latestWinningNums = [];
 let latestRoundLabel = "최신";
-let infoGroupMode = "include"; // "include" (포함수) | "exclude" (제외수)
+let infoGroupMode = "include";
 let infoSelectedSheetName = SHEET_NAMES[0];
 
 function initSnowflakes() {
@@ -1423,6 +1821,42 @@ function isMultiSheetMode() {
   return document.getElementById("multiSheetCheck").checked;
 }
 
+function isHardExcludedNumber(num) {
+  if (!selectedExcludeRemoveSheetNames.length) return false;
+  for (const sheetName of selectedExcludeRemoveSheetNames) {
+    const numSet = getSheetCandidateSetFromStore(EXCLUDE_STORE, sheetName);
+    if (numSet.has(num)) return true;
+  }
+  return false;
+}
+
+function getFilteredCandidateNumbers(rawNums) {
+  if (!selectedExcludeRemoveSheetNames.length) {
+    return [...rawNums];
+  }
+  return rawNums.filter(n => !isHardExcludedNumber(n));
+}
+
+function syncCandidateListWithExcludeFilter(showStatus = false) {
+  const activeNums = getFilteredCandidateNumbers(candidateList);
+  document.getElementById("numInput").value = activeNums.join(", ");
+  renderSlipPreview([]);
+  if (!isRunning) {
+    setupBalls(false);
+bindPatternFilterControls();
+    renderEmptySlots();
+  }
+  if (showStatus) {
+    const removedCnt = Math.max(0, candidateList.length - activeNums.length);
+    document.getElementById("statusText").textContent =
+      activeNums.length >= 6
+        ? (removedCnt > 0
+            ? `제외수 ${removedCnt}개 제거 · 총 ${activeNums.length}개 번호 장전됨`
+            : `총 ${activeNums.length}개 번호 장전됨`)
+        : `제거 후 남은 번호가 ${activeNums.length}개입니다 (최소 6개 필요).`;
+  }
+}
+
 function applySelectedSheets() {
   const presets = getEffectiveSheetPresets();
   const indices = [...selectedSheetIndices].filter(i => i >= 0 && i < presets.length).sort((a, b) => a - b);
@@ -1439,16 +1873,21 @@ function applySelectedSheets() {
     ? presets[indices[0]].name
     : indices.map(i => presets[i].name.slice(0, 2)).join("+") + `시트(${indices.length})`;
   document.getElementById("slipSheetLabel").textContent = currentSheetName;
-  document.getElementById("numInput").value = merged.join(", ");
   candidateList = merged;
+  renderExcludeSheetSelector();
+  const activeNums = getFilteredCandidateNumbers(candidateList);
+  const removedCnt = Math.max(0, candidateList.length - activeNums.length);
+  document.getElementById("numInput").value = activeNums.join(", ");
   renderSlipPreview([]);
   if (!isRunning) {
     setupBalls(false);
     renderEmptySlots();
   }
   document.getElementById("statusText").textContent =
-    merged.length >= 6
-      ? `총 ${merged.length}개 번호 장전됨`
+    activeNums.length >= 6
+      ? (removedCnt > 0
+          ? `제외수 ${removedCnt}개 제거 · 총 ${activeNums.length}개 번호 장전됨`
+          : `총 ${activeNums.length}개 번호 장전됨`)
       : "데이터가 없거나 빈값입니다.";
 }
 
@@ -1494,7 +1933,7 @@ function renderSlipPreview(winNums) {
     cell.className = "slip-cell";
     if (winNums.includes(n)) {
       cell.classList.add("win");
-    } else if (candidateList.includes(n)) {
+    } else if (getFilteredCandidateNumbers(candidateList).includes(n)) {
       cell.classList.add("cand");
     }
     cell.textContent = String(n).padStart(2, "0");
@@ -1527,30 +1966,25 @@ function loadNumbers(nums) {
   }
   const removedCount = Math.max(0, validInputCount - clean.length);
   candidateList = clean;
-  document.getElementById("numInput").value = clean.join(", ");
+  renderExcludeSheetSelector();
+  const activeNums = getFilteredCandidateNumbers(clean);
+  const hardRemovedCnt = Math.max(0, clean.length - activeNums.length);
+  document.getElementById("numInput").value = activeNums.join(", ");
   renderSlipPreview([]);
   if (!isRunning) {
     setupBalls(false);
     renderEmptySlots();
   }
-  document.getElementById("statusText").textContent =
-    removedCount > 0
-      ? `중복 ${removedCount}개 제거 완료 · 총 ${clean.length}개 번호 장전됨`
-      : `총 ${clean.length}개 번호 장전됨 (중복 없음)`;
+  const parts = [];
+  if (removedCount > 0) parts.push(`중복 ${removedCount}개 제거`);
+  if (hardRemovedCnt > 0) parts.push(`제외수 ${hardRemovedCnt}개 제외`);
+  parts.push(`총 ${activeNums.length}개 번호 장전됨`);
+  document.getElementById("statusText").textContent = parts.join(" · ");
   return true;
-}
-
-function getChutePoint(t) {
-  const clamped = Math.max(0, Math.min(1, t));
-  return {
-    x: CHUTE_X1 + (CHUTE_X2 - CHUTE_X1) * clamped,
-    y: CHUTE_Y1 + (CHUTE_Y2 - CHUTE_Y1) * clamped
-  };
 }
 
 function getSheetCandidateSetFromStore(sourceObj, sheetName) {
   const numSet = new Set();
-  // 로드된 스토어(data.json / data1.json) 시트의 마지막(최신) 회차 번호만 추출 (없으면 빈 Set)
   const extracted = extractLatestRoundNumsFromStore(sourceObj, sheetName);
   if (extracted && extracted.length > 0) {
     extracted.forEach(n => numSet.add(n));
@@ -1571,7 +2005,8 @@ function getExcludeDeferScore(num) {
 }
 
 function getOrderedItemsForDrop() {
-  const baseItems = candidateList.map((num, idx) => ({
+  const activeNums = getFilteredCandidateNumbers(candidateList);
+  const baseItems = activeNums.map((num, idx) => ({
     num,
     rank: idx + 1,
     deferScore: getExcludeDeferScore(num)
@@ -1589,33 +2024,39 @@ function renderExcludeSheetSelector() {
   const grid = document.getElementById("excludeSheetGrid");
   const badge = document.getElementById("excludeDeferBadge");
   const summary = document.getElementById("excludeDeferSummary");
-  if (!grid) return;
+
+  const removeGrid = document.getElementById("excludeRemoveSheetGrid");
+  const removeBadge = document.getElementById("excludeRemoveBadge");
+  const removeSummary = document.getElementById("excludeRemoveSummary");
 
   const { excludeSheets } = classifyIncludeExcludeSheets();
   selectedExcludeSheetNames = selectedExcludeSheetNames.filter(name => excludeSheets.includes(name));
+  selectedExcludeRemoveSheetNames = selectedExcludeRemoveSheetNames.filter(name => excludeSheets.includes(name));
 
-  grid.innerHTML = "";
-  excludeSheets.forEach(sheetName => {
-    const isSelected = selectedExcludeSheetNames.includes(sheetName);
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "exclude-sheet-btn" + (isSelected ? " active" : "");
-    btn.textContent = (isSelected ? "☑ " : "☐ ") + sheetName;
-    btn.title = "선택 시 이 제외수 시트에 포함된 번호일수록 낙하 순서가 뒤로 밀립니다.";
-    btn.onclick = () => {
-      if (isSelected) {
-        selectedExcludeSheetNames = selectedExcludeSheetNames.filter(n => n !== sheetName);
-      } else {
-        selectedExcludeSheetNames.push(sheetName);
-      }
-      renderExcludeSheetSelector();
-      if (!isRunning) {
-        setupBalls(false);
-      }
-    };
-    grid.appendChild(btn);
-  });
+  if (grid) {
+    grid.innerHTML = "";
+    excludeSheets.forEach(sheetName => {
+      const isSelected = selectedExcludeSheetNames.includes(sheetName);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "exclude-sheet-btn" + (isSelected ? " active" : "");
+      btn.textContent = (isSelected ? "☑ " : "☐ ") + sheetName;
+      btn.onclick = () => {
+        if (isSelected) {
+          selectedExcludeSheetNames = selectedExcludeSheetNames.filter(n => n !== sheetName);
+        } else {
+          selectedExcludeSheetNames.push(sheetName);
+        }
+        renderExcludeSheetSelector();
+        if (!isRunning) {
+          setupBalls(false);
+        }
+      };
+      grid.appendChild(btn);
+    });
+  }
 
+  const activeNums = getFilteredCandidateNumbers(candidateList);
   if (badge) {
     badge.textContent = `선택 ${selectedExcludeSheetNames.length}개`;
   }
@@ -1623,9 +2064,45 @@ function renderExcludeSheetSelector() {
     if (!selectedExcludeSheetNames.length) {
       summary.textContent = "제외수 시트를 선택하면 해당 시트에 포함된 번호일수록 낙하 순서가 뒤로 밀립니다.";
     } else {
-      const deferredNums = candidateList.filter(n => getExcludeDeferScore(n) > 0);
+      const deferredNums = activeNums.filter(n => getExcludeDeferScore(n) > 0);
       summary.textContent =
         `지연 적용 중 (${selectedExcludeSheetNames.length}개 시트) · 대상 번호 ${deferredNums.length}개 뒤로 배치`;
+    }
+  }
+
+  if (removeGrid) {
+    removeGrid.innerHTML = "";
+    excludeSheets.forEach(sheetName => {
+      const isSelected = selectedExcludeRemoveSheetNames.includes(sheetName);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "exclude-remove-btn" + (isSelected ? " active" : "");
+      btn.textContent = (isSelected ? "☑ " : "☐ ") + sheetName;
+      btn.onclick = () => {
+        if (isSelected) {
+          selectedExcludeRemoveSheetNames = selectedExcludeRemoveSheetNames.filter(n => n !== sheetName);
+        } else {
+          selectedExcludeRemoveSheetNames.push(sheetName);
+        }
+        renderExcludeSheetSelector();
+        syncCandidateListWithExcludeFilter(true);
+      };
+      removeGrid.appendChild(btn);
+    });
+  }
+
+  if (removeBadge) {
+    removeBadge.textContent = `선택 ${selectedExcludeRemoveSheetNames.length}개`;
+  }
+  if (removeSummary) {
+    if (!selectedExcludeRemoveSheetNames.length) {
+      removeSummary.textContent = "제외수 시트를 선택하면 해당 시트에 포함된 번호를 후보에서 완전히 제거합니다.";
+    } else {
+      const removedNums = candidateList.filter(n => isHardExcludedNumber(n));
+      const sortedRemoved = [...removedNums].sort((a, b) => a - b).map(n => String(n).padStart(2, "0"));
+      removeSummary.textContent = removedNums.length
+        ? `제거 적용 중 (${selectedExcludeRemoveSheetNames.length}개 시트) · 제거 ${removedNums.length}개 [${sortedRemoved.join(", ")}]`
+        : `제거 적용 중 (${selectedExcludeRemoveSheetNames.length}개 시트) · 제거 대상 번호 없음`;
     }
   }
 }
@@ -1671,6 +2148,12 @@ function setupBalls(release) {
 
 function isGameScreenHidden() {
   return Boolean(document.getElementById("hideGameScreenChk")?.checked);
+}
+
+const HIDDEN_MAX_SPEED_MULT = 24.0;
+
+function getEffectiveSpeedMult() {
+  return isGameScreenHidden() ? HIDDEN_MAX_SPEED_MULT : SLOW_SPEED_MULT;
 }
 
 function startDrop() {
@@ -1736,16 +2219,9 @@ function updateSnow(speedMult) {
   }
 }
 
-const HIDDEN_MAX_SPEED_MULT = 24.0;
-
-function getEffectiveSpeedMult() {
-  return isGameScreenHidden() ? HIDDEN_MAX_SPEED_MULT : SLOW_SPEED_MULT;
-}
-
 function updatePhysics() {
   const hidden = isGameScreenHidden();
   const speedMult = getEffectiveSpeedMult();
-  // 화면 숨김 고속 진행 시에도 공이 벽이나 핀을 통과하지 않도록 subSteps를 충분히 분할하되 연산 과부하 방지
   const subSteps = hidden
     ? Math.min(24, Math.max(12, Math.ceil(speedMult * 0.8)))
     : Math.max(4, Math.ceil(speedMult * 4));
@@ -1981,28 +2457,10 @@ function updateLivePicked() {
   document.getElementById("statusText").textContent = `추첨 진행: ${finishedBalls.length} / 6구 도착`;
 }
 
-const LOTTO_TOTAL_COMBINATIONS = 8145060; // 45C6
+const LOTTO_TOTAL_COMBINATIONS = 8145060;
 
-// 1~45 중 6개를 뽑을 때 총합계(21~255)별 정확한 경우의 수 사전 계산
-const LOTTO_SUM_COUNTS = (() => {
-  const dp = Array.from({ length: 7 }, () => new Float64Array(256));
-  dp[0][0] = 1;
-  for (let num = 1; num <= 45; num++) {
-    for (let k = 6; k >= 1; k--) {
-      const prev = dp[k - 1];
-      const curr = dp[k];
-      for (let s = num; s <= 255; s++) {
-        curr[s] += prev[s - num];
-      }
-    }
-  }
-  return dp[6];
-})();
-
-// AC값(0~10)별 전체 8,145,060 조합 내 정확한 경우의 수
 const LOTTO_AC_COUNTS = [180, 858, 7873, 26292, 103461, 239998, 823318, 1148170, 2675680, 1609174, 1510056];
 
-// 끝수합(0~54)별 전체 8,145,060 조합 내 정확한 경우의 수
 const LOTTO_END_SUM_COUNTS = [
   0, 0, 10, 65, 265, 754, 1800, 3775, 7120, 12455,
   20414, 31829, 47320, 67675, 93116, 124091, 159946, 200415, 244036, 289735,
@@ -2042,7 +2500,6 @@ function getEndSumTheoryPct(endSum) {
   return (ways / LOTTO_TOTAL_COMBINATIONS) * 100;
 }
 
-// 연속번호 구간 및 패턴 분석
 function analyzeConsecutiveNumbers(sortedNums) {
   const runs = [];
   let curRun = [sortedNums[0]];
@@ -2086,8 +2543,6 @@ function analyzeConsecutiveNumbers(sortedNums) {
     ? runs.map(r => r.map(n => String(n).padStart(2, "0")).join("-")).join(", ")
     : "연속 없음";
 
-  // 이론 확률 근사 (%)
-  // 45C6 중 연속 없음: C(40,6)=3,838,380 (47.13%), 2연속 1쌍 이상 포함: ~52.87%
   let theoryPct = 47.1;
   if (patternKey === "NONE") theoryPct = 47.13;
   else if (patternKey === "2_SINGLE") theoryPct = 35.85;
@@ -2176,7 +2631,6 @@ function getAllHistoricalWinningDraws() {
   return Array.from(roundMap.values()).sort((a, b) => b.roundNum - a.roundNum);
 }
 
-// 지금까지 나온 역대 당첨번호 합계 통계(최소합, 최대합, 평균합, 회차별 합계 출현횟수) 산출
 function getHistoricalSumStats(allDraws) {
   let minSum = Infinity;
   let maxSum = -Infinity;
@@ -2234,38 +2688,32 @@ function evaluatePatternProbability(nums, stats) {
   const exactSumHits = histSum.sumFreqMap.get(stats.sum) || 0;
   const exactSumHistPct = totalRounds > 0 ? (exactSumHits / totalRounds) * 100 : 0;
 
-  // 1) 총합계 기준: 지금까지 나온 당첨번호 합계의 최소~최대 범위 안이면 100%, 밖이면 0%
   const isSumInRange = stats.sum >= histSum.minSum && stats.sum <= histSum.maxSum;
   const sumPassPct = isSumInRange ? 100 : 0;
 
-  // 2) 홀짝비율 기준: 역대 당첨에 포함되지 않은 경우(0회) 0%, 포함된 경우 실제 당첨 출현 비율(%)
   const oddEvenIncluded = totalRounds > 0 ? oddEvenHits > 0 : (stats.oddCount >= 1 && stats.oddCount <= 5);
   const oddEvenScorePct = !oddEvenIncluded
     ? 0
     : (totalRounds > 0 ? (oddEvenHits / totalRounds) * 100 : stats.oddEvenTheoryPct);
   const oddEvenNorm = !oddEvenIncluded ? 0 : Math.min(100, (oddEvenScorePct / 33.3) * 100);
 
-  // 3) 고저비율 기준: 역대 당첨에 포함되지 않은 경우(0회) 0%, 포함된 경우 실제 당첨 출현 비율(%)
   const lowHighIncluded = totalRounds > 0 ? lowHighHits > 0 : (stats.lowCount >= 1 && stats.lowCount <= 5);
   const lowHighScorePct = !lowHighIncluded
     ? 0
     : (totalRounds > 0 ? (lowHighHits / totalRounds) * 100 : stats.lowHighTheoryPct);
   const lowHighNorm = !lowHighIncluded ? 0 : Math.min(100, (lowHighScorePct / 33.3) * 100);
 
-  // 4) 연속번호 기준: 역대 당첨에 포함되지 않은 연속 패턴(0회, 예: 4연속/5연속 등)이면 0%, 포함된 패턴이면 실제 출현 비율(%)
   const consecIncluded = totalRounds > 0 ? consecHits > 0 : (stats.consec.maxRunLen <= 3);
   const consecScorePct = !consecIncluded
     ? 0
     : (totalRounds > 0 ? (consecHits / totalRounds) * 100 : stats.consec.theoryPct);
   const consecNorm = !consecIncluded ? 0 : Math.min(100, (consecScorePct / 47.1) * 100);
 
-  // 5) AC값 / 끝수합 미출현 여부 체크
   const acIncluded = totalRounds > 0 ? acHits > 0 : (stats.ac >= 4 && stats.ac <= 10);
   const endIncluded = totalRounds > 0 ? endDigitHits > 0 : (stats.endDigitSum >= 8 && stats.endDigitSum <= 46);
   const acNorm = !acIncluded ? 0 : Math.min(100, ((totalRounds > 0 ? (acHits / totalRounds) * 100 : stats.acTheoryPct) / 32.8) * 100);
   const endNorm = !endIncluded ? 0 : Math.min(100, ((totalRounds > 0 ? (endDigitHits / totalRounds) * 100 : stats.endDigitTheoryPct) / 6.04) * 100);
 
-  // 역대 합계 중복 빈도 가중치
   const sumFreqNorm = !isSumInRange
     ? 0
     : (totalRounds > 0 ? Math.min(100, (Math.max(1, exactSumHits) / histSum.maxSumFreq) * 100) : 75);
@@ -2427,6 +2875,246 @@ function renderResultAnalysis(nums) {
   panel.style.display = "flex";
 }
 
+function getPatternFilterThresholds() {
+  const enabled = Boolean(document.getElementById("patternFilterEnableChk")?.checked);
+  const readPct = (id, defVal) => {
+    const raw = parseFloat(document.getElementById(id)?.value);
+    return Number.isFinite(raw) ? Math.max(0, Math.min(100, raw)) : defVal;
+  };
+  return {
+    enabled,
+    useSum: Boolean(document.getElementById("useSumFilterChk")?.checked),
+    useOddEven: Boolean(document.getElementById("useOddEvenFilterChk")?.checked),
+    useLowHigh: Boolean(document.getElementById("useLowHighFilterChk")?.checked),
+    useConsec: Boolean(document.getElementById("useConsecFilterChk")?.checked),
+    useCombined: Boolean(document.getElementById("useCombinedFilterChk")?.checked),
+    minSumPct: readPct("minSumPctInput", 1),
+    minOddEvenPct: readPct("minOddEvenPctInput", 1),
+    minLowHighPct: readPct("minLowHighPctInput", 1),
+    minConsecPct: readPct("minConsecPctInput", 1),
+    minCombinedPct: readPct("minCombinedPctInput", 50)
+  };
+}
+
+function syncPatternFilterRowStates() {
+  const cfg = getPatternFilterThresholds();
+  const map = [
+    ["sum", cfg.enabled && cfg.useSum, "minSumPctInput", cfg.minSumPct, "총합"],
+    ["oddeven", cfg.enabled && cfg.useOddEven, "minOddEvenPctInput", cfg.minOddEvenPct, "홀짝"],
+    ["lowhigh", cfg.enabled && cfg.useLowHigh, "minLowHighPctInput", cfg.minLowHighPct, "고저"],
+    ["consec", cfg.enabled && cfg.useConsec, "minConsecPctInput", cfg.minConsecPct, "연속"],
+    ["combined", cfg.enabled && cfg.useCombined, "minCombinedPctInput", cfg.minCombinedPct, "종합패턴"]
+  ];
+  const activeParts = [];
+  map.forEach(([key, active, inputId, curVal, label]) => {
+    const row = document.querySelector(`[data-filter-row="${key}"]`);
+    if (row) {
+      row.classList.toggle("active-row", active);
+      row.classList.toggle("inactive-row", !active);
+    }
+    document.querySelectorAll(`.pct-preset-btn[data-target="${inputId}"]`).forEach(btn => {
+      const bVal = parseFloat(btn.getAttribute("data-val"));
+      const isMatch = key === "sum"
+        ? (bVal === curVal && (bVal === 0 ? !active : active))
+        : (active && bVal === curVal);
+      btn.classList.toggle("active", isMatch);
+    });
+    if (active) {
+      activeParts.push(`${label} ${curVal}% 미만`);
+    }
+  });
+  const summaryEl = document.getElementById("patternFilterSummaryBar");
+  if (summaryEl) {
+    if (!cfg.enabled) {
+      summaryEl.innerHTML = `적용 기준: <span style="color:#94a3b8;">필터 꺼짐 (미적용)</span>`;
+    } else if (!activeParts.length) {
+      summaryEl.innerHTML = `적용 기준: <span style="color:#94a3b8;">선택된 항목 없음</span>`;
+    } else {
+      summaryEl.innerHTML = `적용 기준: <strong style="color:#4ade80;">${activeParts.join(" · ")} 제외</strong>`;
+    }
+  }
+}
+
+function applyPctPresetButton(btn) {
+  if (!btn) return;
+  const targetId = btn.getAttribute("data-target");
+  const val = btn.getAttribute("data-val");
+  const inp = targetId ? document.getElementById(targetId) : null;
+  if (!inp || val === null) return;
+  const numVal = parseFloat(val);
+  const row = btn.closest("[data-filter-row]");
+  const rowChk = row?.querySelector('input[type="checkbox"]');
+  const masterChk = document.getElementById("patternFilterEnableChk");
+
+  if (targetId === "minSumPctInput") {
+    const isHundred = numVal >= 100;
+    inp.value = isHundred ? "100" : "0";
+    if (rowChk) rowChk.checked = isHundred;
+    if (isHundred && masterChk && !masterChk.checked) {
+      masterChk.checked = true;
+    }
+    syncPatternFilterRowStates();
+    return;
+  }
+
+  inp.value = val;
+  inp.dispatchEvent(new Event("input", { bubbles: true }));
+  inp.dispatchEvent(new Event("change", { bubbles: true }));
+
+  if (masterChk && !masterChk.checked) {
+    masterChk.checked = true;
+  }
+  if (rowChk && !rowChk.checked) {
+    rowChk.checked = true;
+  }
+  syncPatternFilterRowStates();
+}
+
+function bindPatternFilterControls() {
+  const grid = document.getElementById("patternFilterGrid");
+  if (grid && grid.dataset.pctBound === "1") {
+    syncPatternFilterRowStates();
+    return;
+  }
+
+  const chkIds = [
+    "patternFilterEnableChk",
+    "useSumFilterChk",
+    "useOddEvenFilterChk",
+    "useLowHighFilterChk",
+    "useConsecFilterChk",
+    "useCombinedFilterChk"
+  ];
+  const inpIds = [
+    "minSumPctInput",
+    "minOddEvenPctInput",
+    "minLowHighPctInput",
+    "minConsecPctInput",
+    "minCombinedPctInput"
+  ];
+  chkIds.forEach(id => {
+    document.getElementById(id)?.addEventListener("change", (e) => {
+      if (id === "useSumFilterChk") {
+        const sumInp = document.getElementById("minSumPctInput");
+        if (sumInp) {
+          sumInp.value = e.target.checked ? "100" : "0";
+        }
+      }
+      syncPatternFilterRowStates();
+    });
+  });
+  inpIds.forEach(id => {
+    document.getElementById(id)?.addEventListener("input", syncPatternFilterRowStates);
+    document.getElementById(id)?.addEventListener("change", syncPatternFilterRowStates);
+  });
+
+  if (grid) {
+    grid.addEventListener("click", (e) => {
+      const btn = e.target.closest(".pct-preset-btn");
+      if (btn && grid.contains(btn)) {
+        e.preventDefault();
+        e.stopPropagation();
+        applyPctPresetButton(btn);
+      }
+    });
+    grid.dataset.pctBound = "1";
+  }
+
+  document.querySelectorAll(".pct-preset-btn").forEach(btn => {
+    if (btn.dataset.directBound === "1") return;
+    btn.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      applyPctPresetButton(btn);
+    });
+    btn.dataset.directBound = "1";
+  });
+
+  syncPatternFilterRowStates();
+}
+
+function evaluateDrawQualification(nums) {
+  const stats = analyzeLottoNumbers(nums);
+  const pat = stats ? evaluatePatternProbability(nums, stats) : null;
+  const cfg = getPatternFilterThresholds();
+  if (!cfg.enabled || !stats || !pat) {
+    return { passed: true, reasons: [], stats, pat };
+  }
+
+  const sumPct = pat.sumPassPct;
+  const oddEvenPct = pat.oddEvenIncluded ? pat.oddEvenScorePct : 0;
+  const lowHighPct = pat.lowHighIncluded ? pat.lowHighScorePct : 0;
+  const consecPct = pat.consecIncluded ? pat.consecScorePct : 0;
+  const combinedPct = pat.combinedPatternPct;
+
+  const reasons = [];
+  if (cfg.useSum && sumPct < cfg.minSumPct) reasons.push(`총합 ${sumPct.toFixed(0)}% < ${cfg.minSumPct}%`);
+  if (cfg.useOddEven && oddEvenPct < cfg.minOddEvenPct) reasons.push(`홀짝 ${oddEvenPct.toFixed(1)}% < ${cfg.minOddEvenPct}%`);
+  if (cfg.useLowHigh && lowHighPct < cfg.minLowHighPct) reasons.push(`고저 ${lowHighPct.toFixed(1)}% < ${cfg.minLowHighPct}%`);
+  if (cfg.useConsec && consecPct < cfg.minConsecPct) reasons.push(`연속 ${consecPct.toFixed(1)}% < ${cfg.minConsecPct}%`);
+  if (cfg.useCombined && combinedPct < cfg.minCombinedPct) reasons.push(`종합 ${combinedPct.toFixed(1)}% < ${cfg.minCombinedPct}%`);
+
+  return { passed: reasons.length === 0, reasons, stats, pat };
+}
+
+function deleteExcludedHistoryItem(idx) {
+  if (idx < 0 || idx >= excludedHistoryRecords.length) return;
+  excludedHistoryRecords.splice(idx, 1);
+  renderExcludedHistory();
+}
+
+function renderExcludedHistory() {
+  const list = document.getElementById("excludedHistoryList");
+  const badge = document.getElementById("excludedCountBadge");
+  if (badge) badge.textContent = `제외 ${excludedHistoryRecords.length}건`;
+  if (!list) return;
+  list.innerHTML = "";
+  if (!excludedHistoryRecords.length) {
+    list.innerHTML = `<div style="color:#94a3b8; font-size:0.74rem; padding:4px 2px;">기준 % 미만으로 제외된 번호 조합이 없습니다.</div>`;
+    return;
+  }
+
+  excludedHistoryRecords.forEach((rec, idx) => {
+    const div = document.createElement("div");
+    div.className = "excluded-history-item";
+    const numStr = rec.nums.map(n => String(n).padStart(2, "0")).join(" - ");
+
+    const leftSpan = document.createElement("span");
+    leftSpan.innerHTML =
+      `<strong style="color:#fca5a5;">제외 #${excludedHistoryRecords.length - idx}</strong> ` +
+      `<span class="badge" style="border-color:rgba(248,113,113,0.45); color:#fecaca;">${rec.sheet}</span> ` +
+      `<span style="color:#fda4af; font-size:0.71rem; font-weight:700;">[${rec.reasons.join(" · ")}]</span>` +
+      (rec.stats && rec.pat
+        ? `<span class="history-meta-sub">총합 ${rec.stats.sum}(${rec.pat.sumPassPct}%) · 홀짝 ${rec.stats.oddEvenText}(${rec.pat.oddEvenIncluded ? rec.pat.oddEvenScorePct.toFixed(1) + '%' : '0%'}) · 고저 ${rec.stats.lowHighText}(${rec.pat.lowHighIncluded ? rec.pat.lowHighScorePct.toFixed(1) + '%' : '0%'}) · 연속 ${rec.stats.consec.runCount > 0 ? rec.stats.consec.runsText : '없음'}(${rec.pat.consecIncluded ? rec.pat.consecScorePct.toFixed(1) + '%' : '0%'}) · 종합 ${rec.pat.combinedPatternPct.toFixed(1)}%</span>`
+        : "");
+
+    const rightBox = document.createElement("span");
+    rightBox.style.display = "inline-flex";
+    rightBox.style.alignItems = "center";
+    rightBox.style.gap = "8px";
+
+    const numStrong = document.createElement("strong");
+    numStrong.style.color = "#fda4af";
+    numStrong.style.textDecoration = "line-through";
+    numStrong.style.letterSpacing = "0.04em";
+    numStrong.textContent = numStr;
+
+    const delBtn = document.createElement("button");
+    delBtn.type = "button";
+    delBtn.className = "history-del-btn";
+    delBtn.title = "이 제외 기록 삭제";
+    delBtn.textContent = "✕";
+    delBtn.onclick = () => deleteExcludedHistoryItem(idx);
+
+    rightBox.appendChild(numStrong);
+    rightBox.appendChild(delBtn);
+
+    div.appendChild(leftSpan);
+    div.appendChild(rightBox);
+    list.appendChild(div);
+  });
+}
+
 function finishRace() {
   isRunning = false;
   cameraY = WORLD_H - VIEW_H;
@@ -2443,11 +3131,45 @@ function finishRace() {
   renderSlipPreview(sortedNums);
   renderResultAnalysis(sortedNums);
 
-  document.getElementById("statusText").textContent =
-    `추첨 완료! (${(simTime / 60).toFixed(1)}초) 당첨번호: ${sortedNums.map(n => String(n).padStart(2, "0")).join(", ")}`;
-
   const nowObj = new Date();
   const drawnTimeStr = `${nowObj.getFullYear()}.${String(nowObj.getMonth() + 1).padStart(2, "0")}.${String(nowObj.getDate()).padStart(2, "0")} ${String(nowObj.getHours()).padStart(2, "0")}:${String(nowObj.getMinutes()).padStart(2, "0")}:${String(nowObj.getSeconds()).padStart(2, "0")}`;
+
+  const qual = evaluateDrawQualification(sortedNums);
+  if (!qual.passed) {
+    consecutiveRejectCount++;
+    excludedHistoryRecords.unshift({
+      sheet: currentSheetName,
+      nums: sortedNums,
+      sec: (simTime / 60).toFixed(1),
+      drawnAt: drawnTimeStr,
+      reasons: qual.reasons,
+      stats: qual.stats,
+      pat: qual.pat
+    });
+    renderExcludedHistory();
+
+    if (consecutiveRejectCount >= MAX_CONSECUTIVE_REJECTS) {
+      autoQueue = 0;
+      consecutiveRejectCount = 0;
+      document.getElementById("statusText").textContent =
+        `⚠ 연속 ${MAX_CONSECUTIVE_REJECTS}회 기준 % 미달로 자동 재추첨 중단 (기준 %를 낮춰주세요)`;
+      return;
+    }
+
+    const remainValidGames = autoQueue + 1;
+    document.getElementById("statusText").textContent =
+      `🚫 기준 미달(${qual.reasons.join(", ")}) → 제외 번호 분류 이동 · 유효 회차 재추첨 중 (남은 목표 ${remainValidGames}회, 연속제외 ${consecutiveRejectCount}회)`;
+
+    const retryDelayMs = isGameScreenHidden() ? 25 : 420;
+    setTimeout(() => {
+      if (!isRunning) startDrop();
+    }, retryDelayMs);
+    return;
+  }
+
+  consecutiveRejectCount = 0;
+  document.getElementById("statusText").textContent =
+    `추첨 완료! (${(simTime / 60).toFixed(1)}초) 당첨번호: ${sortedNums.map(n => String(n).padStart(2, "0")).join(", ")}`;
 
   historyRecords.unshift({
     sheet: currentSheetName,
@@ -2644,7 +3366,6 @@ function drawWorld() {
   ctx.fillStyle = "rgba(125, 211, 252, 0.08)";
   ctx.fillRect(FINAL_LEFT_X, FINAL_TOP_Y, FINAL_RIGHT_X - FINAL_LEFT_X, FINAL_BOT_Y - FINAL_TOP_Y);
 
-  // 상단 통로 (수평 정렬 · 번호 표시 유지 · 회전 장치 상단 중앙에서 순차 낙하)
   ctx.save();
   ctx.fillStyle = "rgba(8, 20, 44, 0.90)";
   ctx.strokeStyle = "#7dd3fc";
@@ -2654,7 +3375,6 @@ function drawWorld() {
   ctx.fill();
   ctx.stroke();
 
-  // 중앙 낙하 통로(회전 장치 위쪽 높이)
   ctx.fillStyle = "rgba(15, 38, 74, 0.92)";
   ctx.fillRect(DROP_CHUTE_X - DROP_CHUTE_HALF_W, TUNNEL_BOT - 2, DROP_CHUTE_HALF_W * 2, DROP_CHUTE_BOT - TUNNEL_BOT + 4);
 
@@ -2851,7 +3571,6 @@ function loop() {
 
 function extractLatestRoundNumsFromStore(sourceObj, sheetName) {
   const parsed = parseSheetTableDataFromSource(sourceObj, sheetName);
-  // 1) 차회/최종 예측행(predRow)이 존재하고 유효한 후보 번호(6개 이상)가 있으면 최우선 반영
   if (parsed.predRow && Array.isArray(parsed.predRow.ranks15)) {
     const predNums = parsed.predRow.ranks15
       .map(Number)
@@ -2864,7 +3583,6 @@ function extractLatestRoundNumsFromStore(sourceObj, sheetName) {
       return uniquePred;
     }
   }
-  // 2) 예측행이 없으면 회차 번호 기준 가장 마지막(최신) 회차(drawRows[0])의 1~15위 번호 사용
   if (parsed.drawRows && parsed.drawRows.length > 0) {
     const finalRoundRow = parsed.drawRows[0];
     const nums = finalRoundRow.ranks15
@@ -2902,7 +3620,6 @@ function syncPresetsWithLatestInfoRound() {
   applySelectedSheets();
 }
 
-/* ================= 정보탭 로직 (포함수 / 제외수 구분) ================= */
 function extractNumbersFromTextOrVal(val) {
   if (Array.isArray(val)) {
     return val.map(Number).filter(n => Number.isInteger(n) && n >= 1 && n <= 45);
@@ -2916,15 +3633,6 @@ function extractNumbersFromTextOrVal(val) {
 function parseRoundNumber(label) {
   const m = String(label ?? "").match(/(\d+)/);
   return m ? Number(m[1]) : 0;
-}
-
-function hasValidSheetRows(sourceObj, sheetName) {
-  if (!sourceObj || !Array.isArray(sourceObj[sheetName])) return false;
-  return sourceObj[sheetName].some(r => {
-    if (!r || typeof r !== "object") return false;
-    const firstStr = String(Object.values(r)[0] ?? "").trim();
-    return parseRoundNumber(firstStr) > 0 || firstStr.includes("예측");
-  });
 }
 
 function getStoreSheetNames(sourceObj, fallbackCount = 10) {
@@ -3015,12 +3723,11 @@ function parseSheetTableDataFromSource(sourceObj, sheetName) {
 let currentTopTab = "game";
 
 function getKstDateParts(nowDate = new Date()) {
-  // 한국 표준시(UTC+9) 기준으로 토요일 20:00 ~ 일요일 06:00 판정
   const utcMs = nowDate.getTime() + nowDate.getTimezoneOffset() * 60000;
   const kstDate = new Date(utcMs + 9 * 3600000);
   return {
     kstDate,
-    day: kstDate.getDay(), // 0: 일요일, 6: 토요일
+    day: kstDate.getDay(),
     hours: kstDate.getHours(),
     minutes: kstDate.getMinutes(),
     seconds: kstDate.getSeconds()
@@ -3046,7 +3753,6 @@ function isLocalTestEnvironment() {
 function isGameTabClosedWindow(nowDate = new Date()) {
   if (isLocalTestEnvironment()) return false;
   const { day, hours } = getKstDateParts(nowDate);
-  // 토요일 20:00 ~ 23:59, 일요일 전체(00:00 ~ 23:59), 월요일 00:00 ~ 05:59
   if (day === 6 && hours >= 20) return true;
   if (day === 0) return true;
   if (day === 1 && hours < 6) return true;
@@ -3111,14 +3817,26 @@ function applyGameTabScheduleState() {
 }
 
 function switchTopTab(tab) {
-  currentTopTab = tab === "info" ? "info" : "game";
+  if (tab === "info") currentTopTab = "info";
+  else if (tab === "winning") currentTopTab = "winning";
+  else currentTopTab = "game";
+
   const isGame = currentTopTab === "game";
+  const isInfo = currentTopTab === "info";
+  const isWinning = currentTopTab === "winning";
+
   document.getElementById("topGameTabBtn").classList.toggle("active", isGame);
-  document.getElementById("topInfoTabBtn").classList.toggle("active", !isGame);
-  document.getElementById("infoWorkspace").classList.toggle("active", !isGame);
+  document.getElementById("topInfoTabBtn").classList.toggle("active", isInfo);
+  document.getElementById("topWinningTabBtn").classList.toggle("active", isWinning);
+
+  document.getElementById("infoWorkspace").classList.toggle("active", isInfo);
+  document.getElementById("winningWorkspace").classList.toggle("active", isWinning);
+
   applyGameTabScheduleState();
-  if (!isGame) {
+  if (isInfo) {
     renderInfoWorkspace();
+  } else if (isWinning) {
+    renderWinningWorkspace();
   }
 }
 
@@ -3256,6 +3974,212 @@ function renderInfoWorkspace() {
   tbody.appendChild(frag);
 }
 
+function normalizeWinningStoreFromData2(rawData) {
+  if (!rawData) return null;
+  if (Array.isArray(rawData)) {
+    return { summary: null, rounds: rawData };
+  }
+  if (typeof rawData === "object" && Array.isArray(rawData.rounds)) {
+    return {
+      summary: rawData.summary || null,
+      rounds: rawData.rounds
+    };
+  }
+  return null;
+}
+
+function getWinningRoundsList() {
+  const norm = normalizeWinningStoreFromData2(WINNING_STORE);
+  if (norm && Array.isArray(norm.rounds) && norm.rounds.length > 0) {
+    return norm.rounds.map((r) => {
+      const numsArr = Array.isArray(r.nums)
+        ? r.nums.map(Number).filter(n => n >= 1 && n <= 45)
+        : extractNumbersFromTextOrVal(r.numsText || r.nums);
+      const fallbackStats = numsArr.length === 6 ? analyzeLottoNumbers(numsArr) : null;
+      const roundNum = Number(r.round) || parseRoundNumber(r.roundText || "");
+      return {
+        round: roundNum,
+        roundText: r.roundText || (roundNum ? `${roundNum}회` : "-"),
+        numsText: r.numsText || (numsArr.length ? numsArr.map(n => String(n).padStart(2, "0")).join(", ") : "-"),
+        sum: r.sum ?? (fallbackStats ? fallbackStats.sum : "-"),
+        exactSumPct: r.exactSumPct,
+        oddEven: r.oddEven ?? (fallbackStats ? fallbackStats.oddEvenText : "-"),
+        oddEvenPct: r.oddEvenPct,
+        lowHigh: r.lowHigh ?? (fallbackStats ? fallbackStats.lowHighText : "-"),
+        lowHighPct: r.lowHighPct,
+        consecutiveRuns: r.consecutiveRuns ?? (fallbackStats ? fallbackStats.consec.runsText : "-"),
+        consecutivePattern: r.consecutivePattern ?? (fallbackStats ? fallbackStats.consec.patternLabel : ""),
+        consecutivePct: r.consecutivePct,
+        ac: r.ac ?? (fallbackStats ? fallbackStats.ac : "-"),
+        endDigitSum: r.endDigitSum ?? (fallbackStats ? fallbackStats.endDigitSum : "-"),
+        combinedPatternPct: r.combinedPatternPct ?? 0
+      };
+    });
+  }
+
+  const histDraws = getAllHistoricalWinningDraws();
+  return histDraws.map((d) => {
+    const st = analyzeLottoNumbers(d.nums);
+    const pat = st ? evaluatePatternProbability(d.nums, st) : null;
+    return {
+      round: d.roundNum,
+      roundText: d.roundText,
+      numsText: d.nums.map(n => String(n).padStart(2, "0")).join(", "),
+      sum: st ? st.sum : "-",
+      exactSumPct: pat ? pat.exactSumHistPct : undefined,
+      oddEven: st ? st.oddEvenText : "-",
+      oddEvenPct: pat && pat.oddEvenIncluded ? pat.oddEvenScorePct : undefined,
+      lowHigh: st ? st.lowHighText : "-",
+      lowHighPct: pat && pat.lowHighIncluded ? pat.lowHighScorePct : undefined,
+      consecutiveRuns: st ? st.consec.runsText : "-",
+      consecutivePattern: st ? st.consec.patternLabel : "",
+      consecutivePct: pat && pat.consecIncluded ? pat.consecScorePct : undefined,
+      ac: st ? st.ac : "-",
+      endDigitSum: st ? st.endDigitSum : "-",
+      combinedPatternPct: pat ? pat.combinedPatternPct : 0
+    };
+  });
+}
+
+function renderWinningWorkspace() {
+  const norm = normalizeWinningStoreFromData2(WINNING_STORE);
+  const allRounds = getWinningRoundsList();
+  const sumStats = norm && norm.summary && norm.summary.sumStats ? norm.summary.sumStats : null;
+
+  const metaLine = document.getElementById("winningMetaLine");
+  const countBadge = document.getElementById("winningCountBadge");
+  const summaryGrid = document.getElementById("winningSummaryGrid");
+  const tbody = document.getElementById("winningTableBody");
+  const filteredInfo = document.getElementById("winningFilteredInfo");
+
+  if (countBadge) {
+    countBadge.textContent = `${allRounds.length}개 회차`;
+  }
+
+  const latestItem = allRounds[0] || null;
+  const avgScore = allRounds.length > 0
+    ? (allRounds.reduce((acc, item) => acc + (Number(item.combinedPatternPct) || 0), 0) / allRounds.length)
+    : 0;
+
+  if (metaLine) {
+    metaLine.textContent = latestItem
+      ? `최신 ${latestItem.roundText} [${latestItem.numsText}] · 평균 총평점수 ${avgScore.toFixed(1)}%`
+      : "data2.json 데이터를 불러오면 당첨번호별 지표와 총평점수가 표시됩니다.";
+  }
+
+  if (summaryGrid) {
+    const sumRangeText = sumStats
+      ? `${sumStats.min} ~ ${sumStats.max}`
+      : (allRounds.length ? `${Math.min(...allRounds.map(x => Number(x.sum) || 999))} ~ ${Math.max(...allRounds.map(x => Number(x.sum) || 0))}` : "-");
+    const sumAvgText = sumStats && sumStats.avg !== undefined
+      ? `평균 ${sumStats.avg}점`
+      : "역대 합계 분포";
+
+    summaryGrid.innerHTML = `
+      <div class="winning-stat-card">
+        <span class="w-lbl">분석 회차 수</span>
+        <span class="w-val">${allRounds.length}회</span>
+        <span class="w-sub">${latestItem ? `최신 ${latestItem.roundText}` : "회차 없음"}</span>
+      </div>
+      <div class="winning-stat-card">
+        <span class="w-lbl">총합계 범위</span>
+        <span class="w-val">${sumRangeText}</span>
+        <span class="w-sub">${sumAvgText}</span>
+      </div>
+      <div class="winning-stat-card">
+        <span class="w-lbl">평균 총평점수</span>
+        <span class="w-val">${avgScore.toFixed(1)}%</span>
+        <span class="w-sub">종합 패턴 확률 기준</span>
+      </div>
+      <div class="winning-stat-card">
+        <span class="w-lbl">최신 회차 총평점수</span>
+        <span class="w-val">${latestItem ? `${Number(latestItem.combinedPatternPct || 0).toFixed(1)}%` : "-"}</span>
+        <span class="w-sub">${latestItem ? `총합 ${latestItem.sum} · 홀짝 ${latestItem.oddEven} · 고저 ${latestItem.lowHigh}` : "-"}</span>
+      </div>
+    `;
+  }
+
+  const q = winningSearchQuery.trim().toLowerCase();
+  const filtered = q
+    ? allRounds.filter(r =>
+        String(r.roundText).toLowerCase().includes(q) ||
+        String(r.round).includes(q) ||
+        String(r.numsText).toLowerCase().includes(q) ||
+        String(r.consecutiveRuns).toLowerCase().includes(q)
+      )
+    : allRounds;
+
+  if (filteredInfo) {
+    filteredInfo.textContent = q
+      ? `검색 결과: ${filtered.length}개 회차 (전체 ${allRounds.length}회 중)`
+      : `총 ${allRounds.length}개 회차 표시 중 (최신 회차순)`;
+  }
+
+  if (!tbody) return;
+  const frag = document.createDocumentFragment();
+
+  if (!filtered.length) {
+    const tr = document.createElement("tr");
+    const td = document.createElement("td");
+    td.colSpan = 9;
+    td.style.padding = "22px";
+    td.style.color = "#fde047";
+    td.textContent = q
+      ? `"${winningSearchQuery}"에 해당하는 당첨번호 회차가 없습니다.`
+      : "표시할 data2.json 당첨번호 데이터가 없습니다.";
+    tr.appendChild(td);
+    frag.appendChild(tr);
+    tbody.innerHTML = "";
+    tbody.appendChild(frag);
+    return;
+  }
+
+  filtered.forEach((r) => {
+    const tr = document.createElement("tr");
+    const scoreVal = Number(r.combinedPatternPct) || 0;
+    const scoreClass = scoreVal === 0 ? "score-zero" : (scoreVal >= 65 ? "score-high" : "score-mid");
+
+    const sumCell = r.exactSumPct !== undefined
+      ? `${r.sum} (${Number(r.exactSumPct).toFixed(1)}%)`
+      : `${r.sum}`;
+    const oddCell = r.oddEvenPct !== undefined
+      ? `${r.oddEven} (${Number(r.oddEvenPct).toFixed(1)}%)`
+      : `${r.oddEven}`;
+    const lowCell = r.lowHighPct !== undefined
+      ? `${r.lowHigh} (${Number(r.lowHighPct).toFixed(1)}%)`
+      : `${r.lowHigh}`;
+    const consecCell = r.consecutivePct !== undefined
+      ? `${r.consecutiveRuns} (${Number(r.consecutivePct).toFixed(1)}%)`
+      : `${r.consecutiveRuns}`;
+
+    const cells = [
+      r.roundText,
+      r.numsText,
+      sumCell,
+      oddCell,
+      lowCell,
+      consecCell,
+      String(r.ac),
+      String(r.endDigitSum),
+      `${scoreVal.toFixed(1)}%`
+    ];
+
+    cells.forEach((txt, cIdx) => {
+      const td = document.createElement("td");
+      td.textContent = txt;
+      if (cIdx === 0) td.style.fontWeight = "800";
+      if (cIdx === 1) td.style.color = "#fef08a";
+      if (cIdx === 8) td.classList.add(scoreClass);
+      tr.appendChild(td);
+    });
+
+    frag.appendChild(tr);
+  });
+
+  tbody.innerHTML = "";
+  tbody.appendChild(frag);
+}
+
 function applyLoadedDataSources() {
   const { includeSheets, excludeSheets } = classifyIncludeExcludeSheets();
 
@@ -3303,6 +4227,9 @@ function applyLoadedDataSources() {
   if (document.getElementById("infoWorkspace").classList.contains("active")) {
     renderInfoWorkspace();
   }
+  if (document.getElementById("winningWorkspace")?.classList.contains("active")) {
+    renderWinningWorkspace();
+  }
 }
 
 async function initDataFiles() {
@@ -3316,19 +4243,20 @@ async function initDataFiles() {
     return JSON.parse(sanitizedText);
   };
 
-  // 0) index.html 내부에 내장된 JSON이 있으면 우선 사용
   if (typeof window.EMBEDDED_INCLUDE_JSON === "object" && window.EMBEDDED_INCLUDE_JSON !== null) {
     INCLUDE_STORE = window.EMBEDDED_INCLUDE_JSON;
   }
   if (typeof window.EMBEDDED_EXCLUDE_JSON === "object" && window.EMBEDDED_EXCLUDE_JSON !== null) {
     EXCLUDE_STORE = window.EMBEDDED_EXCLUDE_JSON;
   }
-  if (Object.keys(INCLUDE_STORE).length > 0 || Object.keys(EXCLUDE_STORE).length > 0) {
+  if (typeof window.EMBEDDED_WINNING_JSON === "object" && window.EMBEDDED_WINNING_JSON !== null) {
+    WINNING_STORE = window.EMBEDDED_WINNING_JSON;
+  }
+  if (Object.keys(INCLUDE_STORE).length > 0 || Object.keys(EXCLUDE_STORE).length > 0 || WINNING_STORE) {
     applyLoadedDataSources();
     return;
   }
 
-  // 1) file:// 직접 실행 시에도 임시 기본 번호를 즉시 적용
   if (window.location.protocol === "file:") {
     INCLUDE_STORE = buildFallbackStore(FALLBACK_INCLUDE_NUMS, "임시 포함수");
     EXCLUDE_STORE = buildFallbackStore(FALLBACK_EXCLUDE_NUMS, "임시 제외수");
@@ -3337,11 +4265,11 @@ async function initDataFiles() {
     return;
   }
 
-  // 2) HTTP/HTTPS 또는 로컬 서버 환경에서 fetch 시도 (실패 시 임시 기본 번호로 대체)
   try {
-    const [incResult, excResult] = await Promise.allSettled([
+    const [incResult, excResult, winResult] = await Promise.allSettled([
       loadSingleJson("./data.json"),
-      loadSingleJson("./data1.json")
+      loadSingleJson("./data1.json"),
+      loadSingleJson("./data2.json")
     ]);
 
     const incFailed = incResult.status === "rejected";
@@ -3355,11 +4283,15 @@ async function initDataFiles() {
       ? buildFallbackStore(FALLBACK_EXCLUDE_NUMS, "임시 제외수")
       : excResult.value;
 
+    if (winResult.status === "fulfilled" && winResult.value) {
+      WINNING_STORE = winResult.value;
+    }
+
     applyLoadedDataSources();
 
     if (incFailed || excFailed) {
       document.getElementById("bannerLatestRound").textContent += " · 임시값";
-      }
+    }
   } catch (error) {
     console.error("데이터 로드 오류 (임시 데이터 적용):", error);
     INCLUDE_STORE = buildFallbackStore(FALLBACK_INCLUDE_NUMS, "임시 포함수");
@@ -3395,6 +4327,7 @@ window.addEventListener("mouseup", () => {
 
 document.getElementById("topGameTabBtn").onclick = () => switchTopTab("game");
 document.getElementById("topInfoTabBtn").onclick = () => switchTopTab("info");
+document.getElementById("topWinningTabBtn").onclick = () => switchTopTab("winning");
 
 document.getElementById("btnGroupInclude").onclick = () => setInfoGroupMode("include");
 document.getElementById("btnGroupExclude").onclick = () => setInfoGroupMode("exclude");
@@ -3416,10 +4349,9 @@ document.getElementById("numInput").addEventListener("change", (e) => {
   }
 });
 
-
-
 document.getElementById("startBtn").onclick = () => {
   autoQueue = 0;
+  consecutiveRejectCount = 0;
   startDrop();
 };
 
@@ -3444,6 +4376,7 @@ document.getElementById("startSelectedSeriesBtn").onclick = () => {
   if (isRunning) return;
   const totalGames = Math.max(MIN_SERIES_COUNT, selectedSeriesCount);
   autoQueue = Math.max(0, totalGames - 1);
+  consecutiveRejectCount = 0;
   document.getElementById("statusText").textContent = `선택한 ${totalGames}게임 연속 추첨을 시작합니다...`;
   startDrop();
 };
@@ -3567,7 +4500,6 @@ function drawLottoSlipPageCanvas(chunkRecords, pageIndex, totalPages, totalGames
         g.fillText(String(num), bx, by + 1);
       });
 
-      // 1줄차 하단: 시트명 · 추첨시각 · 역대 당첨 대조
       g.fillStyle = "#475569";
       g.font = "bold 11px 'Malgun Gothic', sans-serif";
       g.textAlign = "left";
@@ -3598,7 +4530,6 @@ function drawLottoSlipPageCanvas(chunkRecords, pageIndex, totalPages, totalGames
         g.fillText(rec.drawnAt.slice(5), slipW - 38, ry + 68);
       }
 
-      // 2줄차 하단: 총합계 · 홀짝 · 고저 · 연속번호 · 종합 패턴 확률(%)
       if (stats && pat) {
         const sumTxt = `총합 ${stats.sum}(${pat.sumPassPct}%)`;
         const oddTxt = `홀짝 ${stats.oddEvenText}(${pat.oddEvenIncluded ? pat.oddEvenScorePct.toFixed(1) + "%" : "0%"})`;
@@ -3672,7 +4603,6 @@ document.getElementById("downloadSlipImgBtn").onclick = () => {
     return;
   }
 
-  // 오래된 순(뽑은 순서대로)으로 정렬해 5게임씩 한 장의 로또 용지(A~E)로 분할
   const orderedRecords = [...historyRecords].reverse();
   const chunks = [];
   for (let i = 0; i < orderedRecords.length; i += 5) {
@@ -3699,8 +4629,6 @@ document.getElementById("downloadSlipImgBtn").onclick = () => {
     `총 ${orderedRecords.length}게임을 5개씩 나누어 로또 용지 이미지 ${chunks.length}장 다운로드 완료!`;
 };
 
-
-
 function updateGameSpeedDisplay() {
   const val = GAME_SPEED_OPTIONS[gameSpeedIndex];
   SLOW_SPEED_MULT = val;
@@ -3720,7 +4648,9 @@ function updateGameSpeedDisplay() {
 document.getElementById("speedDownBtn")?.addEventListener("click", () => {
   if (gameSpeedIndex > 0) {
     gameSpeedIndex--;
-    updateGameSpeedDisplay();
+    bindPatternFilterControls();
+bindPatternFilterControls();
+updateGameSpeedDisplay();
   }
 });
 
@@ -3735,7 +4665,7 @@ function parseJsonTextSafe(rawText, fileLabel) {
   const sanitizedText = String(rawText ?? "").replace(/\b(-?Infinity|NaN)\b/g, "null");
   const parsed = JSON.parse(sanitizedText);
   if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-    throw new Error(`${fileLabel} 형식이 올바른 시트 맵 객체가 아닙니다.`);
+    throw new Error(`${fileLabel} 형식이 올바른 JSON 객체가 아닙니다.`);
   }
   return parsed;
 }
@@ -3796,6 +4726,48 @@ document.getElementById("includeJsonInput")?.addEventListener("change", (e) => {
 document.getElementById("excludeJsonInput")?.addEventListener("change", (e) => {
   const f = e.target.files && e.target.files[0];
   handleManualJsonFile(f, "exclude");
+  e.target.value = "";
+});
+
+document.getElementById("winningRoundSearch")?.addEventListener("input", (e) => {
+  winningSearchQuery = e.target.value || "";
+  renderWinningWorkspace();
+});
+
+document.getElementById("winningResetFilterBtn")?.addEventListener("click", () => {
+  winningSearchQuery = "";
+  const inp = document.getElementById("winningRoundSearch");
+  if (inp) inp.value = "";
+  renderWinningWorkspace();
+});
+
+document.getElementById("pickWinningJsonBtn")?.addEventListener("click", () => {
+  document.getElementById("winningJsonInput")?.click();
+});
+
+document.getElementById("winningJsonInput")?.addEventListener("change", (e) => {
+  const f = e.target.files && e.target.files[0];
+  if (!f) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    try {
+      const sanitizedText = String(ev.target?.result ?? "").replace(/\b(-?Infinity|NaN)\b/g, "null");
+      WINNING_STORE = JSON.parse(sanitizedText);
+      const winBtn = document.getElementById("pickWinningJsonBtn");
+      if (winBtn) {
+        winBtn.classList.add("loaded");
+        winBtn.textContent = "✓ data2.json 적용됨";
+      }
+      renderWinningWorkspace();
+      const statusEl = document.getElementById("statusText");
+      if (statusEl) {
+        statusEl.textContent = `${f.name} 파일이 당첨번호탭에 적용되었습니다.`;
+      }
+    } catch (err) {
+      alert(`${f.name} 파일을 읽는 중 오류가 발생했습니다: ${err.message || err}`);
+    }
+  };
+  reader.readAsText(f, "utf-8");
   e.target.value = "";
 });
 
