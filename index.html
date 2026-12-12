@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>WINTER XMAS LOTTO 6/45 · 게임탭 · 정보탭 · 당첨번호탭</title>
+<title>WINTER XMAS LOTTO 6/45 · 게임 · 정보 · 당첨번호</title>
 <style>
   :root {
     --bg: #050b18;
@@ -1171,19 +1171,19 @@
   </header>
 
   <nav class="top-level-tabs">
-    <button type="button" class="top-tab-btn active" id="topGameTabBtn">🎮 게임탭</button>
-    <button type="button" class="top-tab-btn" id="topInfoTabBtn">📊 정보탭</button>
-    <button type="button" class="top-tab-btn" id="topWinningTabBtn">🏆 당첨번호탭</button>
+    <button type="button" class="top-tab-btn active" id="topGameTabBtn">🎮 게임</button>
+    <button type="button" class="top-tab-btn" id="topInfoTabBtn">📊 정보</button>
+    <button type="button" class="top-tab-btn" id="topWinningTabBtn">🏆 당첨번호</button>
   </nav>
 
-  <!-- 게임탭 휴식/준비중 화면 (토요일 20:00 ~ 월요일 06:00) -->
+  <!-- 게임 휴식/준비중 화면 (토요일 20:00 ~ 월요일 06:00) -->
   <div class="game-closed-panel" id="gameClosedNotice">
     <div class="game-closed-badge">⏳ 판매 마감 · 차회 준비중 (토 20:00 ~ 월 06:00)</div>
     <div style="font-size:2.6rem; line-height:1;">🎄🛠️</div>
-    <h2 class="game-closed-title">게임탭 준비중입니다</h2>
+    <h2 class="game-closed-title">게임 준비중입니다</h2>
     <p class="game-closed-desc">
       매주 <strong>토요일 오후 8시(20:00)</strong> 로또 판매 마감 이후부터<br />
-      <strong>월요일 오전 6시(06:00)</strong> 차회 판매 개시 전까지 추첨 결과 반영 및 다음 회차 준비를 위해 게임탭이 잠시 닫힙니다.
+      <strong>월요일 오전 6시(06:00)</strong> 차회 판매 개시 전까지 추첨 결과 반영 및 다음 회차 준비를 위해 게임이 잠시 닫힙니다.
     </p>
     <div class="game-closed-timer-box">
       <span class="game-closed-timer-lbl" id="gameClosedClockLabel">현재 시각 · 오픈까지 남은 시간</span>
@@ -1196,7 +1196,7 @@
     </div>
   </div>
 
-  <!-- 게임탭 -->
+  <!-- 게임 -->
   <div class="container" id="gameWorkspace">
     <div class="card">
       <div class="section-title">
@@ -1476,7 +1476,7 @@
   <div class="card winning-workspace" id="winningWorkspace">
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
       <div>
-        <strong style="font-size:1.05rem; color:#fef08a;">🏆 역대 당첨번호 분석 (data2.json)</strong>
+        <strong style="font-size:1.05rem; color:#fef08a;">🏆 역대 당첨번호 분석</strong>
         <span id="winningMetaLine" style="font-size:0.78rem; color:#86efac; margin-left:10px;">로딩 대기 중</span>
       </div>
       <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
@@ -3792,7 +3792,7 @@ function applyGameTabScheduleState() {
 
   if (gameBtn) {
     gameBtn.classList.toggle("locked-tab", closed);
-    gameBtn.textContent = closed ? "🔒 게임탭 (준비중)" : "🎮 게임탭";
+    gameBtn.textContent = closed ? "🔒 게임 (준비중)" : "🎮 게임";
   }
 
   if (closed) {
