@@ -114,7 +114,7 @@
     color: #fff;
   }
   .local-json-picker-box {
-    display: inline-flex;
+    display: none;
     align-items: center;
     gap: 6px;
     background: rgba(8, 15, 32, 0.9);
@@ -3799,7 +3799,14 @@ document.getElementById("excludeJsonInput")?.addEventListener("change", (e) => {
   e.target.value = "";
 });
 
+function syncLocalJsonPickerVisibility() {
+  const pickerBox = document.getElementById("localJsonPickerBox");
+  if (!pickerBox) return;
+  pickerBox.style.display = isLocalTestEnvironment() ? "inline-flex" : "none";
+}
+
 document.getElementById("goInfoFromClosedBtn")?.addEventListener("click", () => switchTopTab("info"));
+syncLocalJsonPickerVisibility();
 applyGameTabScheduleState();
 setInterval(applyGameTabScheduleState, 1000);
 
