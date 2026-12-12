@@ -113,6 +113,36 @@
     font-weight: 800;
     color: #fff;
   }
+  .local-json-picker-box {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(8, 15, 32, 0.9);
+    border: 1px solid rgba(250, 204, 21, 0.45);
+    border-radius: 12px;
+    padding: 6px 10px;
+    flex-wrap: wrap;
+  }
+  .local-file-btn {
+    background: #132340;
+    color: #fef08a;
+    border: 1px solid rgba(250, 204, 21, 0.45);
+    border-radius: 8px;
+    padding: 5px 9px;
+    font-size: 0.74rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .local-file-btn:hover {
+    background: #1e3561;
+    border-color: #facc15;
+  }
+  .local-file-btn.loaded {
+    background: rgba(34, 197, 94, 0.22);
+    border-color: #4ade80;
+    color: #dcfce7;
+  }
 
   .top-level-tabs {
     max-width: 1280px;
@@ -863,6 +893,12 @@
     </div>
 
     <div class="studio-meta">
+      <div class="local-json-picker-box" id="localJsonPickerBox" title="로컬 파일(file://)이나 별도 폴더의 data.json / data1.json을 직접 선택해 반영합니다.">
+        <button type="button" class="local-file-btn" id="pickIncludeJsonBtn">📂 data.json 선택</button>
+        <button type="button" class="local-file-btn" id="pickExcludeJsonBtn">📂 data1.json 선택</button>
+        <input type="file" id="includeJsonInput" accept=".json,application/json" style="display:none;" />
+        <input type="file" id="excludeJsonInput" accept=".json,application/json" style="display:none;" />
+      </div>
       <div class="round-chip">
         <span class="lbl">LATEST ROUND</span>
         <span class="val" id="bannerLatestRound">로딩 중...</span>
@@ -879,14 +915,14 @@
     <button type="button" class="top-tab-btn" id="topInfoTabBtn">📊 정보탭</button>
   </nav>
 
-  <!-- 게임탭 휴식/준비중 화면 (토요일 20:00 ~ 일요일 06:00) -->
+  <!-- 게임탭 휴식/준비중 화면 (토요일 20:00 ~ 월요일 06:00) -->
   <div class="game-closed-panel" id="gameClosedNotice">
-    <div class="game-closed-badge">⏳ 판매 마감 · 차회 준비중 (토 20:00 ~ 일 06:00)</div>
+    <div class="game-closed-badge">⏳ 판매 마감 · 차회 준비중 (토 20:00 ~ 월 06:00)</div>
     <div style="font-size:2.6rem; line-height:1;">🎄🛠️</div>
     <h2 class="game-closed-title">게임탭 준비중입니다</h2>
     <p class="game-closed-desc">
       매주 <strong>토요일 오후 8시(20:00)</strong> 로또 판매 마감 이후부터<br />
-      <strong>일요일 오전 6시(06:00)</strong> 차회 판매 개시 전까지 추첨 결과 반영 및 다음 회차 준비를 위해 게임탭이 잠시 닫힙니다.
+      <strong>월요일 오전 6시(06:00)</strong> 차회 판매 개시 전까지 추첨 결과 반영 및 다음 회차 준비를 위해 게임탭이 잠시 닫힙니다.
     </p>
     <div class="game-closed-timer-box">
       <span class="game-closed-timer-lbl" id="gameClosedClockLabel">현재 시각 · 오픈까지 남은 시간</span>
@@ -2991,15 +3027,33 @@ function getKstDateParts(nowDate = new Date()) {
   };
 }
 
-function isGameTabClosedWindow(nowDate = new Date()) {
-  const { day, hours } = getKstDateParts(nowDate);
-  // 토요일 20:00 ~ 23:59 또는 일요일 00:00 ~ 05:59
-  if (day === 6 && hours >= 20) return true;
-  if (day === 0 && hours < 6) return true;
+function isLocalTestEnvironment() {
+  const proto = window.location.protocol;
+  const host = (window.location.hostname || "").toLowerCase();
+  if (proto === "file:") return true;
+  if (
+    host === "localhost" ||
+    host === "127.0.0.1" ||
+    host === "0.0.0.0" ||
+    host === "::1" ||
+    host.endsWith(".local")
+  ) {
+    return true;
+  }
   return false;
 }
 
-function getTimeUntilSundayOpenText(nowDate = new Date()) {
+function isGameTabClosedWindow(nowDate = new Date()) {
+  if (isLocalTestEnvironment()) return false;
+  const { day, hours } = getKstDateParts(nowDate);
+  // 토요일 20:00 ~ 23:59, 일요일 전체(00:00 ~ 23:59), 월요일 00:00 ~ 05:59
+  if (day === 6 && hours >= 20) return true;
+  if (day === 0) return true;
+  if (day === 1 && hours < 6) return true;
+  return false;
+}
+
+function getTimeUntilMondayOpenText(nowDate = new Date()) {
   const { kstDate, day, hours, minutes, seconds } = getKstDateParts(nowDate);
   const pad = n => String(n).padStart(2, "0");
   const dayNames = ["일", "월", "화", "수", "목", "금", "토"];
@@ -3007,6 +3061,8 @@ function getTimeUntilSundayOpenText(nowDate = new Date()) {
 
   const openTarget = new Date(kstDate.getTime());
   if (day === 6) {
+    openTarget.setDate(openTarget.getDate() + 2);
+  } else if (day === 0) {
     openTarget.setDate(openTarget.getDate() + 1);
   }
   openTarget.setHours(6, 0, 0, 0);
@@ -3018,7 +3074,7 @@ function getTimeUntilSundayOpenText(nowDate = new Date()) {
 
   return {
     nowStr,
-    countdownStr: `${pad(remH)}시간 ${pad(remM)}분 ${pad(remS)}초 후 오픈 (일요일 06:00)`
+    countdownStr: `${pad(remH)}시간 ${pad(remM)}분 ${pad(remS)}초 후 오픈 (월요일 06:00)`
   };
 }
 
@@ -3038,10 +3094,10 @@ function applyGameTabScheduleState() {
       isRunning = false;
       autoQueue = 0;
     }
-    const { nowStr, countdownStr } = getTimeUntilSundayOpenText();
+    const { nowStr, countdownStr } = getTimeUntilMondayOpenText();
     const lblEl = document.getElementById("gameClosedClockLabel");
     const cntEl = document.getElementById("gameClosedCountdown");
-    if (lblEl) lblEl.textContent = `현재 시각 (${nowStr} KST) · 일요일 06:00 오픈 대기`;
+    if (lblEl) lblEl.textContent = `현재 시각 (${nowStr} KST) · 월요일 06:00 오픈 대기`;
     if (cntEl) cntEl.textContent = countdownStr;
   }
 
@@ -3673,6 +3729,74 @@ document.getElementById("speedUpBtn")?.addEventListener("click", () => {
     gameSpeedIndex++;
     updateGameSpeedDisplay();
   }
+});
+
+function parseJsonTextSafe(rawText, fileLabel) {
+  const sanitizedText = String(rawText ?? "").replace(/\b(-?Infinity|NaN)\b/g, "null");
+  const parsed = JSON.parse(sanitizedText);
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    throw new Error(`${fileLabel} 형식이 올바른 시트 맵 객체가 아닙니다.`);
+  }
+  return parsed;
+}
+
+function updateLocalPickerButtonsState(incLoaded, excLoaded) {
+  const incBtn = document.getElementById("pickIncludeJsonBtn");
+  const excBtn = document.getElementById("pickExcludeJsonBtn");
+  if (incBtn) {
+    incBtn.classList.toggle("loaded", Boolean(incLoaded));
+    incBtn.textContent = incLoaded ? "✓ data.json 적용됨" : "📂 data.json 선택";
+  }
+  if (excBtn) {
+    excBtn.classList.toggle("loaded", Boolean(excLoaded));
+    excBtn.textContent = excLoaded ? "✓ data1.json 적용됨" : "📂 data1.json 선택";
+  }
+}
+
+let manualIncLoaded = false;
+let manualExcLoaded = false;
+
+function handleManualJsonFile(file, targetKind) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    try {
+      const parsedObj = parseJsonTextSafe(ev.target?.result, file.name);
+      if (targetKind === "include") {
+        INCLUDE_STORE = parsedObj;
+        manualIncLoaded = true;
+      } else {
+        EXCLUDE_STORE = parsedObj;
+        manualExcLoaded = true;
+      }
+      updateLocalPickerButtonsState(manualIncLoaded, manualExcLoaded);
+      applyLoadedDataSources();
+      const statusEl = document.getElementById("statusText");
+      if (statusEl) {
+        statusEl.textContent = `${file.name} 파일이 적용되었습니다.`;
+      }
+    } catch (err) {
+      alert(`${file.name} 파일을 읽는 중 오류가 발생했습니다: ${err.message || err}`);
+    }
+  };
+  reader.readAsText(file, "utf-8");
+}
+
+document.getElementById("pickIncludeJsonBtn")?.addEventListener("click", () => {
+  document.getElementById("includeJsonInput")?.click();
+});
+document.getElementById("pickExcludeJsonBtn")?.addEventListener("click", () => {
+  document.getElementById("excludeJsonInput")?.click();
+});
+document.getElementById("includeJsonInput")?.addEventListener("change", (e) => {
+  const f = e.target.files && e.target.files[0];
+  handleManualJsonFile(f, "include");
+  e.target.value = "";
+});
+document.getElementById("excludeJsonInput")?.addEventListener("change", (e) => {
+  const f = e.target.files && e.target.files[0];
+  handleManualJsonFile(f, "exclude");
+  e.target.value = "";
 });
 
 document.getElementById("goInfoFromClosedBtn")?.addEventListener("click", () => switchTopTab("info"));
