@@ -138,6 +138,79 @@
     color: #ffffff;
     box-shadow: 0 6px 20px rgba(34, 197, 94, 0.22);
   }
+  .top-tab-btn.locked-tab {
+    background: rgba(30, 41, 59, 0.72);
+    border-color: rgba(248, 113, 113, 0.45);
+    color: #fca5a5;
+  }
+  .top-tab-btn.locked-tab.active {
+    background: linear-gradient(135deg, rgba(248, 113, 113, 0.18), rgba(250, 204, 21, 0.14));
+    border-color: #f87171;
+    color: #fef08a;
+    box-shadow: 0 6px 20px rgba(248, 113, 113, 0.18);
+  }
+  .game-closed-panel {
+    max-width: 1280px;
+    margin: 0 auto;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 56px 24px;
+    gap: 14px;
+    background: radial-gradient(circle at 50% 0%, rgba(250, 204, 21, 0.12), rgba(14, 26, 48, 0.96) 65%);
+    border: 1.5px solid rgba(250, 204, 21, 0.35);
+    border-radius: 20px;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.48);
+  }
+  .game-closed-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(248, 113, 113, 0.16);
+    border: 1px solid rgba(248, 113, 113, 0.45);
+    color: #fca5a5;
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+  }
+  .game-closed-title {
+    font-size: 1.45rem;
+    font-weight: 900;
+    color: #fef08a;
+    margin: 4px 0 0;
+  }
+  .game-closed-desc {
+    max-width: 560px;
+    font-size: 0.9rem;
+    line-height: 1.65;
+    color: #cbd5e1;
+    margin: 0;
+  }
+  .game-closed-timer-box {
+    margin-top: 6px;
+    padding: 14px 24px;
+    border-radius: 14px;
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid rgba(125, 211, 252, 0.3);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .game-closed-timer-lbl {
+    font-size: 0.74rem;
+    color: #94a3b8;
+    font-weight: 700;
+  }
+  .game-closed-timer-val {
+    font-size: 1.32rem;
+    font-weight: 900;
+    color: #7dd3fc;
+    font-variant-numeric: tabular-nums;
+  }
 
   .container {
     max-width: 1280px;
@@ -805,6 +878,26 @@
     <button type="button" class="top-tab-btn active" id="topGameTabBtn">🎮 게임탭</button>
     <button type="button" class="top-tab-btn" id="topInfoTabBtn">📊 정보탭</button>
   </nav>
+
+  <!-- 게임탭 휴식/준비중 화면 (토요일 20:00 ~ 일요일 06:00) -->
+  <div class="game-closed-panel" id="gameClosedNotice">
+    <div class="game-closed-badge">⏳ 판매 마감 · 차회 준비중 (토 20:00 ~ 일 06:00)</div>
+    <div style="font-size:2.6rem; line-height:1;">🎄🛠️</div>
+    <h2 class="game-closed-title">게임탭 준비중입니다</h2>
+    <p class="game-closed-desc">
+      매주 <strong>토요일 오후 8시(20:00)</strong> 로또 판매 마감 이후부터<br />
+      <strong>일요일 오전 6시(06:00)</strong> 차회 판매 개시 전까지 추첨 결과 반영 및 다음 회차 준비를 위해 게임탭이 잠시 닫힙니다.
+    </p>
+    <div class="game-closed-timer-box">
+      <span class="game-closed-timer-lbl" id="gameClosedClockLabel">현재 시각 · 오픈까지 남은 시간</span>
+      <span class="game-closed-timer-val" id="gameClosedCountdown">--:--:--</span>
+    </div>
+    <div style="margin-top:8px; display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
+      <button type="button" class="btn btn-xmas" id="goInfoFromClosedBtn" style="padding:10px 18px; font-size:0.86rem;">
+        📊 정보탭에서 역대 통계·기록 보기
+      </button>
+    </div>
+  </div>
 
   <!-- 게임탭 -->
   <div class="container" id="gameWorkspace">
@@ -1545,6 +1638,10 @@ function isGameScreenHidden() {
 }
 
 function startDrop() {
+  if (isGameTabClosedWindow()) {
+    applyGameTabScheduleState();
+    return;
+  }
   if (isRunning) return;
   const hidden = isGameScreenHidden();
   setupBalls(true);
@@ -2879,12 +2976,91 @@ function parseSheetTableDataFromSource(sourceObj, sheetName) {
   return { summaryText, predRow, drawRows };
 }
 
+let currentTopTab = "game";
+
+function getKstDateParts(nowDate = new Date()) {
+  // 한국 표준시(UTC+9) 기준으로 토요일 20:00 ~ 일요일 06:00 판정
+  const utcMs = nowDate.getTime() + nowDate.getTimezoneOffset() * 60000;
+  const kstDate = new Date(utcMs + 9 * 3600000);
+  return {
+    kstDate,
+    day: kstDate.getDay(), // 0: 일요일, 6: 토요일
+    hours: kstDate.getHours(),
+    minutes: kstDate.getMinutes(),
+    seconds: kstDate.getSeconds()
+  };
+}
+
+function isGameTabClosedWindow(nowDate = new Date()) {
+  const { day, hours } = getKstDateParts(nowDate);
+  // 토요일 20:00 ~ 23:59 또는 일요일 00:00 ~ 05:59
+  if (day === 6 && hours >= 20) return true;
+  if (day === 0 && hours < 6) return true;
+  return false;
+}
+
+function getTimeUntilSundayOpenText(nowDate = new Date()) {
+  const { kstDate, day, hours, minutes, seconds } = getKstDateParts(nowDate);
+  const pad = n => String(n).padStart(2, "0");
+  const dayNames = ["일", "월", "화", "수", "목", "금", "토"];
+  const nowStr = `${dayNames[day]}요일 ${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
+
+  const openTarget = new Date(kstDate.getTime());
+  if (day === 6) {
+    openTarget.setDate(openTarget.getDate() + 1);
+  }
+  openTarget.setHours(6, 0, 0, 0);
+
+  const diffSec = Math.max(0, Math.floor((openTarget.getTime() - kstDate.getTime()) / 1000));
+  const remH = Math.floor(diffSec / 3600);
+  const remM = Math.floor((diffSec % 3600) / 60);
+  const remS = diffSec % 60;
+
+  return {
+    nowStr,
+    countdownStr: `${pad(remH)}시간 ${pad(remM)}분 ${pad(remS)}초 후 오픈 (일요일 06:00)`
+  };
+}
+
+function applyGameTabScheduleState() {
+  const closed = isGameTabClosedWindow();
+  const gameBtn = document.getElementById("topGameTabBtn");
+  const gameWs = document.getElementById("gameWorkspace");
+  const closedPanel = document.getElementById("gameClosedNotice");
+
+  if (gameBtn) {
+    gameBtn.classList.toggle("locked-tab", closed);
+    gameBtn.textContent = closed ? "🔒 게임탭 (준비중)" : "🎮 게임탭";
+  }
+
+  if (closed) {
+    if (isRunning || autoQueue > 0) {
+      isRunning = false;
+      autoQueue = 0;
+    }
+    const { nowStr, countdownStr } = getTimeUntilSundayOpenText();
+    const lblEl = document.getElementById("gameClosedClockLabel");
+    const cntEl = document.getElementById("gameClosedCountdown");
+    if (lblEl) lblEl.textContent = `현재 시각 (${nowStr} KST) · 일요일 06:00 오픈 대기`;
+    if (cntEl) cntEl.textContent = countdownStr;
+  }
+
+  const isGameTabActive = currentTopTab === "game";
+  if (gameWs) {
+    gameWs.style.display = (isGameTabActive && !closed) ? "grid" : "none";
+  }
+  if (closedPanel) {
+    closedPanel.style.display = (isGameTabActive && closed) ? "flex" : "none";
+  }
+}
+
 function switchTopTab(tab) {
-  const isGame = tab === "game";
+  currentTopTab = tab === "info" ? "info" : "game";
+  const isGame = currentTopTab === "game";
   document.getElementById("topGameTabBtn").classList.toggle("active", isGame);
   document.getElementById("topInfoTabBtn").classList.toggle("active", !isGame);
-  document.getElementById("gameWorkspace").style.display = isGame ? "grid" : "none";
   document.getElementById("infoWorkspace").classList.toggle("active", !isGame);
+  applyGameTabScheduleState();
   if (!isGame) {
     renderInfoWorkspace();
   }
@@ -3498,6 +3674,10 @@ document.getElementById("speedUpBtn")?.addEventListener("click", () => {
     updateGameSpeedDisplay();
   }
 });
+
+document.getElementById("goInfoFromClosedBtn")?.addEventListener("click", () => switchTopTab("info"));
+applyGameTabScheduleState();
+setInterval(applyGameTabScheduleState, 1000);
 
 updateGameSpeedDisplay();
 initSnowflakes();
