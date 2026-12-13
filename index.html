@@ -1649,7 +1649,7 @@
       <div class="slip-card">
         <div class="slip-top">
           <span>LOTTO 6/45 · 후보(노랑) &amp; 당첨(검정) OMR</span>
-          <span id="slipSheetLabel">01_단순출현빈도</span>
+          <span id="slipSheetLabel">단순출현빈도</span>
         </div>
         <div class="slip-grid" id="slipGrid"></div>
       </div>
@@ -1711,7 +1711,7 @@
 
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
       <div>
-        <strong id="infoSheetTitle" style="font-size:1.05rem; color:#fef08a;">01_단순출현빈도</strong>
+        <strong id="infoSheetTitle" style="font-size:1.05rem; color:#fef08a;">단순출현빈도</strong>
         <span id="infoSummaryLine" style="font-size:0.78rem; color:#86efac; margin-left:10px;">포함수 기준</span>
       </div>
       <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
@@ -1811,6 +1811,11 @@ const SHEET_NAMES = [
   "09_구간대분포",
   "10_동반출현궁합"
 ];
+
+function stripSheetPrefix(name) {
+  return String(name ?? "").replace(/^\d+_/, "");
+}
+
 
 const FALLBACK_INCLUDE_NUMS = {
   "01_단순출현빈도": [34, 12, 27, 18, 45, 7, 13, 33, 1, 20, 40, 14, 3, 24, 39],
@@ -2258,8 +2263,8 @@ function applySelectedSheets(skipRecRefresh = false) {
     }
   }
   currentSheetName = indices.length === 1
-    ? presets[indices[0]].name
-    : indices.map(i => presets[i].name.slice(0, 2)).join("+") + `시트(${indices.length})`;
+    ? stripSheetPrefix(presets[indices[0]].name)
+    : indices.map(i => stripSheetPrefix(presets[i].name)).join("+") + `시트(${indices.length})`;
   document.getElementById("slipSheetLabel").textContent = currentSheetName;
   candidateList = merged;
   renderExcludeSheetSelector();
@@ -2293,7 +2298,7 @@ function renderSheetButtons() {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "sheet-btn" + (selectedSheetIndices.includes(idx) ? " active" : "");
-    btn.textContent = item.name;
+    btn.textContent = stripSheetPrefix(item.name);
     btn.onclick = () => {
       if (isMultiSheetMode()) {
         if (selectedSheetIndices.includes(idx)) {
@@ -2437,7 +2442,7 @@ function renderExcludeSheetSelector() {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "exclude-sheet-btn" + (isSelected ? " active" : "");
-      btn.textContent = (isSelected ? "☑ " : "☐ ") + sheetName;
+      btn.textContent = (isSelected ? "☑ " : "☐ ") + stripSheetPrefix(sheetName);
       btn.onclick = () => {
         if (isSelected) {
           selectedExcludeSheetNames = selectedExcludeSheetNames.filter(n => n !== sheetName);
@@ -2474,7 +2479,7 @@ function renderExcludeSheetSelector() {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "exclude-remove-btn" + (isSelected ? " active" : "");
-      btn.textContent = (isSelected ? "☑ " : "☐ ") + sheetName;
+      btn.textContent = (isSelected ? "☑ " : "☐ ") + stripSheetPrefix(sheetName);
       btn.onclick = () => {
         if (isSelected) {
           selectedExcludeRemoveSheetNames = selectedExcludeRemoveSheetNames.filter(n => n !== sheetName);
@@ -4167,7 +4172,7 @@ function computeSheetRecentHitStats(recentN) {
     return {
       idx,
       name: preset.name,
-      shortName: preset.name.slice(0, 2),
+      shortName: stripSheetPrefix(preset.name),
       avgHits,
       sampleCount,
       nums: activeNums,
@@ -4259,7 +4264,7 @@ function applySpecificRecommendedCandidate(cand, recentN) {
 
   const statusEl = document.getElementById("statusText");
   if (statusEl) {
-    const namesStr = cand.items.map(it => it.name.slice(0, 2)).join("+");
+    const namesStr = cand.items.map(it => stripSheetPrefix(it.name)).join("+");
     statusEl.textContent =
       `✨ 추천 조합 [${namesStr}] 적용 완료 (최근 ${recentN}회 평균 ${cand.meanAvgHits.toFixed(2)}개 · 고유번호 ${cand.mergedCount}개)`;
   }
@@ -4744,7 +4749,7 @@ function renderInfoWorkspace() {
       "info-sheet-chip" +
       (infoSelectedSheetName === sheetName ? " active" : "") +
       (!isIncludeMode ? " exclude-chip" : "");
-    btn.textContent = sheetName;
+    btn.textContent = stripSheetPrefix(sheetName);
     btn.onclick = () => {
       infoSelectedSheetName = sheetName;
       renderInfoWorkspace();
@@ -4756,7 +4761,7 @@ function renderInfoWorkspace() {
   const groupLabel = isIncludeMode ? "포함수" : "제외수";
   const { summaryText, predRow, drawRows } = parseSheetTableDataFromSource(activeStore, infoSelectedSheetName);
 
-  document.getElementById("infoSheetTitle").textContent = infoSelectedSheetName || "시트 없음";
+  document.getElementById("infoSheetTitle").textContent = stripSheetPrefix(infoSelectedSheetName) || "시트 없음";
   document.getElementById("infoActiveGroupBadge").textContent = groupLabel;
   document.getElementById("infoSummaryLine").textContent =
     summaryText || (latestWinningNums.length
