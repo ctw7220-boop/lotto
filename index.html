@@ -2262,11 +2262,11 @@ function syncCandidateListWithExcludeFilter(showStatus = false) {
   if (showStatus) {
     const removedCnt = Math.max(0, candidateList.length - activeNums.length);
     document.getElementById("statusText").textContent =
-      activeNums.length >= 6
+      activeNums.length > 6
         ? (removedCnt > 0
             ? `제외수 ${removedCnt}개 제거 · 총 ${activeNums.length}개 번호 장전됨`
             : `총 ${activeNums.length}개 번호 장전됨`)
-        : `제거 후 남은 번호가 ${activeNums.length}개입니다 (최소 6개 필요).`;
+        : `남은 번호가 ${activeNums.length}개입니다 (6개 초과 / 최소 7개 이상 필요).`;
   }
 }
 
@@ -2326,11 +2326,11 @@ function applySelectedSheets(skipRecRefresh = false) {
     renderEmptySlots();
   }
   document.getElementById("statusText").textContent =
-    activeNums.length >= 6
+    activeNums.length > 6
       ? (removedCnt > 0
           ? `제외수 ${removedCnt}개 제거 · 총 ${activeNums.length}개 번호 장전됨`
           : `총 ${activeNums.length}개 번호 장전됨`)
-      : "데이터가 없거나 빈값입니다.";
+      : `남은 번호가 ${activeNums.length}개입니다 (6개 초과 / 최소 7개 이상 필요).`;
 }
 
 function syncSheetButtonStates() {
@@ -2405,8 +2405,8 @@ function loadNumbers(nums) {
       clean.push(n);
     }
   }
-  if (clean.length < 6) {
-    alert("1~45 사이의 서로 다른 번호를 최소 6개 이상 입력해 주세요.");
+  if (clean.length <= 6) {
+    alert("1~45 사이의 서로 다른 번호를 6개 초과(최소 7개 이상) 입력해 주세요.");
     return false;
   }
   const removedCount = Math.max(0, validInputCount - clean.length);
@@ -2811,11 +2811,27 @@ function stopGame() {
   }
 }
 
+function ensureMinimumCandidatePool(minAboveSix = 7) {
+  const activeNums = getFilteredCandidateNumbers(candidateList);
+  if (activeNums.length < minAboveSix) {
+    autoQueue = 0;
+    isRunning = false;
+    syncGameControlsLockState();
+    const statusEl = document.getElementById("statusText");
+    if (statusEl) {
+      statusEl.textContent = `⚠ 남은 후보 번호가 ${activeNums.length}개입니다. 6개를 초과(최소 7개 이상)해야 추첨을 진행할 수 있습니다.`;
+    }
+    return false;
+  }
+  return true;
+}
+
 function startDrop() {
   if (isGameTabClosedWindow()) {
     applyGameTabScheduleState();
     return;
   }
+  if (!ensureMinimumCandidatePool(7)) return;
   if (isRunning) return;
   const hidden = isGameScreenHidden();
   setupBalls(true);
@@ -4706,6 +4722,11 @@ function clearPinBoxes(focusFirst = true) {
 }
 
 function openPinModal() {
+  if (sessionPinUnlocked || !isScheduleClosedWindow()) {
+    switchTopTab("game");
+    applyGameTabScheduleState();
+    return;
+  }
   const modal = document.getElementById("xmasPinModal");
   const fb = document.getElementById("pinFeedbackMsg");
   if (fb) {
@@ -4824,6 +4845,7 @@ function applyGameTabScheduleState() {
   if (closedPanel) {
     closedPanel.style.display = (isGameTabActive && closed) ? "flex" : "none";
   }
+  syncTreeTriggerCursor();
 }
 
 function switchTopTab(tab) {
@@ -5373,7 +5395,7 @@ document.getElementById("applyRecommendedSheetsBtn")?.addEventListener("click", 
 
 document.getElementById("numInput").addEventListener("change", (e) => {
   const parsed = extractNumbersFromTextOrVal(e.target.value);
-  if (parsed.length >= 6) {
+  if (parsed.length > 6) {
     currentSheetName = "직접입력_테스트";
     document.getElementById("slipSheetLabel").textContent = currentSheetName;
     loadNumbers(parsed);
@@ -5407,6 +5429,7 @@ document.getElementById("stepDownBtn").onclick = () => {
 
 document.getElementById("startSelectedSeriesBtn").onclick = () => {
   if (isRunning || autoQueue > 0) return;
+  if (!ensureMinimumCandidatePool(7)) return;
   const totalGames = Math.max(MIN_SERIES_COUNT, selectedSeriesCount);
   autoQueue = Math.max(0, totalGames - 1);
   consecutiveRejectCount = 0;
@@ -5820,8 +5843,18 @@ applySelectedSheets();
 updateSeriesCountDisplay();
 updateGameSpeedDisplay();
 bindPatternFilterControls();
+function syncTreeTriggerCursor() {
+  const svg = document.getElementById("xmasTreeTriggerSvg");
+  if (!svg) return;
+  const needPin = !sessionPinUnlocked && isScheduleClosedWindow();
+  svg.style.cursor = needPin ? "pointer" : "default";
+  svg.title = needPin ? "비밀번호 입력" : "크리스마스 트리";
+}
+
 document.getElementById("xmasTreeTriggerSvg")?.addEventListener("click", () => {
-  openPinModal();
+  if (!sessionPinUnlocked && isScheduleClosedWindow()) {
+    openPinModal();
+  }
 });
 
 document.getElementById("closePinModalBtn")?.addEventListener("click", closePinModal);
