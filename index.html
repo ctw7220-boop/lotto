@@ -650,6 +650,31 @@
   }
   canvas:active { cursor: grabbing; }
 
+  #top-info-bar {
+    background: rgba(15, 29, 54, 0.92);
+    border: 1px solid rgba(125, 211, 252, 0.42);
+    border-radius: 10px;
+    padding: 8px 12px;
+    margin-bottom: 10px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #bae6fd;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  #top-info-bar .top-info-badge {
+    background: rgba(56, 189, 248, 0.16);
+    border: 1px solid rgba(125, 211, 252, 0.45);
+    color: #fef08a;
+    border-radius: 999px;
+    padding: 2px 8px;
+    font-size: 0.7rem;
+    font-weight: 800;
+  }
+
   .result-box {
     width: 100%;
     max-width: 790px;
@@ -791,6 +816,26 @@
     gap: 8px;
   }
   .history-item:last-child { border-bottom: none; }
+  body.game-stopped .history-item,
+  body.game-stopped .excluded-history-item {
+    cursor: pointer;
+    border-radius: 7px;
+    transition: background 0.12s ease, box-shadow 0.12s ease;
+  }
+  body.game-stopped .history-item:hover {
+    background: rgba(56, 189, 248, 0.12);
+  }
+  body.game-stopped .excluded-history-item:hover {
+    background: rgba(248, 113, 113, 0.14);
+  }
+  .history-item.active-inspect {
+    background: rgba(56, 189, 248, 0.2) !important;
+    box-shadow: inset 3px 0 0 #38bdf8;
+  }
+  .excluded-history-item.active-inspect {
+    background: rgba(248, 113, 113, 0.22) !important;
+    box-shadow: inset 3px 0 0 #f87171;
+  }
   .history-del-btn {
     background: rgba(239, 68, 68, 0.16);
     color: #fca5a5;
@@ -1673,6 +1718,10 @@
           </div>
         </div>
 
+        <div id="top-info-bar">
+          <span id="topInfoMainText">분류 · 시트 · 기록을 클릭하면 선택한 정보가 이곳에 표시됩니다.</span>
+          <span class="top-info-badge" id="topInfoStateBadge">대기</span>
+        </div>
         <div class="picked-row" id="pickedRow"></div>
         <div class="result-analysis-panel" id="resultAnalysisPanel" style="display:none;"></div>
 
@@ -2314,6 +2363,8 @@ function renderSheetButtons() {
       syncSheetButtonStates();
       applySelectedSheets();
       updateRecommendedSheetPreview();
+      const activeNums = getFilteredCandidateNumbers(candidateList);
+      updateTopInfoBar(`분류 선택: ${currentSheetName} · 후보 ${activeNums.length}개 [${activeNums.map(n => String(n).padStart(2, "0")).join(", ")}]`, "분류선택");
     };
     grid.appendChild(btn);
   });
@@ -2558,8 +2609,71 @@ function getEffectiveSpeedMult() {
   return isGameScreenHidden() ? HIDDEN_MAX_SPEED_MULT : SLOW_SPEED_MULT;
 }
 
+let inspectedRecordKey = null;
+let lastClickedInfoText = "";
+let lastClickedInfoBadge = "분류";
+
+function updateTopInfoBar(mainText, badgeText = null) {
+  if (typeof mainText === "string" && mainText.trim()) {
+    lastClickedInfoText = mainText.trim();
+  }
+  if (typeof badgeText === "string" && badgeText.trim()) {
+    lastClickedInfoBadge = badgeText.trim();
+  }
+  const mainEl = document.getElementById("topInfoMainText");
+  const badgeEl = document.getElementById("topInfoStateBadge");
+  const runState = (isRunning || autoQueue > 0) ? "진행 중" : "정지";
+  if (mainEl) {
+    mainEl.textContent = lastClickedInfoText || `현재 분류: ${currentSheetName} · 후보 ${getFilteredCandidateNumbers(candidateList).length}개`;
+  }
+  if (badgeEl) {
+    badgeEl.textContent = `${lastClickedInfoBadge} · ${runState}`;
+  }
+}
+
+function restoreDrawRecordToResultArea(rec, kind = "normal") {
+  if (!rec || !Array.isArray(rec.nums) || rec.nums.length !== 6) return;
+
+  const row = document.getElementById("pickedRow");
+  if (row) {
+    row.innerHTML = "";
+    rec.nums.forEach((num, i) => {
+      row.appendChild(createLottoBallEl(num, `${i + 1}구`));
+    });
+  }
+
+  renderSlipPreview(rec.nums);
+  renderResultAnalysis(rec.nums);
+
+  const numStr = rec.nums.map(n => String(n).padStart(2, "0")).join(", ");
+  const prefix = kind === "excluded" ? "[제외 분류 조회]" : "[추첨 결과 조회]";
+  const timeInfo = rec.drawnAt ? ` · ${rec.drawnAt}` : "";
+  const reasonInfo = kind === "excluded" && Array.isArray(rec.reasons) && rec.reasons.length
+    ? ` (${rec.reasons.join(" · ")})`
+    : "";
+  const msg = `${prefix} ${rec.sheet}${timeInfo}${reasonInfo} · 번호: ${numStr}`;
+  updateTopInfoBar(msg, kind === "excluded" ? "제외기록" : "결과기록");
+  const statusEl = document.getElementById("statusText");
+  if (statusEl) {
+    statusEl.textContent = msg;
+  }
+}
+
+function selectHistoryRecordForInspect(rec, idx, kind = "normal") {
+  if (isRunning || autoQueue > 0) return;
+  if (!rec || !Array.isArray(rec.nums) || rec.nums.length !== 6) return;
+  inspectedRecordKey = `${kind}:${idx}`;
+  restoreDrawRecordToResultArea(rec, kind);
+  renderHistory();
+  renderExcludedHistory();
+}
+
 function syncGameControlsLockState() {
   const locked = Boolean(isRunning || autoQueue > 0);
+  document.body.classList.toggle("game-stopped", !locked);
+  if (locked) {
+    inspectedRecordKey = null;
+  }
   const leftCard = document.querySelector("#gameWorkspace .card");
   if (leftCard) {
     leftCard.classList.toggle("game-locked-controls", locked);
@@ -3602,6 +3716,7 @@ function evaluateDrawQualification(nums) {
 function deleteExcludedHistoryItem(idx) {
   if (idx < 0 || idx >= excludedHistoryRecords.length) return;
   excludedHistoryRecords.splice(idx, 1);
+  inspectedRecordKey = null;
   renderExcludedHistory();
 }
 
@@ -3627,7 +3742,7 @@ function renderExcludedHistory() {
       `<span class="badge" style="border-color:rgba(248,113,113,0.45); color:#fecaca;">${rec.sheet}</span> ` +
       `<span style="color:#fda4af; font-size:0.71rem; font-weight:700;">[${rec.reasons.join(" · ")}]</span>` +
       (rec.stats && rec.pat
-        ? `<span class="history-meta-sub">총합 ${rec.stats.sum}(${rec.pat.sumPassPct}%) · 홀짝 ${rec.stats.oddEvenText}(${rec.pat.oddEvenIncluded ? pat.oddEvenScorePct.toFixed(1) + '%' : '0%'}) · 고저 ${rec.stats.lowHighText}(${rec.pat.lowHighIncluded ? pat.lowHighScorePct.toFixed(1) + '%' : '0%'}) · 연속 ${rec.stats.consec.runCount > 0 ? rec.stats.consec.runsText : '없음'}(${rec.pat.consecIncluded ? rec.pat.consecScorePct.toFixed(1) + '%' : '0%'}) · 종합 ${rec.pat.combinedPatternPct.toFixed(1)}%</span>`
+        ? `<span class="history-meta-sub">총합 ${rec.stats.sum}(${rec.pat.sumPassPct}%) · 홀짝 ${rec.stats.oddEvenText}(${rec.pat.oddEvenIncluded ? rec.pat.oddEvenScorePct.toFixed(1) + '%' : '0%'}) · 고저 ${rec.stats.lowHighText}(${rec.pat.lowHighIncluded ? rec.pat.lowHighScorePct.toFixed(1) + '%' : '0%'}) · 연속 ${rec.stats.consec.runCount > 0 ? rec.stats.consec.runsText : '없음'}(${rec.pat.consecIncluded ? rec.pat.consecScorePct.toFixed(1) + '%' : '0%'}) · 종합 ${rec.pat.combinedPatternPct.toFixed(1)}%</span>`
         : "");
 
     const rightBox = document.createElement("span");
@@ -3650,6 +3765,15 @@ function renderExcludedHistory() {
 
     rightBox.appendChild(numStrong);
     rightBox.appendChild(delBtn);
+
+    const excKey = `excluded:${idx}`;
+    if (inspectedRecordKey === excKey) {
+      div.classList.add("active-inspect");
+    }
+    div.addEventListener("click", (e) => {
+      if (e.target.closest(".history-del-btn")) return;
+      selectHistoryRecordForInspect(rec, idx, "excluded");
+    });
 
     div.appendChild(leftSpan);
     div.appendChild(rightBox);
@@ -3712,8 +3836,9 @@ function finishRace() {
   }
 
   consecutiveRejectCount = 0;
-  document.getElementById("statusText").textContent =
-    `추첨 완료! (${(simTime / 60).toFixed(1)}초) 당첨번호: ${sortedNums.map(n => String(n).padStart(2, "0")).join(", ")}`;
+  const finishText = `추첨 완료! (${(simTime / 60).toFixed(1)}초) [${currentSheetName}] 당첨번호: ${sortedNums.map(n => String(n).padStart(2, "0")).join(", ")}`;
+  updateTopInfoBar(finishText, "추첨완료");
+  document.getElementById("statusText").textContent = finishText;
 
   historyRecords.unshift({
     sheet: currentSheetName,
@@ -3802,10 +3927,22 @@ function renderHistory() {
     delBtn.className = "history-del-btn";
     delBtn.title = "이 추첨 결과 삭제";
     delBtn.textContent = "✕";
-    delBtn.onclick = () => deleteHistoryItem(idx);
+    delBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      deleteHistoryItem(idx);
+    });
 
     rightBox.appendChild(numStrong);
     rightBox.appendChild(delBtn);
+
+    const normKey = `normal:${idx}`;
+    if (inspectedRecordKey === normKey) {
+      div.classList.add("active-inspect");
+    }
+    div.addEventListener("click", (e) => {
+      if (e.target.closest(".history-del-btn")) return;
+      selectHistoryRecordForInspect(rec, idx, "normal");
+    });
 
     div.appendChild(leftSpan);
     div.appendChild(rightBox);
@@ -4262,11 +4399,12 @@ function applySpecificRecommendedCandidate(cand, recentN) {
   applySelectedSheets(true);
   updateRecommendedSheetPreview();
 
+  const namesStr = cand.items.map(it => stripSheetPrefix(it.name)).join("+");
+  const infoMsg = `✨ 추천 분류 [${namesStr}] (최근 ${recentN}회 평균 ${cand.meanAvgHits.toFixed(2)}개 · 고유번호 ${cand.mergedCount}개)`;
+  updateTopInfoBar(infoMsg, "추천분류");
   const statusEl = document.getElementById("statusText");
   if (statusEl) {
-    const namesStr = cand.items.map(it => stripSheetPrefix(it.name)).join("+");
-    statusEl.textContent =
-      `✨ 추천 조합 [${namesStr}] 적용 완료 (최근 ${recentN}회 평균 ${cand.meanAvgHits.toFixed(2)}개 · 고유번호 ${cand.mergedCount}개)`;
+    statusEl.textContent = `${infoMsg} 적용 완료`;
   }
 }
 
@@ -5763,6 +5901,7 @@ document.getElementById("passJsonInput")?.addEventListener("change", (e) => {
 initPassConfig();
 initDataFiles();
 applyGameTabScheduleState();
+updateTopInfoBar(`선택 분류: ${currentSheetName} · 후보 ${getFilteredCandidateNumbers(candidateList).length}개`, "분류선택");
 document.getElementById("resetGameBtn")?.addEventListener("click", resetGameToInitialState);
 syncResetButtonState();
 setInterval(applyGameTabScheduleState, 1000);
