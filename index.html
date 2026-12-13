@@ -289,6 +289,104 @@
     cursor: pointer;
     margin: 0;
   }
+  .rec-sheet-panel {
+    margin-top: 7px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(56, 189, 248, 0.10));
+    border: 1px solid rgba(74, 222, 128, 0.42);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .rec-sheet-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+    font-size: 0.74rem;
+    color: #e2e8f0;
+  }
+  .rec-select-input {
+    background: #081022;
+    color: #fef08a;
+    border: 1px solid #2b4778;
+    border-radius: 6px;
+    padding: 3px 6px;
+    font-size: 0.73rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .btn-rec-apply {
+    background: linear-gradient(135deg, #22c55e, #0284c7);
+    color: #ffffff;
+    border: none;
+    border-radius: 7px;
+    padding: 5px 10px;
+    font-size: 0.74rem;
+    font-weight: 900;
+    cursor: pointer;
+    transition: filter 0.14s ease, transform 0.08s ease;
+  }
+  .btn-rec-apply:hover { filter: brightness(1.1); }
+  .btn-rec-apply:active { transform: scale(0.97); }
+  .rec-sheet-result {
+    font-size: 0.71rem;
+    color: #bbf7d0;
+    line-height: 1.4;
+  }
+  .rec-candidates-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    max-height: 210px;
+    overflow-y: auto;
+    margin-top: 2px;
+    padding-right: 2px;
+  }
+  .rec-cand-item {
+    background: rgba(8, 16, 34, 0.88);
+    border: 1px solid #233861;
+    border-radius: 8px;
+    padding: 6px 8px;
+    cursor: pointer;
+    transition: all 0.14s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .rec-cand-item:hover {
+    border-color: #7dd3fc;
+    background: #10203e;
+  }
+  .rec-cand-item.selected {
+    border-color: #4ade80;
+    background: linear-gradient(135deg, rgba(34, 197, 94, 0.2), rgba(56, 189, 248, 0.14));
+  }
+  .rec-cand-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 0.72rem;
+  }
+  .rec-cand-title {
+    font-weight: 800;
+    color: #fef08a;
+  }
+  .rec-cand-meta {
+    font-size: 0.69rem;
+    color: #86efac;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .rec-cand-nums {
+    font-size: 0.68rem;
+    color: #cbd5e1;
+    line-height: 1.35;
+    word-break: keep-all;
+  }
   .sheet-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
@@ -432,6 +530,30 @@
   .btn-warn {
     background: linear-gradient(135deg, #38bdf8, #0284c7);
     color: #fff;
+  }
+  .btn-stop {
+    background: linear-gradient(135deg, #dc2626, #991b1b);
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(220, 38, 38, 0.35);
+  }
+  .btn-stop:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+  .game-locked-controls button:not(#stopGameBtn):not(#speedDownBtn):not(#speedUpBtn),
+  .game-locked-controls select,
+  .game-locked-controls input:not(#hideGameScreenChk),
+  .game-locked-controls textarea,
+  .game-locked-controls label:not(#hideGameScreenLabel) {
+    pointer-events: none;
+    opacity: 0.5;
+    cursor: not-allowed !important;
+  }
+  .game-locked-controls .rec-cand-item {
+    pointer-events: none;
+    opacity: 0.55;
+    cursor: not-allowed !important;
   }
 
   .winter-card {
@@ -995,6 +1117,32 @@
     color: #0f172a !important;
     font-weight: 900;
   }
+  table.round-table td.bonus-rank {
+    background: #dbeafe !important;
+    color: #1e3a8a !important;
+    font-weight: 900;
+    box-shadow: inset 0 0 0 1.5px #60a5fa;
+  }
+  .bonus-legend-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.72rem;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: rgba(59, 130, 246, 0.16);
+    border: 1px solid rgba(96, 165, 250, 0.55);
+    color: #bfdbfe;
+    font-weight: 700;
+  }
+  .bonus-legend-swatch {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    background: #dbeafe;
+    border: 1px solid #60a5fa;
+  }
   table.round-table td.hit3-strong {
     background: #e2efda !important;
     color: #16803c !important;
@@ -1114,13 +1262,96 @@
     color: #fca5a5 !important;
     font-weight: 900;
   }
+  .pin-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(3, 7, 18, 0.86);
+    backdrop-filter: blur(6px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    padding: 16px;
+  }
+  .pin-modal-backdrop.open {
+    display: flex;
+  }
+  .pin-modal-card {
+    width: 100%;
+    max-width: 360px;
+    background: linear-gradient(180deg, #111827 0%, #090d16 100%);
+    border: 1.5px solid rgba(250, 204, 21, 0.45);
+    border-radius: 18px;
+    padding: 24px 20px 20px;
+    text-align: center;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+  }
+  .pin-modal-title {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 900;
+    color: #fef08a;
+  }
+  .pin-modal-sub {
+    margin: 6px 0 18px;
+    font-size: 0.78rem;
+    color: #94a3b8;
+  }
+  .pin-boxes-row {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .pin-digit-input {
+    width: 48px;
+    height: 58px;
+    border-radius: 12px;
+    border: 2px solid #334155;
+    background: #050b18;
+    color: #ffffff;
+    font-size: 1.5rem;
+    font-weight: 900;
+    text-align: center;
+    outline: none;
+    transition: border-color 0.14s ease, transform 0.12s ease;
+    caret-color: #facc15;
+  }
+  .pin-digit-input:focus {
+    border-color: #facc15;
+    transform: translateY(-2px);
+  }
+  .pin-digit-input.error {
+    border-color: #ef4444;
+    animation: pinShake 0.25s ease;
+  }
+  @keyframes pinShake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+  }
+  .pin-feedback-msg {
+    min-height: 20px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: #fca5a5;
+    margin-bottom: 12px;
+  }
+  .pin-feedback-msg.ok {
+    color: #4ade80;
+  }
+  .pin-modal-actions {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+  }
 </style>
 </head>
 <body>
 
   <header class="studio-banner">
     <div class="brand-left">
-      <svg class="emblem-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <svg id="xmasTreeTriggerSvg" class="emblem-svg" style="cursor:pointer;" title="크리스마스 트리" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
         <circle cx="50" cy="50" r="46" fill="rgba(125,211,252,0.1)" stroke="rgba(134,239,172,0.5)" stroke-width="2"/>
         <polygon points="50,12 53.5,21 63,21 55.3,26.8 58.2,36 50,30.5 41.8,36 44.7,26.8 37,21 46.5,21" fill="#facc15"/>
         <polygon points="50,26 30,52 70,52" fill="#22c55e" stroke="#14532d" stroke-width="1.5"/>
@@ -1155,9 +1386,11 @@
         <button type="button" class="local-file-btn" id="pickIncludeJsonBtn">📂 data.json 선택</button>
         <button type="button" class="local-file-btn" id="pickExcludeJsonBtn">📂 data1.json 선택</button>
         <button type="button" class="local-file-btn" id="pickWinningJsonBtn">📂 data2.json 선택</button>
+        <button type="button" class="local-file-btn" id="pickPassJsonBtn">📂 pass.json 선택</button>
         <input type="file" id="includeJsonInput" accept=".json,application/json" style="display:none;" />
         <input type="file" id="excludeJsonInput" accept=".json,application/json" style="display:none;" />
         <input type="file" id="winningJsonInput" accept=".json,application/json" style="display:none;" />
+        <input type="file" id="passJsonInput" accept=".json,application/json" style="display:none;" />
       </div>
       <div class="round-chip">
         <span class="lbl">LATEST ROUND</span>
@@ -1175,6 +1408,26 @@
     <button type="button" class="top-tab-btn" id="topInfoTabBtn">📊 정보</button>
     <button type="button" class="top-tab-btn" id="topWinningTabBtn">🏆 당첨번호</button>
   </nav>
+
+  <!-- 크리스마스 트리 클릭 시 열리는 4자리 PIN 입력 모달 -->
+  <div class="pin-modal-backdrop" id="xmasPinModal" role="dialog" aria-modal="true" aria-labelledby="pinModalTitle">
+    <div class="pin-modal-card">
+      <div style="font-size:1.8rem; line-height:1; margin-bottom:8px;">🎄🔐</div>
+      <h3 class="pin-modal-title" id="pinModalTitle">4자리 입장 비밀번호</h3>
+      <p class="pin-modal-sub" id="pinModalSub">비밀번호 4자리를 입력하세요.</p>
+      <div class="pin-boxes-row" id="pinBoxesRow">
+        <input type="password" inputmode="numeric" maxlength="1" class="pin-digit-input" id="pinBox0" autocomplete="off" />
+        <input type="password" inputmode="numeric" maxlength="1" class="pin-digit-input" id="pinBox1" autocomplete="off" />
+        <input type="password" inputmode="numeric" maxlength="1" class="pin-digit-input" id="pinBox2" autocomplete="off" />
+        <input type="password" inputmode="numeric" maxlength="1" class="pin-digit-input" id="pinBox3" autocomplete="off" />
+      </div>
+      <div class="pin-feedback-msg" id="pinFeedbackMsg"></div>
+      <div class="pin-modal-actions">
+        <button type="button" class="btn btn-xmas" id="submitPinBtn" style="padding:9px 14px; font-size:0.84rem;">입장 확인</button>
+        <button type="button" class="btn btn-secondary" id="closePinModalBtn" style="padding:9px 14px; font-size:0.84rem;">닫기</button>
+      </div>
+    </div>
+  </div>
 
   <!-- 게임 휴식/준비중 화면 (토요일 20:00 ~ 월요일 06:00) -->
   <div class="game-closed-panel" id="gameClosedNotice">
@@ -1207,6 +1460,31 @@
         </label>
       </div>
       <div class="sheet-grid" id="sheetGrid"></div>
+
+      <div class="rec-sheet-panel" id="recSheetPanel">
+        <div class="rec-sheet-controls">
+          <div style="display:inline-flex; align-items:center; gap:5px; flex-wrap:wrap;">
+            <span style="font-weight:800; color:#86efac;">✨ 추천 선택</span>
+            <select id="recRecentRoundsSel" class="rec-select-input" title="적중 평균을 계산할 최근 회차 수">
+              <option value="5">최근 5회</option>
+              <option value="10" selected>최근 10회</option>
+              <option value="20">최근 20회</option>
+              <option value="30">최근 30회</option>
+            </select>
+            <select id="recComboCountSel" class="rec-select-input" title="합칠 시트 조합 개수">
+              <option value="2">2개 조합</option>
+              <option value="3" selected>3개 조합</option>
+              <option value="4">4개 조합</option>
+            </select>
+
+          </div>
+          <button type="button" class="btn-rec-apply" id="applyRecommendedSheetsBtn">1순위 적용</button>
+        </div>
+        <div class="rec-sheet-result" id="recSheetSummary">
+          조건을 충족하는 추천 시트 조합과 포함된 번호 목록을 표시합니다. 원하는 항목을 클릭해 바로 적용하세요.
+        </div>
+        <div class="rec-candidates-list" id="recCandidatesList"></div>
+      </div>
 
       <div class="section-title" style="margin-top:12px;">
         <span>제외수 낙하 순서 지연 (선택 시트 포함 번호 뒤로)</span>
@@ -1339,7 +1617,7 @@
         <span id="gameSpeedHint" style="font-size:0.7rem; color:#94a3b8;">기본 속도</span>
       </div>
       <div class="row-actions" style="margin-top:6px; align-items:center; justify-content:space-between;">
-        <label style="font-size:0.76rem; color:#fde047; display:inline-flex; align-items:center; gap:6px; cursor:pointer; user-select:none;">
+        <label id="hideGameScreenLabel" style="font-size:0.76rem; color:#fde047; display:inline-flex; align-items:center; gap:6px; cursor:pointer; user-select:none;">
           <input type="checkbox" id="hideGameScreenChk" style="accent-color:#facc15; width:15px; height:15px; cursor:pointer;" />
           <span>게임 화면 숨기기 (최대 속도로 실제 진행)</span>
         </label>
@@ -1364,6 +1642,7 @@
 
       <div class="row-actions" style="margin-top:10px;">
         <button class="btn btn-xmas" id="startBtn">❄ 크리스마스 로또 추첨 시작 (1회)</button>
+        <button type="button" class="btn btn-stop" id="stopGameBtn" disabled>⏹ 게임 종료</button>
       </div>
 
       <div class="slip-card">
@@ -1435,6 +1714,7 @@
         <span id="infoSummaryLine" style="font-size:0.78rem; color:#86efac; margin-left:10px;">포함수 기준</span>
       </div>
       <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <span class="bonus-legend-pill" title="1~15위 순위 셀 중 보너스 번호와 일치하는 셀 표시"><span class="bonus-legend-swatch"></span>보너스 적중</span>
         <span id="infoActiveGroupBadge" class="badge">포함수</span>
         <span id="infoRoundRangeBadge" class="badge">최신 회차순</span>
       </div>
@@ -1465,6 +1745,7 @@
             <th>15위</th>
             <th>적중수</th>
             <th>적중번호</th>
+            <th>보너스</th>
           </tr>
         </thead>
         <tbody id="infoFullHistoryBody"></tbody>
@@ -1838,12 +2119,15 @@ function getFilteredCandidateNumbers(rawNums) {
 }
 
 function syncCandidateListWithExcludeFilter(showStatus = false) {
+  if (typeof updateRecommendedSheetPreview === "function") {
+    updateRecommendedSheetPreview();
+  }
   const activeNums = getFilteredCandidateNumbers(candidateList);
   document.getElementById("numInput").value = activeNums.join(", ");
   renderSlipPreview([]);
   if (!isRunning) {
     setupBalls(false);
-bindPatternFilterControls();
+    bindPatternFilterControls();
     renderEmptySlots();
   }
   if (showStatus) {
@@ -1857,10 +2141,39 @@ bindPatternFilterControls();
   }
 }
 
+function clearCurrentSheetAndNumbers(reasonText = "조건 미충족으로 선택 및 번호가 초기화되었습니다.") {
+  selectedSheetIndices = [];
+  currentSheetName = "선택 없음";
+  candidateList = [];
+  syncSheetButtonStates();
+  const slipLbl = document.getElementById("slipSheetLabel");
+  if (slipLbl) slipLbl.textContent = currentSheetName;
+  const numInp = document.getElementById("numInput");
+  if (numInp) numInp.value = "";
+  renderExcludeSheetSelector();
+  renderSlipPreview([]);
+  if (!isRunning) {
+    setupBalls(false);
+    renderEmptySlots();
+  }
+  const statusEl = document.getElementById("statusText");
+  if (statusEl) {
+    statusEl.textContent = reasonText;
+  }
+}
+
+function resetSelectedSheetsOnRecChange() {
+  clearCurrentSheetAndNumbers("추천 조건이 변경되어 선택된 시트와 번호가 초기화되었습니다. 원하는 조합을 선택해 주세요.");
+  updateRecommendedSheetPreview();
+}
+
 function applySelectedSheets() {
   const presets = getEffectiveSheetPresets();
   const indices = [...selectedSheetIndices].filter(i => i >= 0 && i < presets.length).sort((a, b) => a - b);
-  if (!indices.length && presets.length) indices.push(0);
+  if (!indices.length) {
+    clearCurrentSheetAndNumbers("선택된 통계 시트가 없습니다.");
+    return;
+  }
   const merged = [];
   for (const idx of indices) {
     const preset = presets[idx];
@@ -1920,6 +2233,7 @@ function renderSheetButtons() {
       }
       syncSheetButtonStates();
       applySelectedSheets();
+      updateRecommendedSheetPreview();
     };
     grid.appendChild(btn);
   });
@@ -2156,6 +2470,47 @@ function getEffectiveSpeedMult() {
   return isGameScreenHidden() ? HIDDEN_MAX_SPEED_MULT : SLOW_SPEED_MULT;
 }
 
+function syncGameControlsLockState() {
+  const locked = Boolean(isRunning || autoQueue > 0);
+  const leftCard = document.querySelector("#gameWorkspace .card");
+  if (leftCard) {
+    leftCard.classList.toggle("game-locked-controls", locked);
+    leftCard.querySelectorAll("input:not(#hideGameScreenChk), select, textarea, button:not(#stopGameBtn):not(#speedDownBtn):not(#speedUpBtn)").forEach(el => {
+      el.disabled = locked;
+    });
+  }
+  const stopBtn = document.getElementById("stopGameBtn");
+  if (stopBtn) {
+    stopBtn.disabled = !locked;
+  }
+  const startBtn = document.getElementById("startBtn");
+  if (startBtn) {
+    startBtn.disabled = locked;
+  }
+  const seriesBtn = document.getElementById("startSelectedSeriesBtn");
+  if (seriesBtn) {
+    seriesBtn.disabled = locked;
+  }
+}
+
+function stopGame() {
+  if (!isRunning && autoQueue <= 0) return;
+  isRunning = false;
+  autoQueue = 0;
+  consecutiveRejectCount = 0;
+  releaseQueue = [];
+  releaseCooldown = 0;
+  setupBalls(false);
+  renderEmptySlots();
+  renderSlipPreview([]);
+  renderResultAnalysis([]);
+  syncGameControlsLockState();
+  const statusEl = document.getElementById("statusText");
+  if (statusEl) {
+    statusEl.textContent = "⏹ 게임이 종료되었습니다. 조건을 변경하거나 다시 시작할 수 있습니다.";
+  }
+}
+
 function startDrop() {
   if (isGameTabClosedWindow()) {
     applyGameTabScheduleState();
@@ -2168,6 +2523,7 @@ function startDrop() {
   renderSlipPreview([]);
   renderResultAnalysis([]);
   isRunning = true;
+  syncGameControlsLockState();
   document.getElementById("statusText").textContent = hidden
     ? `⚡ 화면 숨김 · 최대 속도(${HIDDEN_MAX_SPEED_MULT.toFixed(0)}x)로 실제 게임 진행 중...`
     : `기울어진 막대에서 순서대로 낙하 중... (대기 ${releaseQueue.length}개 · 0 / 6구 도착)`;
@@ -2936,7 +3292,7 @@ function syncPatternFilterRowStates() {
 }
 
 function applyPctPresetButton(btn) {
-  if (!btn) return;
+  if (!btn || isRunning || autoQueue > 0) return;
   const targetId = btn.getAttribute("data-target");
   const val = btn.getAttribute("data-val");
   const inp = targetId ? document.getElementById(targetId) : null;
@@ -3117,6 +3473,7 @@ function renderExcludedHistory() {
 
 function finishRace() {
   isRunning = false;
+  syncGameControlsLockState();
   cameraY = WORLD_H - VIEW_H;
   const top6 = finishedBalls.slice(0, 6);
   const sortedNums = top6.map(b => b.num).sort((a, b) => a - b);
@@ -3151,6 +3508,7 @@ function finishRace() {
     if (consecutiveRejectCount >= MAX_CONSECUTIVE_REJECTS) {
       autoQueue = 0;
       consecutiveRejectCount = 0;
+      syncGameControlsLockState();
       document.getElementById("statusText").textContent =
         `⚠ 연속 ${MAX_CONSECUTIVE_REJECTS}회 기준 % 미달로 자동 재추첨 중단 (기준 %를 낮춰주세요)`;
       return;
@@ -3240,7 +3598,7 @@ function renderHistory() {
     const leftSpan = document.createElement("span");
     leftSpan.innerHTML = `<strong>#${historyRecords.length - idx}회</strong> <span class="badge">${rec.sheet}</span> <span style="color:var(--muted); font-size:0.72rem;">(${rec.sec}s)</span>${pastTag}${neverTag}` +
       (stats && pat
-        ? `<span class="history-meta-sub">총합 ${stats.sum}(${pat.sumPassPct}%) · 홀짝 ${stats.oddEvenText}(${pat.oddEvenIncluded ? pat.oddEvenScorePct.toFixed(1) + '%' : '0%'}) · 고저 ${stats.lowHighText}(${pat.lowHighIncluded ? pat.lowHighScorePct.toFixed(1) + '%' : '0%'}) · 연속 ${stats.consec.runCount > 0 ? stats.consec.runsText : '없음'}(${pat.consecIncluded ? pat.consecScorePct.toFixed(1) + '%' : '0%'}) · 종합 패턴 ${pat.combinedPatternPct.toFixed(1)}%</span>`
+        ? `<span class="history-meta-sub">총합 ${stats.sum}(${pat.sumPassPct}%) · 홀짝 ${stats.oddEvenText}(${pat.oddEvenIncluded ? rec.pat.oddEvenScorePct.toFixed(1) + '%' : '0%'}) · 고저 ${stats.lowHighText}(${pat.lowHighIncluded ? pat.lowHighScorePct.toFixed(1) + '%' : '0%'}) · 연속 ${stats.consec.runCount > 0 ? stats.consec.runsText : '없음'}(${pat.consecIncluded ? pat.consecScorePct.toFixed(1) + '%' : '0%'}) · 종합 패턴 ${pat.combinedPatternPct.toFixed(1)}%</span>`
         : "");
 
     const rightBox = document.createElement("span");
@@ -3611,6 +3969,174 @@ function getEffectiveSheetPresets() {
   });
 }
 
+function computeSheetRecentHitStats(recentN) {
+  const presets = getEffectiveSheetPresets();
+  return presets.map((preset, idx) => {
+    const parsed = parseSheetTableDataFromSource(INCLUDE_STORE, preset.name);
+    const rows = Array.isArray(parsed.drawRows) ? parsed.drawRows.slice(0, recentN) : [];
+    const sampleCount = rows.length;
+    const totalHits = rows.reduce((acc, r) => acc + (Number(r.hitCount) || 0), 0);
+    const avgHits = sampleCount > 0 ? totalHits / sampleCount : 0;
+    const activeNums = getFilteredCandidateNumbers(preset.nums || []);
+    return {
+      idx,
+      name: preset.name,
+      shortName: preset.name.slice(0, 2),
+      avgHits,
+      sampleCount,
+      nums: activeNums,
+      numSet: new Set(activeNums)
+    };
+  });
+}
+
+let currentRecommendedCandidates = [];
+
+function findValidSheetCombinations(recentN = 10, comboSize = 3) {
+  const statsList = computeSheetRecentHitStats(recentN);
+  const n = statsList.length;
+  if (n === 0) return null;
+  const k = Math.max(1, Math.min(comboSize, n));
+
+  const validList = [];
+  const currentCombo = [];
+
+  function backtrack(startIdx) {
+    if (currentCombo.length === k) {
+      const unionSet = new Set();
+      let sumAvgHits = 0;
+      for (const item of currentCombo) {
+        sumAvgHits += item.avgHits;
+        for (const num of item.nums) {
+          unionSet.add(num);
+        }
+      }
+      const mergedNums = [...unionSet].sort((a, b) => a - b);
+      const mergedCount = mergedNums.length;
+      const meanAvgHits = sumAvgHits / k;
+      const score = meanAvgHits * 100 + mergedCount * 0.01;
+
+      validList.push({
+        indices: currentCombo.map(x => x.idx),
+        items: [...currentCombo],
+        mergedNums,
+        mergedCount,
+        meanAvgHits,
+        sumAvgHits,
+        score
+      });
+      return;
+    }
+
+    for (let i = startIdx; i <= n - (k - currentCombo.length); i++) {
+      currentCombo.push(statsList[i]);
+      backtrack(i + 1);
+      currentCombo.pop();
+    }
+  }
+
+  backtrack(0);
+  validList.sort((a, b) => b.score - a.score);
+
+  if (validList.length === 0) {
+    return {
+      noMatch: true,
+      candidates: [],
+      comboSize: k
+    };
+  }
+  return {
+    noMatch: false,
+    candidates: validList,
+    best: validList[0],
+    comboSize: k
+  };
+}
+
+function isSameSheetSelection(indices) {
+  if (!Array.isArray(indices) || indices.length !== selectedSheetIndices.length) return false;
+  const a = [...indices].sort((x, y) => x - y);
+  const b = [...selectedSheetIndices].sort((x, y) => x - y);
+  return a.every((v, idx) => v === b[idx]);
+}
+
+function applySpecificRecommendedCandidate(cand, recentN) {
+  if (!cand || !Array.isArray(cand.indices)) return;
+  const multiChk = document.getElementById("multiSheetCheck");
+  if (multiChk && cand.indices.length > 1) {
+    multiChk.checked = true;
+  }
+  selectedSheetIndices = [...cand.indices];
+  syncSheetButtonStates();
+  applySelectedSheets();
+  updateRecommendedSheetPreview();
+
+  const statusEl = document.getElementById("statusText");
+  if (statusEl) {
+    const namesStr = cand.items.map(it => it.name.slice(0, 2)).join("+");
+    statusEl.textContent =
+      `✨ 추천 조합 [${namesStr}] 적용 완료 (최근 ${recentN}회 평균 ${cand.meanAvgHits.toFixed(2)}개 · 고유번호 ${cand.mergedCount}개)`;
+  }
+}
+
+function updateRecommendedSheetPreview() {
+  const summaryEl = document.getElementById("recSheetSummary");
+  const listEl = document.getElementById("recCandidatesList");
+  if (!summaryEl) return;
+
+  const recentN = Number(document.getElementById("recRecentRoundsSel")?.value || 10);
+  const comboSize = Number(document.getElementById("recComboCountSel")?.value || 3);
+
+  const res = findValidSheetCombinations(recentN, comboSize);
+  if (!res || res.noMatch) {
+    currentRecommendedCandidates = [];
+    summaryEl.textContent = "추천 가능한 시트 데이터가 없습니다.";
+    if (listEl) listEl.innerHTML = "";
+    return;
+  }
+
+  currentRecommendedCandidates = res.candidates;
+  const topList = res.candidates.slice(0, 8);
+  summaryEl.innerHTML =
+    `최근 <strong>${recentN}회</strong> · <strong>${comboSize}개 조합</strong> 총 <strong style="color:#fef08a;">${res.candidates.length}개</strong> 중 상위 ${topList.length}개 · 클릭하면 즉시 적용됩니다.`;
+
+  if (!listEl) return;
+  listEl.innerHTML = "";
+  topList.forEach((cand, rankIdx) => {
+    const itemDiv = document.createElement("div");
+    const active = isSameSheetSelection(cand.indices);
+    itemDiv.className = "rec-cand-item" + (active ? " selected" : "");
+
+    const titleText = `${rankIdx + 1}위 · ` + cand.items.map(it => it.name.replace(/^\d+_/, "")).join(" + ");
+    const metaText = `평균 ${cand.meanAvgHits.toFixed(2)}개 · ${cand.mergedCount}번호`;
+    const numsText = cand.mergedNums.map(n => String(n).padStart(2, "0")).join(", ");
+
+    itemDiv.innerHTML = `
+      <div class="rec-cand-top">
+        <span class="rec-cand-title">${active ? "✓ " : ""}${titleText}</span>
+        <span class="rec-cand-meta">${metaText}</span>
+      </div>
+      <div class="rec-cand-nums">포함수(${cand.mergedCount}): ${numsText}</div>
+    `;
+    itemDiv.onclick = () => applySpecificRecommendedCandidate(cand, recentN);
+    listEl.appendChild(itemDiv);
+  });
+}
+
+function applyRecommendedSheetSelection() {
+  const recentN = Number(document.getElementById("recRecentRoundsSel")?.value || 10);
+  const comboSize = Number(document.getElementById("recComboCountSel")?.value || 3);
+
+  const res = findValidSheetCombinations(recentN, comboSize);
+  if (!res || res.noMatch || !res.best) {
+    clearCurrentSheetAndNumbers("추천 가능한 시트 조합이 없습니다.");
+    updateRecommendedSheetPreview();
+    return;
+  }
+
+  applySpecificRecommendedCandidate(res.best, recentN);
+}
+
 function syncPresetsWithLatestInfoRound() {
   const presets = getEffectiveSheetPresets();
   if (!presets.length) return;
@@ -3618,6 +4144,7 @@ function syncPresetsWithLatestInfoRound() {
   if (selectedSheetIndices.length === 0) selectedSheetIndices = [0];
   renderSheetButtons();
   applySelectedSheets();
+  updateRecommendedSheetPreview();
 }
 
 function extractNumbersFromTextOrVal(val) {
@@ -3677,7 +4204,8 @@ function parseSheetTableDataFromSource(sourceObj, sheetName) {
       continue;
     }
 
-    const drawNums = extractNumbersFromTextOrVal(vals[1]);
+    const rawDrawNums = extractNumbersFromTextOrVal(vals[1]);
+    const drawNums = rawDrawNums.slice(0, 6);
     const ranks15 = [];
     for (let c = 2; c <= 16; c++) {
       const n = Number(vals[c]);
@@ -3692,22 +4220,58 @@ function parseSheetTableDataFromSource(sourceObj, sheetName) {
         drawText: String(vals[1] ?? "차회 후보 TOP 15"),
         ranks15,
         hitCountText: "-",
-        hitNumsText: top15SortedText
+        hitNumsText: top15SortedText,
+        bonusText: "-"
       };
       continue;
     }
 
     const roundNum = parseRoundNumber(firstStr);
     if (roundNum > 0) {
+      let bonusNum = rawDrawNums.length >= 7 ? rawDrawNums[6] : 0;
+      if (!bonusNum && vals.length > 19) {
+        const extraNums = extractNumbersFromTextOrVal(vals[19]);
+        if (extraNums.length > 0) bonusNum = extraNums[0];
+      }
+      if (!bonusNum && WINNING_STORE) {
+        const normWin = normalizeWinningStoreFromData2(WINNING_STORE);
+        const foundWin = normWin && Array.isArray(normWin.rounds)
+          ? normWin.rounds.find(item => (Number(item.round) || parseRoundNumber(item.roundText || "")) === roundNum)
+          : null;
+        if (foundWin) {
+          const bCandidate = Number(foundWin.bonus ?? foundWin.bonusNum ?? foundWin.bnusNo);
+          if (Number.isInteger(bCandidate) && bCandidate >= 1 && bCandidate <= 45) {
+            bonusNum = bCandidate;
+          } else {
+            const wArr = Array.isArray(foundWin.nums)
+              ? foundWin.nums.map(Number)
+              : extractNumbersFromTextOrVal(foundWin.numsText || foundWin.nums);
+            if (wArr.length >= 7) bonusNum = wArr[6];
+          }
+        }
+      }
+
       const validRanks = ranks15.filter(Boolean).map(Number);
       const matched = validRanks.filter(n => drawNums.includes(n));
       const matchedSorted = [...new Set(matched)].sort((a, b) => a - b);
       const hitCount = matched.length;
+      const bonusHit = bonusNum > 0 && validRanks.includes(bonusNum);
+      let bonusText = "-";
+      if (bonusNum > 0) {
+        const bStr = String(bonusNum).padStart(2, "0");
+        bonusText = bonusHit ? `${bStr} (포함)` : `${bStr} (미포함)`;
+      } else if (vals[19] !== undefined && String(vals[19]).trim() !== "") {
+        bonusText = String(vals[19]).trim();
+      }
+
       drawRows.push({
         roundNum,
         roundText: firstStr.endsWith("회") ? firstStr : `${firstStr}회`,
         drawText: drawNums.map(n => String(n).padStart(2, "0")).join(", "),
         drawNumsSet: new Set(drawNums),
+        bonusNum: bonusNum > 0 ? bonusNum : null,
+        bonusHit,
+        bonusText,
         ranks15,
         hitCount,
         hitCountText: String(vals[17] ?? `${hitCount}개`),
@@ -3750,13 +4314,140 @@ function isLocalTestEnvironment() {
   return false;
 }
 
-function isGameTabClosedWindow(nowDate = new Date()) {
-  if (isLocalTestEnvironment()) return false;
+let PASS_CONFIG = { pin: "", keepUnlockedInSession: true, hint: "" };
+let sessionPinUnlocked = false;
+const PASS_SESSION_KEY = "winter_xmas_lotto_pass_unlocked_v1";
+
+function isScheduleClosedWindow(nowDate = new Date()) {
   const { day, hours } = getKstDateParts(nowDate);
   if (day === 6 && hours >= 20) return true;
   if (day === 0) return true;
   if (day === 1 && hours < 6) return true;
   return false;
+}
+
+function isGameTabClosedWindow(nowDate = new Date()) {
+  if (sessionPinUnlocked) return false;
+  return isScheduleClosedWindow(nowDate);
+}
+
+async function initPassConfig() {
+  try {
+    if (typeof window.EMBEDDED_PASS_JSON === "object" && window.EMBEDDED_PASS_JSON !== null) {
+      PASS_CONFIG = {
+        pin: String(window.EMBEDDED_PASS_JSON.pin ?? "").trim(),
+        keepUnlockedInSession: window.EMBEDDED_PASS_JSON.keepUnlockedInSession !== false,
+        hint: String(window.EMBEDDED_PASS_JSON.hint ?? "").trim()
+      };
+    } else if (window.location.protocol !== "file:") {
+      const res = await fetch("./pass.json", { cache: "no-store" });
+      if (res.ok) {
+        const rawText = await res.text();
+        const parsed = JSON.parse(rawText.replace(/\b(-?Infinity|NaN)\b/g, "null"));
+        if (parsed && typeof parsed === "object") {
+          PASS_CONFIG = {
+            pin: String(parsed.pin ?? "").trim(),
+            keepUnlockedInSession: parsed.keepUnlockedInSession !== false,
+            hint: String(parsed.hint ?? "").trim()
+          };
+        }
+      }
+    }
+  } catch (err) {
+    console.warn("pass.json 로드 실패:", err);
+  }
+
+  if (PASS_CONFIG.keepUnlockedInSession && PASS_CONFIG.pin) {
+    try {
+      if (sessionStorage.getItem(PASS_SESSION_KEY) === PASS_CONFIG.pin) {
+        sessionPinUnlocked = true;
+      }
+    } catch (_) {}
+  }
+
+  const subEl = document.getElementById("pinModalSub");
+  if (subEl && PASS_CONFIG.hint) {
+    subEl.textContent = PASS_CONFIG.hint;
+  }
+  applyGameTabScheduleState();
+}
+
+function getPinInputBoxes() {
+  return [0, 1, 2, 3].map(i => document.getElementById(`pinBox${i}`)).filter(Boolean);
+}
+
+function clearPinBoxes(focusFirst = true) {
+  const boxes = getPinInputBoxes();
+  boxes.forEach(b => {
+    b.value = "";
+    b.classList.remove("error");
+  });
+  if (focusFirst && boxes[0]) {
+    setTimeout(() => boxes[0].focus(), 30);
+  }
+}
+
+function openPinModal() {
+  const modal = document.getElementById("xmasPinModal");
+  const fb = document.getElementById("pinFeedbackMsg");
+  if (fb) {
+    fb.textContent = "";
+    fb.classList.remove("ok");
+  }
+  if (modal) {
+    modal.classList.add("open");
+  }
+  clearPinBoxes(true);
+}
+
+function closePinModal() {
+  const modal = document.getElementById("xmasPinModal");
+  if (modal) {
+    modal.classList.remove("open");
+  }
+}
+
+function verifyPinCode() {
+  const boxes = getPinInputBoxes();
+  const entered = boxes.map(b => b.value.trim()).join("");
+  const fb = document.getElementById("pinFeedbackMsg");
+  const expectedPin = String(PASS_CONFIG.pin ?? "").trim();
+
+  if (entered.length < 4) {
+    if (fb) {
+      fb.textContent = "4자리 숫자를 모두 입력해 주세요.";
+      fb.classList.remove("ok");
+    }
+    return;
+  }
+
+  if (!expectedPin || entered !== expectedPin) {
+    boxes.forEach(b => b.classList.add("error"));
+    if (fb) {
+      fb.textContent = "비밀번호가 일치하지 않습니다.";
+      fb.classList.remove("ok");
+    }
+    setTimeout(() => clearPinBoxes(true), 280);
+    return;
+  }
+
+  sessionPinUnlocked = true;
+  if (PASS_CONFIG.keepUnlockedInSession) {
+    try {
+      sessionStorage.setItem(PASS_SESSION_KEY, expectedPin);
+    } catch (_) {}
+  }
+
+  if (fb) {
+    fb.textContent = "인증 완료! 게임 화면이 열립니다.";
+    fb.classList.add("ok");
+  }
+
+  setTimeout(() => {
+    closePinModal();
+    switchTopTab("game");
+    applyGameTabScheduleState();
+  }, 220);
 }
 
 function getTimeUntilMondayOpenText(nowDate = new Date()) {
@@ -3799,6 +4490,7 @@ function applyGameTabScheduleState() {
     if (isRunning || autoQueue > 0) {
       isRunning = false;
       autoQueue = 0;
+      syncGameControlsLockState();
     }
     const { nowStr, countdownStr } = getTimeUntilMondayOpenText();
     const lblEl = document.getElementById("gameClosedClockLabel");
@@ -3904,7 +4596,7 @@ function renderInfoWorkspace() {
   if (!predRow && !drawRows.length) {
     const tr = document.createElement("tr");
     const td = document.createElement("td");
-    td.colSpan = 19;
+    td.colSpan = 20;
     td.style.padding = "22px";
     td.style.color = "#fde047";
     td.textContent = `[${infoSelectedSheetName}] ${groupLabel} 시트 데이터가 없습니다.`;
@@ -3921,7 +4613,8 @@ function renderInfoWorkspace() {
       predRow.drawText,
       ...predRow.ranks15.map(n => n ? String(n) : "-"),
       predRow.hitCountText,
-      predRow.hitNumsText
+      predRow.hitNumsText,
+      predRow.bonusText || "-"
     ];
     cells.forEach(txt => {
       const td = document.createElement("td");
@@ -3950,6 +4643,9 @@ function renderInfoWorkspace() {
         td.textContent = String(numVal);
         if (r.drawNumsSet.has(numVal)) {
           td.classList.add("hit-rank");
+        } else if (r.bonusNum && numVal === r.bonusNum) {
+          td.classList.add("bonus-rank");
+          td.title = `보너스 번호 (${String(r.bonusNum).padStart(2, "0")})`;
         }
       } else {
         td.textContent = "";
@@ -3966,6 +4662,15 @@ function renderInfoWorkspace() {
     if (is3Plus) tdHitNums.classList.add("hit3-strong");
     tdHitNums.textContent = r.hitNumsText || "-";
     tr.appendChild(tdHitNums);
+
+    const tdBonus = document.createElement("td");
+    if (r.bonusHit) {
+      tdBonus.classList.add("bonus-rank");
+    } else if (r.bonusNum) {
+      tdBonus.style.color = "#94a3b8";
+    }
+    tdBonus.textContent = r.bonusText || "-";
+    tr.appendChild(tdBonus);
 
     frag.appendChild(tr);
   });
@@ -4340,6 +5045,13 @@ document.getElementById("multiSheetCheck").addEventListener("change", (e) => {
   }
 });
 
+["recRecentRoundsSel", "recComboCountSel"].forEach(id => {
+  document.getElementById(id)?.addEventListener("change", () => {
+    resetSelectedSheetsOnRecChange();
+  });
+});
+document.getElementById("applyRecommendedSheetsBtn")?.addEventListener("click", applyRecommendedSheetSelection);
+
 document.getElementById("numInput").addEventListener("change", (e) => {
   const parsed = extractNumbersFromTextOrVal(e.target.value);
   if (parsed.length >= 6) {
@@ -4350,10 +5062,12 @@ document.getElementById("numInput").addEventListener("change", (e) => {
 });
 
 document.getElementById("startBtn").onclick = () => {
+  if (isRunning || autoQueue > 0) return;
   autoQueue = 0;
   consecutiveRejectCount = 0;
   startDrop();
 };
+document.getElementById("stopGameBtn")?.addEventListener("click", stopGame);
 
 let selectedSeriesCount = 2;
 const MIN_SERIES_COUNT = 2;
@@ -4373,7 +5087,7 @@ document.getElementById("stepDownBtn").onclick = () => {
 };
 
 document.getElementById("startSelectedSeriesBtn").onclick = () => {
-  if (isRunning) return;
+  if (isRunning || autoQueue > 0) return;
   const totalGames = Math.max(MIN_SERIES_COUNT, selectedSeriesCount);
   autoQueue = Math.max(0, totalGames - 1);
   consecutiveRejectCount = 0;
@@ -4649,8 +5363,7 @@ document.getElementById("speedDownBtn")?.addEventListener("click", () => {
   if (gameSpeedIndex > 0) {
     gameSpeedIndex--;
     bindPatternFilterControls();
-bindPatternFilterControls();
-updateGameSpeedDisplay();
+    updateGameSpeedDisplay();
   }
 });
 
@@ -4718,14 +5431,46 @@ document.getElementById("pickIncludeJsonBtn")?.addEventListener("click", () => {
 document.getElementById("pickExcludeJsonBtn")?.addEventListener("click", () => {
   document.getElementById("excludeJsonInput")?.click();
 });
+document.getElementById("pickWinningJsonBtn")?.addEventListener("click", () => {
+  document.getElementById("winningJsonInput")?.click();
+});
 document.getElementById("includeJsonInput")?.addEventListener("change", (e) => {
-  const f = e.target.files && e.target.files[0];
-  handleManualJsonFile(f, "include");
+  const f = e.target.files?.[0];
+  if (f) handleManualJsonFile(f, "include");
   e.target.value = "";
 });
 document.getElementById("excludeJsonInput")?.addEventListener("change", (e) => {
-  const f = e.target.files && e.target.files[0];
-  handleManualJsonFile(f, "exclude");
+  const f = e.target.files?.[0];
+  if (f) handleManualJsonFile(f, "exclude");
+  e.target.value = "";
+});
+document.getElementById("winningJsonInput")?.addEventListener("change", (e) => {
+  const f = e.target.files?.[0];
+  if (!f) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    try {
+      const sanitizedText = String(ev.target?.result ?? "").replace(/\b(-?Infinity|NaN)\b/g, "null");
+      const parsedObj = JSON.parse(sanitizedText);
+      WINNING_STORE = parsedObj;
+      const winBtn = document.getElementById("pickWinningJsonBtn");
+      if (winBtn) {
+        winBtn.classList.add("loaded");
+        winBtn.textContent = "✓ data2.json 적용됨";
+      }
+      applyLoadedDataSources();
+      if (document.getElementById("winningWorkspace")?.classList.contains("active")) {
+        renderWinningWorkspace();
+      }
+      const statusEl = document.getElementById("statusText");
+      if (statusEl) {
+        statusEl.textContent = `${f.name} 당첨번호 분석 데이터가 적용되었습니다.`;
+      }
+    } catch (err) {
+      alert(`${f.name} 파일을 읽는 중 오류가 발생했습니다: ${err.message || err}`);
+    }
+  };
+  reader.readAsText(f, "utf-8");
   e.target.value = "";
 });
 
@@ -4741,57 +5486,102 @@ document.getElementById("winningResetFilterBtn")?.addEventListener("click", () =
   renderWinningWorkspace();
 });
 
-document.getElementById("pickWinningJsonBtn")?.addEventListener("click", () => {
-  document.getElementById("winningJsonInput")?.click();
+const pickerBoxEl = document.getElementById("localJsonPickerBox");
+if (pickerBoxEl) {
+  pickerBoxEl.style.display = window.location.protocol === "file:" ? "flex" : "none";
+}
+
+initSnowflakes();
+buildWinterXmasCourse();
+renderSheetButtons();
+renderExcludeSheetSelector();
+applySelectedSheets();
+updateSeriesCountDisplay();
+updateGameSpeedDisplay();
+bindPatternFilterControls();
+document.getElementById("xmasTreeTriggerSvg")?.addEventListener("click", () => {
+  openPinModal();
 });
 
-document.getElementById("winningJsonInput")?.addEventListener("change", (e) => {
-  const f = e.target.files && e.target.files[0];
+document.getElementById("closePinModalBtn")?.addEventListener("click", closePinModal);
+document.getElementById("submitPinBtn")?.addEventListener("click", verifyPinCode);
+document.getElementById("xmasPinModal")?.addEventListener("click", (e) => {
+  if (e.target && e.target.id === "xmasPinModal") {
+    closePinModal();
+  }
+});
+
+const pinBoxesList = getPinInputBoxes();
+pinBoxesList.forEach((box, idx) => {
+  box.addEventListener("input", (e) => {
+    const cleaned = String(e.target.value || "").replace(/[^0-9]/g, "").slice(-1);
+    e.target.value = cleaned;
+    e.target.classList.remove("error");
+    if (cleaned && idx < pinBoxesList.length - 1) {
+      pinBoxesList[idx + 1].focus();
+    } else if (cleaned && idx === pinBoxesList.length - 1) {
+      const fullCode = pinBoxesList.map(b => b.value).join("");
+      if (fullCode.length === 4) {
+        verifyPinCode();
+      }
+    }
+  });
+
+  box.addEventListener("keydown", (e) => {
+    if (e.key === "Backspace" && !e.target.value && idx > 0) {
+      pinBoxesList[idx - 1].focus();
+      pinBoxesList[idx - 1].value = "";
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      verifyPinCode();
+    } else if (e.key === "Escape") {
+      closePinModal();
+    }
+  });
+});
+
+document.getElementById("pickPassJsonBtn")?.addEventListener("click", () => {
+  document.getElementById("passJsonInput")?.click();
+});
+document.getElementById("passJsonInput")?.addEventListener("change", (e) => {
+  const f = e.target.files?.[0];
   if (!f) return;
   const reader = new FileReader();
   reader.onload = (ev) => {
     try {
       const sanitizedText = String(ev.target?.result ?? "").replace(/\b(-?Infinity|NaN)\b/g, "null");
-      WINNING_STORE = JSON.parse(sanitizedText);
-      const winBtn = document.getElementById("pickWinningJsonBtn");
-      if (winBtn) {
-        winBtn.classList.add("loaded");
-        winBtn.textContent = "✓ data2.json 적용됨";
+      const parsedObj = JSON.parse(sanitizedText);
+      if (!parsedObj || typeof parsedObj !== "object" || Array.isArray(parsedObj)) {
+        throw new Error("pass.json 형식이 올바르지 않습니다.");
       }
-      renderWinningWorkspace();
-      const statusEl = document.getElementById("statusText");
-      if (statusEl) {
-        statusEl.textContent = `${f.name} 파일이 당첨번호탭에 적용되었습니다.`;
+      PASS_CONFIG = {
+        pin: String(parsedObj.pin ?? "").trim(),
+        keepUnlockedInSession: parsedObj.keepUnlockedInSession !== false,
+        hint: String(parsedObj.hint ?? "").trim()
+      };
+      const subEl = document.getElementById("pinModalSub");
+      if (subEl && PASS_CONFIG.hint) {
+        subEl.textContent = PASS_CONFIG.hint;
       }
+      const btn = document.getElementById("pickPassJsonBtn");
+      if (btn) {
+        btn.classList.add("loaded");
+        btn.textContent = "✓ pass.json 적용됨";
+      }
+      applyGameTabScheduleState();
     } catch (err) {
-      alert(`${f.name} 파일을 읽는 중 오류가 발생했습니다: ${err.message || err}`);
+      alert(`pass.json 파일을 읽는 중 오류가 발생했습니다: ${err.message || err}`);
     }
   };
   reader.readAsText(f, "utf-8");
   e.target.value = "";
 });
 
-function syncLocalJsonPickerVisibility() {
-  const pickerBox = document.getElementById("localJsonPickerBox");
-  if (!pickerBox) return;
-  pickerBox.style.display = isLocalTestEnvironment() ? "inline-flex" : "none";
-}
-
-document.getElementById("goInfoFromClosedBtn")?.addEventListener("click", () => switchTopTab("info"));
-syncLocalJsonPickerVisibility();
+initPassConfig();
+initDataFiles();
 applyGameTabScheduleState();
 setInterval(applyGameTabScheduleState, 1000);
-
-updateGameSpeedDisplay();
-initSnowflakes();
-buildWinterXmasCourse();
-renderSheetButtons();
-renderExcludeSheetSelector();
-document.getElementById("numInput").value = "";
-renderSlipPreview([]);
-renderEmptySlots();
-setupBalls(false);
-initDataFiles();
+document.getElementById("goInfoFromClosedBtn")?.addEventListener("click", () => switchTopTab("info"));
 loop();
 </script>
 </body>
