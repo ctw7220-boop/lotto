@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>WINTER XMAS LOTTO 6/45 · 게임 · 정보 · 당첨번호</title>
+<title>Number Lab 1000 · WINTER XMAS LOTTO 6/45</title>
 <style>
   :root {
     --bg: #050b18;
@@ -33,61 +33,128 @@
   }
 
   .studio-banner {
+    position: relative;
+    overflow: hidden;
     max-width: 1280px;
-    margin: 0 auto 12px;
-    background: linear-gradient(135deg, #0d2224 0%, #0b1630 50%, #1c1224 100%);
-    border: 1.5px solid rgba(125, 211, 252, 0.45);
-    border-radius: 18px;
-    padding: 14px 20px;
+    margin: 0 auto 14px;
+    background:
+      radial-gradient(circle at 12% 20%, rgba(250, 204, 21, 0.16), transparent 34%),
+      radial-gradient(circle at 86% 24%, rgba(239, 68, 68, 0.18), transparent 38%),
+      radial-gradient(circle at 52% 95%, rgba(34, 197, 94, 0.22), transparent 46%),
+      linear-gradient(135deg, #0a1f1e 0%, #0b1630 48%, #221024 100%);
+    border: 2px solid rgba(250, 204, 21, 0.55);
+    border-radius: 20px;
+    padding: 18px 24px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
-    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255,255,255,0.08);
+    gap: 18px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.14);
     flex-wrap: wrap;
+  }
+  .studio-banner::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: repeating-linear-gradient(
+      90deg,
+      #ef4444 0px,
+      #ef4444 18px,
+      #f8fafc 18px,
+      #f8fafc 32px,
+      #22c55e 32px,
+      #22c55e 50px,
+      #facc15 50px,
+      #facc15 64px
+    );
+    opacity: 0.9;
   }
   .brand-left {
     display: flex;
     align-items: center;
-    gap: 14px;
+    gap: 18px;
+    flex: 1 1 560px;
+    min-width: 0;
   }
   .emblem-svg {
-    width: 72px;
-    height: 72px;
+    width: 84px;
+    height: 84px;
     flex-shrink: 0;
-    filter: drop-shadow(0 4px 14px rgba(125, 211, 252, 0.35));
+    filter: drop-shadow(0 6px 16px rgba(250, 204, 21, 0.35));
   }
-  .brand-title {
+  .channel-hero-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+  }
+  .channel-kicker-row {
     display: flex;
     align-items: center;
     gap: 8px;
     flex-wrap: wrap;
   }
-  .brand-title h1 {
-    margin: 0;
-    font-size: 1.25rem;
+  .yt-channel-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+    border: 1px solid #fca5a5;
+    color: #ffffff;
+    font-size: 0.72rem;
     font-weight: 900;
-    letter-spacing: -0.02em;
-    background: linear-gradient(90deg, #e0f2fe 0%, #86efac 50%, #fde047 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
+    letter-spacing: 0.05em;
+    padding: 3px 10px;
+    border-radius: 999px;
+    box-shadow: 0 3px 10px rgba(220, 38, 38, 0.4);
   }
   .snow-badge {
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    background: rgba(34, 197, 94, 0.2);
+    background: rgba(34, 197, 94, 0.22);
     border: 1px solid #4ade80;
     color: #dcfce7;
     font-size: 0.72rem;
     font-weight: 800;
-    padding: 3px 9px;
+    padding: 3px 10px;
     border-radius: 999px;
   }
+  .brand-title {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .brand-title h1 {
+    margin: 0;
+    font-size: clamp(1.75rem, 3.4vw, 2.55rem);
+    font-weight: 900;
+    line-height: 1.06;
+    letter-spacing: -0.02em;
+    background: linear-gradient(90deg, #ffffff 0%, #fef08a 38%, #86efac 74%, #7dd3fc 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.55));
+  }
+  .brand-title .channel-num-tag {
+    display: inline-block;
+    font-size: 0.86rem;
+    font-weight: 900;
+    color: #fef08a;
+    background: rgba(250, 204, 21, 0.14);
+    border: 1px solid rgba(250, 204, 21, 0.45);
+    padding: 3px 10px;
+    border-radius: 8px;
+    letter-spacing: 0.04em;
+  }
   .brand-sub {
-    margin: 4px 0 0;
-    font-size: 0.82rem;
-    color: #cbd5e1;
+    margin: 2px 0 0;
+    font-size: 0.84rem;
+    color: #e2e8f0;
   }
   .studio-meta {
     display: flex;
@@ -148,8 +215,145 @@
     max-width: 1280px;
     margin: 0 auto 14px;
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     gap: 10px;
+  }
+  @media (max-width: 720px) {
+    .top-level-tabs {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  .guide-workspace {
+    max-width: 1280px;
+    margin: 0 auto;
+    display: none;
+  }
+  .guide-workspace.active {
+    display: block;
+  }
+  .guide-hero {
+    background: linear-gradient(135deg, rgba(34, 197, 94, 0.16), rgba(56, 189, 248, 0.12));
+    border: 1.5px solid rgba(125, 211, 252, 0.42);
+    border-radius: 16px;
+    padding: 18px 20px;
+    margin-bottom: 16px;
+  }
+  .guide-hero h2 {
+    margin: 0 0 8px;
+    font-size: 1.25rem;
+    font-weight: 900;
+    color: #fef08a;
+  }
+  .guide-hero p {
+    margin: 0;
+    font-size: 0.95rem;
+    line-height: 1.65;
+    color: #e2e8f0;
+  }
+  .guide-steps-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 900px) {
+    .guide-steps-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  .guide-step-card {
+    background: #081022;
+    border: 1px solid #28416e;
+    border-radius: 14px;
+    padding: 16px;
+  }
+  .guide-step-badge {
+    display: inline-block;
+    background: rgba(34, 197, 94, 0.22);
+    border: 1px solid #4ade80;
+    color: #dcfce7;
+    font-size: 0.78rem;
+    font-weight: 900;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  .guide-step-card h3 {
+    margin: 0 0 8px;
+    font-size: 1.05rem;
+    font-weight: 900;
+    color: #fef08a;
+  }
+  .guide-step-card p {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: #cbd5e1;
+  }
+  .guide-fruit-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  @media (max-width: 820px) {
+    .guide-fruit-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  .guide-fruit-card {
+    background: #081022;
+    border: 1px solid #28416e;
+    border-radius: 12px;
+    padding: 13px 15px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .guide-fruit-main {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .guide-fruit-title {
+    font-size: 1.05rem;
+    font-weight: 900;
+    color: #ffffff;
+  }
+  .guide-fruit-desc {
+    font-size: 0.88rem;
+    color: #cbd5e1;
+    line-height: 1.45;
+  }
+  .guide-fruit-sub {
+    font-size: 0.75rem;
+    color: #86efac;
+    font-weight: 700;
+  }
+  .guide-fruit-go-btn {
+    background: linear-gradient(135deg, #22c55e, #0284c7);
+    color: #ffffff;
+    border: none;
+    border-radius: 9px;
+    padding: 8px 12px;
+    font-size: 0.82rem;
+    font-weight: 900;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .guide-fruit-go-btn:hover {
+    filter: brightness(1.1);
+  }
+  .guide-tips-box {
+    background: rgba(15, 29, 54, 0.9);
+    border: 1px solid rgba(250, 204, 21, 0.35);
+    border-radius: 14px;
+    padding: 15px 18px;
+    font-size: 0.88rem;
+    line-height: 1.65;
+    color: #e2e8f0;
   }
   .top-tab-btn {
     background: rgba(14, 26, 48, 0.92);
@@ -1415,13 +1619,17 @@
         <circle cx="84" cy="54" r="2.2" fill="#e0f2fe"/>
       </svg>
 
-      <div>
+      <div class="channel-hero-wrap">
+        <div class="channel-kicker-row">
+          <span class="yt-channel-badge">▶ YOUTUBE OFFICIAL</span>
+          <span class="snow-badge">🎄 CHRISTMAS LOTTO 6/45 EDITION</span>
+        </div>
         <div class="brand-title">
-          <h1>WINTER SNOW &amp; CHRISTMAS TREE LOTTO 6/45</h1>
-          <span class="snow-badge">❄ BLIZZARD XMAS</span>
+          <h1>Number Lab 1000</h1>
+          <span class="channel-num-tag">❄ WINTER SNOW LAB</span>
         </div>
         <p class="brand-sub">
-          펑펑 내리는 눈보라와 크리스마스 트리 코스를 순서대로 굴러내려 당첨 6구를 뽑습니다.
+          <strong>Number Lab 1000</strong> 크리스마스 스페셜 · 눈보라와 트리 코스를 굴러내려 행운의 6구를 추첨합니다.
         </p>
       </div>
     </div>
@@ -1449,10 +1657,73 @@
   </header>
 
   <nav class="top-level-tabs">
-    <button type="button" class="top-tab-btn active" id="topGameTabBtn">🎮 게임</button>
+    <button type="button" class="top-tab-btn active" id="topGuideTabBtn">📖 설명</button>
+    <button type="button" class="top-tab-btn" id="topGameTabBtn">🎮 게임</button>
     <button type="button" class="top-tab-btn" id="topInfoTabBtn">📊 정보</button>
     <button type="button" class="top-tab-btn" id="topWinningTabBtn">🏆 당첨번호</button>
   </nav>
+
+  <!-- 첫 번째 탭: 쉬운 설명 & 과일 시트 안내 -->
+  <div class="card guide-workspace active" id="guideWorkspace">
+    <div class="guide-hero">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div>
+          <h2>🎄 처음 오셨나요? 3단계로 쉽게 번호를 뽑아보세요!</h2>
+          <p>
+            복잡한 숫자 계산 없이 <strong>마음에 드는 과일</strong>만 고르면 추천 번호가 자동으로 준비됩니다.<br />
+            공들이 눈보라와 크리스마스 트리 코스를 굴러 내려와 <strong>결승선에 가장 먼저 도착한 6개 번호</strong>가 당첨 번호로 뽑힙니다.
+          </p>
+        </div>
+        <button type="button" class="btn btn-xmas" id="goGameFromGuideBtn" style="flex:0 0 auto; padding:12px 20px; font-size:0.96rem;">
+          🎮 바로 게임하러 가기 →
+        </button>
+      </div>
+    </div>
+
+    <div class="section-title" style="font-size:0.92rem; margin-bottom:10px;">
+      <span>1. 게임 이용 방법 (순서대로 따라하기)</span>
+    </div>
+    <div class="guide-steps-grid">
+      <div class="guide-step-card">
+        <span class="guide-step-badge">1단계 · 과일 선택</span>
+        <h3>과일 버튼 하나를 눌러주세요</h3>
+        <p>
+          <strong>[🎮 게임]</strong> 화면 왼쪽에서 <strong>🍉 수박, 🍓 딸기</strong> 같은 과일을 누르면 해당 성향의 추천 번호 15개가 자동으로 채워집니다.<br />
+          여러 과일을 같이 고르려면 <strong>[다중 시트 선택]</strong>을 체크하세요.
+        </p>
+      </div>
+      <div class="guide-step-card">
+        <span class="guide-step-badge">2단계 · 추첨 시작</span>
+        <h3>추첨 시작 버튼을 눌러주세요</h3>
+        <p>
+          <strong>[❄ 크리스마스 로또 추첨 시작]</strong>을 누르면 공들이 위에서 순서대로 떨어집니다.<br />
+          5게임을 한 번에 뽑고 싶을 때는 연속 횟수를 <strong>5회</strong>로 맞추고 <strong>[▶ 선택 게임 연속 시작]</strong>을 누르세요.
+        </p>
+      </div>
+      <div class="guide-step-card">
+        <span class="guide-step-badge">3단계 · 용지 저장</span>
+        <h3>로또 용지 그림으로 저장하세요</h3>
+        <p>
+          추첨이 끝나면 결과창 오른쪽의 <strong>[🖼 로또용지 이미지 저장]</strong> 버튼을 눌러 내 스마트폰이나 PC에 로또 용지 이미지를 바로 저장할 수 있습니다.
+        </p>
+      </div>
+    </div>
+
+    <div class="section-title" style="font-size:0.92rem; margin-bottom:10px;">
+      <span>2. 10가지 과일 시트 쉬운 설명 (누르면 해당 과일로 바로 이동합니다)</span>
+    </div>
+    <div class="guide-fruit-grid" id="guideFruitList"></div>
+
+    <div class="guide-tips-box">
+      <strong style="color:#fef08a; font-size:0.95rem; display:block; margin-bottom:8px;">💡 제외수 과일 활용법 &amp; 핵심 기능 안내</strong>
+      • <strong>제외수란 무엇인가요?</strong> 선택한 과일 시트에 들어 있는 번호들을 <em>"이번 회차에는 잘 안 나올 번호"</em>로 지정해 당첨 확률을 압축하는 기능입니다.<br />
+      • <strong>제외수 적용 방식 2가지 (게임 화면 왼쪽 설정):</strong><br />
+      &nbsp;&nbsp;① <strong>제외수 낙하 순서 지연:</strong> 제외수 과일에 포함된 공을 완전히 빼지 않고 <u>출발 순서를 뒤로 미뤄</u> 결승선에 늦게 도착하도록 만듭니다. (완전 배제가 불안할 때 추천)<br />
+      &nbsp;&nbsp;② <strong>제외수 번호 실제 제거:</strong> 제외수 과일에 포함된 번호를 <u>후보 공 목록에서 아예 삭제</u>하고 남은 번호만으로 추첨합니다. (강력한 필터링이 필요할 때 추천)<br />
+      • <strong>추천 제외수 과일 팁:</strong> 최근 흐름이 약한 번호를 거르고 싶다면 <strong>🍇 포도(장기 미출현)</strong>나 <strong>🍎 사과(최근 과열 번호 회피)</strong>를 제외수로 지정해 보세요. <strong>[📊 정보]</strong> 탭 상단에서 <strong>[제외수]</strong> 버튼을 누르면 각 과일이 지난 회차에서 실제로 얼마나 안 나왔는지(적중률)도 바로 확인할 수 있습니다.<br />
+      • <strong>종합패턴 확률 자동 걸러내기:</strong> 너무 극단적인 번호 조합(예: 1~6 연속 번호, 총합 극단값 등)은 자동으로 제외하고 다시 뽑아줍니다.
+    </div>
+  </div>
 
   <!-- 크리스마스 트리 클릭 시 열리는 4자리 PIN 입력 모달 -->
   <div class="pin-modal-backdrop" id="xmasPinModal" role="dialog" aria-modal="true" aria-labelledby="pinModalTitle">
@@ -1495,7 +1766,7 @@
   </div>
 
   <!-- 게임 -->
-  <div class="container" id="gameWorkspace">
+  <div class="container" id="gameWorkspace" style="display:none;">
     <div class="card">
       <div class="section-title">
         <span>통계 시트 선택</span>
@@ -1833,6 +2104,7 @@
           <tr>
             <th>회차</th>
             <th>당첨번호 (6개)</th>
+            <th>보너스</th>
             <th>총합계</th>
             <th>홀짝</th>
             <th>고저</th>
@@ -1863,6 +2135,191 @@ const SHEET_NAMES = [
 
 function stripSheetPrefix(name) {
   return String(name ?? "").replace(/^\d+_/, "");
+}
+
+const FRUIT_SHEET_MAP = {
+  "01_단순출현빈도": {
+    fruit: "🍉 수박",
+    shortDesc: "역대 누적 당첨 횟수가 가장 많은 정석 인기 번호",
+    detailDesc: "전체 회차에서 가장 많이 뽑힌 검증된 인기 번호 15개입니다. 어떤 과일을 고를지 고민될 때 가장 무난한 기본 추천 시트입니다.",
+    tag: "기본 추천 · 최다 출현"
+  },
+  "02_공백초과도": {
+    fruit: "🍓 딸기",
+    shortDesc: "평균 출현 주기를 넘어 반등 타이밍이 온 번호",
+    detailDesc: "각 번호가 평소 등장하는 평균 간격보다 오래 쉬어 곧 나올 차례가 된 반등 유력 번호들입니다.",
+    tag: "타이밍 · 반등 노림"
+  },
+  "03_최근가중출현": {
+    fruit: "🍎 사과",
+    shortDesc: "최근 몇 주간 기세 좋게 연속 등장하는 상승세 번호",
+    detailDesc: "최근 회차에 가중치를 두어 요즘 물이 오른 핫(Hot)한 번호들을 모았습니다. 최근 흐름을 따라가는 전략에 유리합니다.",
+    tag: "최근 강세 · 상승 흐름"
+  },
+  "04_미출현기간": {
+    fruit: "🍇 포도",
+    shortDesc: "오랫동안 한 번도 안 나온 장기 미출현(콜드) 번호",
+    detailDesc: "최근 장기간 당첨 목록에서 자취를 감춘 번호들입니다. 오랜 침묵을 깨고 한 번에 터지는 이변을 노릴 때 적합합니다.",
+    tag: "오랜 휴식 · 장기 미출현"
+  },
+  "05_연속이웃번호": {
+    fruit: "🍌 바나나",
+    shortDesc: "직전 회차 당첨번호의 양옆 이웃수 및 연번 흐름",
+    detailDesc: "지난주 당첨번호 바로 앞뒤 숫자(이웃수)와 나란히 붙어 나오는 연속 번호(연번) 패턴을 집중 반영했습니다.",
+    tag: "이웃수 · 연속수 흐름"
+  },
+  "06_끝수균형": {
+    fruit: "🍊 오렌지",
+    shortDesc: "1의 자리 끝수(0~9)가 한쪽으로 쏠리지 않는 번호",
+    detailDesc: "끝자리가 특정 숫자에 몰리지 않고 고르게 분포하도록 점수를 매긴 조합입니다. 동끝수 과다 출현을 방지합니다.",
+    tag: "끝자리 · 끝수 균형"
+  },
+  "07_홀짝균형": {
+    fruit: "🍑 복숭아",
+    shortDesc: "홀수와 짝수 비율이 황금 밸런스(3:3, 4:2, 2:4)인 번호",
+    detailDesc: "홀수나 짝수 한쪽으로 치우치지 않고 역대 가장 당첨 확률이 높은 홀짝 비율을 맞추기 좋은 번호군입니다.",
+    tag: "황금 비율 · 홀짝 균형"
+  },
+  "08_고저균형": {
+    fruit: "🍐 배",
+    shortDesc: "낮은 번호(1~22)와 높은 번호(23~45)의 조화",
+    detailDesc: "번호판 위쪽(저번호)과 아래쪽(고번호)이 안정적으로 섞이도록 설계된 균형형 추천 시트입니다.",
+    tag: "상하 조화 · 고저 균형"
+  },
+  "09_구간대분포": {
+    fruit: "🍊 귤",
+    shortDesc: "단번대부터 40번대까지 5개 구간에 고르게 퍼진 번호",
+    detailDesc: "1~10, 11~20, 21~30, 31~40, 41~45 구간 전체에 고르게 퍼져 특정 번호대 전멸을 피하는 조합입니다.",
+    tag: "전 구간 · 구간대 고름"
+  },
+  "10_동반출현궁합": {
+    fruit: "🍒 체리",
+    shortDesc: "역대 당첨에서 서로 짝을 이뤄 함께 잘 나온 궁합 번호",
+    detailDesc: "과거 1등 당첨 조합에서 유독 같이 자주 등장한 '단짝 궁합' 빈도가 높은 번호들을 모았습니다.",
+    tag: "찰떡 궁합 · 동반 출현"
+  }
+};
+
+const EXCLUDE_FRUIT_SHEET_MAP = {
+  "01_제외_누적최저출현": {
+    fruit: "제외_수박",
+    shortDesc: "누적 출현이 극히 낮은 저빈도 번호 제외 성향",
+    detailDesc: "역대 출현 빈도가 최저권인 번호들을 제외 성향으로 묶은 시트입니다.",
+    tag: "제외_수박 · 누적 최저 출현"
+  },
+  "02_제외_공백부족과열": {
+    fruit: "제외_딸기",
+    shortDesc: "출현 공백이 짧아 과열된 번호 제외 성향",
+    detailDesc: "직전 등장 이후 휴식기가 짧아 과열 부담이 큰 번호들을 겨냥한 제외 시트입니다.",
+    tag: "제외_딸기 · 공백 부족 과열"
+  },
+  "03_제외_최근저출현": {
+    fruit: "제외_사과",
+    shortDesc: "최근 구간 출현이 부진한 번호 제외 성향",
+    detailDesc: "최근 회차에서 당첨 빈도가 낮았던 번호들을 제외 대상으로 분류한 시트입니다.",
+    tag: "제외_사과 · 최근 저출현"
+  },
+  "04_제외_단기공백직전출현": {
+    fruit: "제외_포도",
+    shortDesc: "단기 공백·직전 출현 흐름 기반 제외 성향",
+    detailDesc: "단기 공백과 직전 회차 출현 특성을 반영해 걸러내기 위한 제외 시트입니다.",
+    tag: "제외_포도 · 단기/직전 흐름"
+  },
+  "05_제외_비이월비연번": {
+    fruit: "제외_바나나",
+    shortDesc: "이월·연번 흐름에서 벗어난 번호 제외 성향",
+    detailDesc: "이월수나 연속 번호 연결성이 약한 번호들을 제외 기준으로 둔 시트입니다.",
+    tag: "제외_바나나 · 비이월·비연번"
+  },
+  "06_제외_끝수과열편향": {
+    fruit: "제외_오렌지",
+    shortDesc: "특정 끝수 과열 편향을 유발하는 번호 제외 성향",
+    detailDesc: "1의 자리 끝수 쏠림·과열 편향에 해당하는 번호를 제외 대상으로 잡은 시트입니다.",
+    tag: "제외_오렌지 · 끝수 과열 편향"
+  },
+  "07_제외_홀짝과다편향": {
+    fruit: "제외_복숭아",
+    shortDesc: "홀짝 비율 편향을 키우는 번호 제외 성향",
+    detailDesc: "홀수 또는 짝수 한쪽으로 치우친 편향을 만드는 번호를 겨냥한 제외 시트입니다.",
+    tag: "제외_복숭아 · 홀짝 과다 편향"
+  },
+  "08_제외_고저과다편향": {
+    fruit: "제외_배",
+    shortDesc: "저고 구간 편향을 키우는 번호 제외 성향",
+    detailDesc: "저번호(1~22) 또는 고번호(23~45) 한쪽에 치우친 편향 번호를 거르는 제외 시트입니다.",
+    tag: "제외_배 · 고저 과다 편향"
+  },
+  "09_제외_구간대과다출현": {
+    fruit: "제외_귤",
+    shortDesc: "특정 구간대 과다 출현 번호 제외 성향",
+    detailDesc: "특정 번호대 구간에 출현이 과도하게 몰린 번호를 제외 대상으로 둔 시트입니다.",
+    tag: "제외_귤 · 구간 과다 출현"
+  },
+  "10_제외_동반출현약세": {
+    fruit: "제외_체리",
+    shortDesc: "동반 출현 궁합이 약한 번호 제외 성향",
+    detailDesc: "다른 번호와의 동반 출현 빈도가 약한 번호들을 묶은 제외 시트입니다.",
+    tag: "제외_체리 · 동반 출현 약세"
+  }
+};
+
+function getFruitInfo(sheetName) {
+  const raw = String(sheetName ?? "");
+  if (EXCLUDE_FRUIT_SHEET_MAP[raw]) return EXCLUDE_FRUIT_SHEET_MAP[raw];
+  if (FRUIT_SHEET_MAP[raw]) return FRUIT_SHEET_MAP[raw];
+
+  const strippedExc = raw.replace(/^\d+_제외_/, "");
+  for (const key of Object.keys(EXCLUDE_FRUIT_SHEET_MAP)) {
+    if (key.replace(/^\d+_제외_/, "") === strippedExc) return EXCLUDE_FRUIT_SHEET_MAP[key];
+  }
+
+  const stripped = stripSheetPrefix(raw);
+  for (const key of Object.keys(FRUIT_SHEET_MAP)) {
+    if (stripSheetPrefix(key) === stripped) return FRUIT_SHEET_MAP[key];
+  }
+  return null;
+}
+
+function getFruitLabel(sheetName) {
+  const info = getFruitInfo(sheetName);
+  return info ? info.fruit : stripSheetPrefix(sheetName);
+}
+
+function renderGuideWorkspace() {
+  const listEl = document.getElementById("guideFruitList");
+  if (!listEl) return;
+  const presets = getEffectiveSheetPresets();
+  listEl.innerHTML = "";
+  presets.forEach((preset, idx) => {
+    const info = getFruitInfo(preset.name);
+    const title = info ? info.fruit : stripSheetPrefix(preset.name);
+    const desc = info ? info.detailDesc : `${stripSheetPrefix(preset.name)} 통계 기준 후보 번호`;
+    const tag = info ? info.tag : stripSheetPrefix(preset.name);
+    const origName = stripSheetPrefix(preset.name);
+
+    const card = document.createElement("div");
+    card.className = "guide-fruit-card";
+    card.innerHTML = `
+      <div class="guide-fruit-main">
+        <div class="guide-fruit-title">${title} <span style="font-size:0.74rem; color:#fde047; font-weight:800; margin-left:4px;">[${tag}]</span></div>
+        <div class="guide-fruit-desc">${desc}</div>
+        <div class="guide-fruit-sub">통계 기준: ${origName} · 후보 ${preset.nums.length}개</div>
+      </div>
+      <button type="button" class="guide-fruit-go-btn">이 과일로 뽑기 →</button>
+    `;
+    card.querySelector("button").onclick = () => {
+      const multiChk = document.getElementById("multiSheetCheck");
+      if (multiChk) multiChk.checked = false;
+      selectedSheetIndices = [idx];
+      syncSheetButtonStates();
+      applySelectedSheets();
+      updateRecommendedSheetPreview();
+      switchTopTab("game");
+      const activeNums = getFilteredCandidateNumbers(candidateList);
+      updateTopInfoBar(`과일 선택: ${currentSheetName} · 후보 ${activeNums.length}개 [${activeNums.map(n => String(n).padStart(2, "0")).join(", ")}]`, "과일선택");
+    };
+    listEl.appendChild(card);
+  });
 }
 
 
@@ -1965,6 +2422,14 @@ let snowflakes = [];
 let finishedBalls = [];
 let isRunning = false;
 let autoQueue = 0;
+let pendingDropTimerId = null;
+
+function clearPendingDropTimer() {
+  if (pendingDropTimerId !== null) {
+    clearTimeout(pendingDropTimerId);
+    pendingDropTimerId = null;
+  }
+}
 let releaseQueue = [];
 let releaseCooldown = 0;
 const TUNNEL_LEFT = TRACK_LEFT + 28;
@@ -2312,8 +2777,8 @@ function applySelectedSheets(skipRecRefresh = false) {
     }
   }
   currentSheetName = indices.length === 1
-    ? stripSheetPrefix(presets[indices[0]].name)
-    : indices.map(i => stripSheetPrefix(presets[i].name)).join("+") + `시트(${indices.length})`;
+    ? getFruitLabel(presets[indices[0]].name)
+    : indices.map(i => getFruitLabel(presets[i].name)).join(" + ") + ` (${indices.length}종)`;
   document.getElementById("slipSheetLabel").textContent = currentSheetName;
   candidateList = merged;
   renderExcludeSheetSelector();
@@ -2347,7 +2812,9 @@ function renderSheetButtons() {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "sheet-btn" + (selectedSheetIndices.includes(idx) ? " active" : "");
-    btn.textContent = stripSheetPrefix(item.name);
+    btn.textContent = getFruitLabel(item.name);
+    const fInfo = getFruitInfo(item.name);
+    if (fInfo) btn.title = `${fInfo.shortDesc} (${stripSheetPrefix(item.name)})`;
     btn.onclick = () => {
       if (isMultiSheetMode()) {
         if (selectedSheetIndices.includes(idx)) {
@@ -2493,7 +2960,7 @@ function renderExcludeSheetSelector() {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "exclude-sheet-btn" + (isSelected ? " active" : "");
-      btn.textContent = (isSelected ? "☑ " : "☐ ") + stripSheetPrefix(sheetName);
+      btn.textContent = (isSelected ? "☑ " : "☐ ") + getFruitLabel(sheetName);
       btn.onclick = () => {
         if (isSelected) {
           selectedExcludeSheetNames = selectedExcludeSheetNames.filter(n => n !== sheetName);
@@ -2530,7 +2997,7 @@ function renderExcludeSheetSelector() {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "exclude-remove-btn" + (isSelected ? " active" : "");
-      btn.textContent = (isSelected ? "☑ " : "☐ ") + stripSheetPrefix(sheetName);
+      btn.textContent = (isSelected ? "☑ " : "☐ ") + getFruitLabel(sheetName);
       btn.onclick = () => {
         if (isSelected) {
           selectedExcludeRemoveSheetNames = selectedExcludeRemoveSheetNames.filter(n => n !== sheetName);
@@ -2787,6 +3254,13 @@ function resetGameToInitialState() {
   if (typeof setupBalls === "function") setupBalls(false);
   syncGameControlsLockState();
 
+  clearPendingDropTimer();
+  const activeNums = getFilteredCandidateNumbers(candidateList);
+  updateTopInfoBar(
+    `초기화 완료 · 선택 분류: ${currentSheetName} · 후보 ${activeNums.length}개`,
+    "초기화"
+  );
+
   const statusEl = document.getElementById("statusText");
   if (statusEl) {
     statusEl.textContent = "↺ 게임이 초기 상태로 리셋되었습니다.";
@@ -2794,6 +3268,7 @@ function resetGameToInitialState() {
 }
 
 function stopGame() {
+  clearPendingDropTimer();
   if (!isRunning && autoQueue <= 0) return;
   isRunning = false;
   autoQueue = 0;
@@ -2827,6 +3302,7 @@ function ensureMinimumCandidatePool(minAboveSix = 7) {
 }
 
 function startDrop() {
+  clearPendingDropTimer();
   if (isGameTabClosedWindow()) {
     applyGameTabScheduleState();
     return;
@@ -3845,7 +4321,9 @@ function finishRace() {
       `🚫 기준 미달(${qual.reasons.join(", ")}) → 제외 번호 분류 이동 · 유효 회차 재추첨 중 (남은 목표 ${remainValidGames}회, 연속제외 ${consecutiveRejectCount}회)`;
 
     const retryDelayMs = isGameScreenHidden() ? 25 : 420;
-    setTimeout(() => {
+    clearPendingDropTimer();
+    pendingDropTimerId = setTimeout(() => {
+      pendingDropTimerId = null;
       if (!isRunning) startDrop();
     }, retryDelayMs);
     return;
@@ -3867,7 +4345,9 @@ function finishRace() {
   if (autoQueue > 0) {
     autoQueue--;
     const delayMs = isGameScreenHidden() ? 40 : 700;
-    setTimeout(() => {
+    clearPendingDropTimer();
+    pendingDropTimerId = setTimeout(() => {
+      pendingDropTimerId = null;
       if (!isRunning) startDrop();
     }, delayMs);
   }
@@ -4325,7 +4805,7 @@ function computeSheetRecentHitStats(recentN) {
     return {
       idx,
       name: preset.name,
-      shortName: stripSheetPrefix(preset.name),
+      shortName: getFruitLabel(preset.name),
       avgHits,
       sampleCount,
       nums: activeNums,
@@ -4415,7 +4895,7 @@ function applySpecificRecommendedCandidate(cand, recentN) {
   applySelectedSheets(true);
   updateRecommendedSheetPreview();
 
-  const namesStr = cand.items.map(it => stripSheetPrefix(it.name)).join("+");
+  const namesStr = cand.items.map(it => getFruitLabel(it.name)).join(" + ");
   const infoMsg = `✨ 추천 분류 [${namesStr}] (최근 ${recentN}회 평균 ${cand.meanAvgHits.toFixed(2)}개 · 고유번호 ${cand.mergedCount}개)`;
   updateTopInfoBar(infoMsg, "추천분류");
   const statusEl = document.getElementById("statusText");
@@ -4452,7 +4932,7 @@ function updateRecommendedSheetPreview() {
     const active = isSameSheetSelection(cand.indices);
     itemDiv.className = "rec-cand-item" + (active ? " selected" : "");
 
-    const titleText = `${rankIdx + 1}위 · ` + cand.items.map(it => it.name.replace(/^\d+_/, "")).join(" + ");
+    const titleText = `${rankIdx + 1}위 · ` + cand.items.map(it => getFruitLabel(it.name)).join(" + ");
     const metaText = `평균 ${cand.meanAvgHits.toFixed(2)}개 · ${cand.mergedCount}번호`;
     const numsText = cand.mergedNums.map(n => String(n).padStart(2, "0")).join(", ");
 
@@ -4618,7 +5098,7 @@ function parseSheetTableDataFromSource(sourceObj, sheetName) {
   return { summaryText, predRow, drawRows };
 }
 
-let currentTopTab = "game";
+let currentTopTab = "guide";
 
 function getKstDateParts(nowDate = new Date()) {
   const utcMs = nowDate.getTime() + nowDate.getTimezoneOffset() * 60000;
@@ -4849,26 +5329,55 @@ function applyGameTabScheduleState() {
 }
 
 function switchTopTab(tab) {
-  if (tab === "info") currentTopTab = "info";
+  if (tab === "guide") currentTopTab = "guide";
+  else if (tab === "info") currentTopTab = "info";
   else if (tab === "winning") currentTopTab = "winning";
   else currentTopTab = "game";
 
+  const isGuide = currentTopTab === "guide";
   const isGame = currentTopTab === "game";
   const isInfo = currentTopTab === "info";
   const isWinning = currentTopTab === "winning";
 
-  document.getElementById("topGameTabBtn").classList.toggle("active", isGame);
-  document.getElementById("topInfoTabBtn").classList.toggle("active", isInfo);
-  document.getElementById("topWinningTabBtn").classList.toggle("active", isWinning);
+  const guideBtn = document.getElementById("topGuideTabBtn");
+  const gameBtn = document.getElementById("topGameTabBtn");
+  const infoBtn = document.getElementById("topInfoTabBtn");
+  const winBtn = document.getElementById("topWinningTabBtn");
 
-  document.getElementById("infoWorkspace").classList.toggle("active", isInfo);
-  document.getElementById("winningWorkspace").classList.toggle("active", isWinning);
+  if (guideBtn) guideBtn.classList.toggle("active", isGuide);
+  if (gameBtn) gameBtn.classList.toggle("active", isGame);
+  if (infoBtn) infoBtn.classList.toggle("active", isInfo);
+  if (winBtn) winBtn.classList.toggle("active", isWinning);
+
+  const guideWs = document.getElementById("guideWorkspace");
+  const infoWs = document.getElementById("infoWorkspace");
+  const winWs = document.getElementById("winningWorkspace");
+
+  if (guideWs) {
+    guideWs.classList.toggle("active", isGuide);
+    guideWs.style.display = isGuide ? "block" : "none";
+  }
+  if (infoWs) {
+    infoWs.classList.toggle("active", isInfo);
+    infoWs.style.display = isInfo ? "block" : "none";
+  }
+  if (winWs) {
+    winWs.classList.toggle("active", isWinning);
+    winWs.style.display = isWinning ? "block" : "none";
+  }
 
   applyGameTabScheduleState();
-  if (isInfo) {
-    renderInfoWorkspace();
-  } else if (isWinning) {
-    renderWinningWorkspace();
+
+  try {
+    if (isGuide) {
+      renderGuideWorkspace();
+    } else if (isInfo) {
+      renderInfoWorkspace();
+    } else if (isWinning) {
+      renderWinningWorkspace();
+    }
+  } catch (err) {
+    console.error("탭 렌더링 오류:", err);
   }
 }
 
@@ -4909,7 +5418,7 @@ function renderInfoWorkspace() {
       "info-sheet-chip" +
       (infoSelectedSheetName === sheetName ? " active" : "") +
       (!isIncludeMode ? " exclude-chip" : "");
-    btn.textContent = stripSheetPrefix(sheetName);
+    btn.textContent = getFruitLabel(sheetName);
     btn.onclick = () => {
       infoSelectedSheetName = sheetName;
       renderInfoWorkspace();
@@ -4921,7 +5430,10 @@ function renderInfoWorkspace() {
   const groupLabel = isIncludeMode ? "포함수" : "제외수";
   const { summaryText, predRow, drawRows } = parseSheetTableDataFromSource(activeStore, infoSelectedSheetName);
 
-  document.getElementById("infoSheetTitle").textContent = stripSheetPrefix(infoSelectedSheetName) || "시트 없음";
+  const activeFruitInfo = getFruitInfo(infoSelectedSheetName);
+  document.getElementById("infoSheetTitle").textContent = activeFruitInfo
+    ? `${activeFruitInfo.fruit} (${stripSheetPrefix(infoSelectedSheetName)} · ${activeFruitInfo.shortDesc})`
+    : (stripSheetPrefix(infoSelectedSheetName) || "시트 없음");
   document.getElementById("infoActiveGroupBadge").textContent = groupLabel;
   document.getElementById("infoSummaryLine").textContent =
     summaryText || (latestWinningNums.length
@@ -4951,9 +5463,9 @@ function renderInfoWorkspace() {
     const cells = [
       predRow.roundText,
       predRow.drawText,
-      ...predRow.ranks15.map(n => n ? String(n) : "-"),
+      ...predRow.ranks15.map(n => n ? "•" : "-"),
       predRow.hitCountText,
-      predRow.hitNumsText,
+      predRow.hitNumsText ? "비공개" : "-",
       predRow.bonusText || "-"
     ];
     cells.forEach(txt => {
@@ -4980,12 +5492,16 @@ function renderInfoWorkspace() {
       const td = document.createElement("td");
       const numVal = Number(n);
       if (numVal > 0) {
-        td.textContent = String(numVal);
         if (r.drawNumsSet.has(numVal)) {
+          td.textContent = String(numVal);
           td.classList.add("hit-rank");
         } else if (r.bonusNum && numVal === r.bonusNum) {
+          td.textContent = String(numVal);
           td.classList.add("bonus-rank");
           td.title = `보너스 번호 (${String(r.bonusNum).padStart(2, "0")})`;
+        } else {
+          td.textContent = "•";
+          td.style.color = "#475569";
         }
       } else {
         td.textContent = "";
@@ -5042,10 +5558,16 @@ function getWinningRoundsList() {
         : extractNumbersFromTextOrVal(r.numsText || r.nums);
       const fallbackStats = numsArr.length === 6 ? analyzeLottoNumbers(numsArr) : null;
       const roundNum = Number(r.round) || parseRoundNumber(r.roundText || "");
+      const bonusMap = getWinningRoundBonusMap();
+      const rawBonus = Number(r.bonus ?? r.bonusNum ?? r.bnusNo ?? (roundNum ? bonusMap.get(roundNum) : 0) ?? 0);
+      const bonusNum = (Number.isInteger(rawBonus) && rawBonus >= 1 && rawBonus <= 45) ? rawBonus : null;
+      const bonusText = bonusNum ? String(bonusNum).padStart(2, "0") : "-";
       return {
         round: roundNum,
         roundText: r.roundText || (roundNum ? `${roundNum}회` : "-"),
         numsText: r.numsText || (numsArr.length ? numsArr.map(n => String(n).padStart(2, "0")).join(", ") : "-"),
+        bonusNum,
+        bonusText,
         sum: r.sum ?? (fallbackStats ? fallbackStats.sum : "-"),
         exactSumPct: r.exactSumPct,
         oddEven: r.oddEven ?? (fallbackStats ? fallbackStats.oddEvenText : "-"),
@@ -5063,13 +5585,17 @@ function getWinningRoundsList() {
   }
 
   const histDraws = getAllHistoricalWinningDraws();
+  const bonusMap = getWinningRoundBonusMap();
   return histDraws.map((d) => {
     const st = analyzeLottoNumbers(d.nums);
     const pat = st ? evaluatePatternProbability(d.nums, st) : null;
+    const bNum = bonusMap.get(d.roundNum) || null;
     return {
       round: d.roundNum,
       roundText: d.roundText,
       numsText: d.nums.map(n => String(n).padStart(2, "0")).join(", "),
+      bonusNum: bNum,
+      bonusText: bNum ? String(bNum).padStart(2, "0") : "-",
       sum: st ? st.sum : "-",
       exactSumPct: pat ? pat.exactSumHistPct : undefined,
       oddEven: st ? st.oddEvenText : "-",
@@ -5166,7 +5692,7 @@ function renderWinningWorkspace() {
   if (!filtered.length) {
     const tr = document.createElement("tr");
     const td = document.createElement("td");
-    td.colSpan = 9;
+    td.colSpan = 10;
     td.style.padding = "22px";
     td.style.color = "#fde047";
     td.textContent = q
@@ -5200,6 +5726,7 @@ function renderWinningWorkspace() {
     const cells = [
       r.roundText,
       r.numsText,
+      r.bonusText || "-",
       sumCell,
       oddCell,
       lowCell,
@@ -5214,7 +5741,11 @@ function renderWinningWorkspace() {
       td.textContent = txt;
       if (cIdx === 0) td.style.fontWeight = "800";
       if (cIdx === 1) td.style.color = "#fef08a";
-      if (cIdx === 8) td.classList.add(scoreClass);
+      if (cIdx === 2) {
+        td.style.color = "#93c5fd";
+        td.style.fontWeight = "800";
+      }
+      if (cIdx === 9) td.classList.add(scoreClass);
       tr.appendChild(td);
     });
 
@@ -5267,6 +5798,7 @@ function applyLoadedDataSources() {
 
   syncPresetsWithLatestInfoRound();
   renderExcludeSheetSelector();
+  renderGuideWorkspace();
   if (!isRunning) {
     setupBalls(false);
   }
@@ -5371,9 +5903,11 @@ window.addEventListener("mouseup", () => {
   isDragging = false;
 });
 
-document.getElementById("topGameTabBtn").onclick = () => switchTopTab("game");
-document.getElementById("topInfoTabBtn").onclick = () => switchTopTab("info");
-document.getElementById("topWinningTabBtn").onclick = () => switchTopTab("winning");
+document.getElementById("topGuideTabBtn")?.addEventListener("click", () => switchTopTab("guide"));
+document.getElementById("topGameTabBtn")?.addEventListener("click", () => switchTopTab("game"));
+document.getElementById("topInfoTabBtn")?.addEventListener("click", () => switchTopTab("info"));
+document.getElementById("topWinningTabBtn")?.addEventListener("click", () => switchTopTab("winning"));
+document.getElementById("goGameFromGuideBtn")?.addEventListener("click", () => switchTopTab("game"));
 
 document.getElementById("btnGroupInclude").onclick = () => setInfoGroupMode("include");
 document.getElementById("btnGroupExclude").onclick = () => setInfoGroupMode("exclude");
@@ -5840,6 +6374,7 @@ buildWinterXmasCourse();
 renderSheetButtons();
 renderExcludeSheetSelector();
 applySelectedSheets();
+renderGuideWorkspace();
 updateSeriesCountDisplay();
 updateGameSpeedDisplay();
 bindPatternFilterControls();
@@ -5933,7 +6468,7 @@ document.getElementById("passJsonInput")?.addEventListener("change", (e) => {
 
 initPassConfig();
 initDataFiles();
-applyGameTabScheduleState();
+switchTopTab("guide");
 updateTopInfoBar(`선택 분류: ${currentSheetName} · 후보 ${getFilteredCandidateNumbers(candidateList).length}개`, "분류선택");
 document.getElementById("resetGameBtn")?.addEventListener("click", resetGameToInitialState);
 syncResetButtonState();

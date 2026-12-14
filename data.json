@@ -2,7 +2,7 @@
   "01_단순출현빈도": [
     {
       "01_단순출현빈도 (누적 최다 출현 기반 랭킹 TOP 15)": "기준 데이터: 총 1254회차 (표시: 1254회차)  |  평균 적중: 1.96개 / 6개  |  3개↑ 적중 회차: 369회차",
-      "Unnamed: 1": NaN,
+      "Unnamed: 1": null,
       "Unnamed: 2": null,
       "Unnamed: 3": null,
       "Unnamed: 4": null,
@@ -18,8 +18,8 @@
       "Unnamed: 14": null,
       "Unnamed: 15": null,
       "Unnamed: 16": null,
-      "Unnamed: 17": NaN,
-      "Unnamed: 18": NaN
+      "Unnamed: 17": null,
+      "Unnamed: 18": null
     },
     {
       "01_단순출현빈도 (누적 최다 출현 기반 랭킹 TOP 15)": "회차",
@@ -26401,7 +26401,7 @@
   "02_공백초과도": [
     {
       "02_공백초과도 (평균 출현 주기 대비 미출현 공백 비율 기반 랭킹 TOP 15)": "기준 데이터: 총 1254회차 (표시: 1254회차)  |  평균 적중: 1.98개 / 6개  |  3개↑ 적중 회차: 376회차",
-      "Unnamed: 1": NaN,
+      "Unnamed: 1": null,
       "Unnamed: 2": null,
       "Unnamed: 3": null,
       "Unnamed: 4": null,
@@ -26417,8 +26417,8 @@
       "Unnamed: 14": null,
       "Unnamed: 15": null,
       "Unnamed: 16": null,
-      "Unnamed: 17": NaN,
-      "Unnamed: 18": NaN
+      "Unnamed: 17": null,
+      "Unnamed: 18": null
     },
     {
       "02_공백초과도 (평균 출현 주기 대비 미출현 공백 비율 기반 랭킹 TOP 15)": "회차",
@@ -52800,7 +52800,7 @@
   "03_최근가중출현": [
     {
       "03_최근가중출현 (최근 20회차 선형 가중 출현 기반 랭킹 TOP 15)": "기준 데이터: 총 1254회차 (표시: 1254회차 (최근 가중 윈도우: 20회))  |  평균 적중: 2.01개 / 6개  |  3개↑ 적중 회차: 414회차",
-      "Unnamed: 1": NaN,
+      "Unnamed: 1": null,
       "Unnamed: 2": null,
       "Unnamed: 3": null,
       "Unnamed: 4": null,
@@ -52816,8 +52816,8 @@
       "Unnamed: 14": null,
       "Unnamed: 15": null,
       "Unnamed: 16": null,
-      "Unnamed: 17": NaN,
-      "Unnamed: 18": NaN
+      "Unnamed: 17": null,
+      "Unnamed: 18": null
     },
     {
       "03_최근가중출현 (최근 20회차 선형 가중 출현 기반 랭킹 TOP 15)": "회차",
@@ -79199,7 +79199,7 @@
   "04_미출현기간": [
     {
       "04_미출현기간 (직전 출현 이후 현재 공백 기간 순 랭킹 TOP 15)": "기준 데이터: 총 1254회차 (표시: 1254회차)  |  평균 적중: 2.00개 / 6개  |  3개↑ 적중 회차: 395회차",
-      "Unnamed: 1": NaN,
+      "Unnamed: 1": null,
       "Unnamed: 2": null,
       "Unnamed: 3": null,
       "Unnamed: 4": null,
@@ -79215,8 +79215,8 @@
       "Unnamed: 14": null,
       "Unnamed: 15": null,
       "Unnamed: 16": null,
-      "Unnamed: 17": NaN,
-      "Unnamed: 18": NaN
+      "Unnamed: 17": null,
+      "Unnamed: 18": null
     },
     {
       "04_미출현기간 (직전 출현 이후 현재 공백 기간 순 랭킹 TOP 15)": "회차",
@@ -105598,7 +105598,7 @@
   "05_연속이웃번호": [
     {
       "05_연속이웃번호 (직전 회차 이월수·±1 연번 및 누적 빈도 기반 랭킹 TOP 15)": "기준 데이터: 총 1254회차 (표시: 1254회차)  |  평균 적중: 1.98개 / 6개  |  3개↑ 적중 회차: 377회차",
-      "Unnamed: 1": NaN,
+      "Unnamed: 1": null,
       "Unnamed: 2": null,
       "Unnamed: 3": null,
       "Unnamed: 4": null,
@@ -105614,8 +105614,8 @@
       "Unnamed: 14": null,
       "Unnamed: 15": null,
       "Unnamed: 16": null,
-      "Unnamed: 17": NaN,
-      "Unnamed: 18": NaN
+      "Unnamed: 17": null,
+      "Unnamed: 18": null
     },
     {
       "05_연속이웃번호 (직전 회차 이월수·±1 연번 및 누적 빈도 기반 랭킹 TOP 15)": "회차",
@@ -131997,7 +131997,7 @@
   "06_끝수균형": [
     {
       "06_끝수균형 (최근 30회차 끝수 0~9 균형 보정 기반 랭킹 TOP 15)": "기준 데이터: 총 1254회차 (표시: 1254회차 (끝수 균형 윈도우: 30회))  |  평균 적중: 1.98개 / 6개  |  3개↑ 적중 회차: 381회차",
-      "Unnamed: 1": NaN,
+      "Unnamed: 1": null,
       "Unnamed: 2": null,
       "Unnamed: 3": null,
       "Unnamed: 4": null,
@@ -132013,8 +132013,8 @@
       "Unnamed: 14": null,
       "Unnamed: 15": null,
       "Unnamed: 16": null,
-      "Unnamed: 17": NaN,
-      "Unnamed: 18": NaN
+      "Unnamed: 17": null,
+      "Unnamed: 18": null
     },
     {
       "06_끝수균형 (최근 30회차 끝수 0~9 균형 보정 기반 랭킹 TOP 15)": "회차",
@@ -158396,7 +158396,7 @@
   "07_홀짝균형": [
     {
       "07_홀짝균형 (직전 회차 홀짝 편향 균형 보정 + 누적 빈도 랭킹 TOP 15)": "기준 데이터: 총 1254회차 (표시: 1254회차 (홀짝 균형 기준))  |  평균 적중: 1.99개 / 6개  |  3개↑ 적중 회차: 376회차",
-      "Unnamed: 1": NaN,
+      "Unnamed: 1": null,
       "Unnamed: 2": null,
       "Unnamed: 3": null,
       "Unnamed: 4": null,
@@ -158412,8 +158412,8 @@
       "Unnamed: 14": null,
       "Unnamed: 15": null,
       "Unnamed: 16": null,
-      "Unnamed: 17": NaN,
-      "Unnamed: 18": NaN
+      "Unnamed: 17": null,
+      "Unnamed: 18": null
     },
     {
       "07_홀짝균형 (직전 회차 홀짝 편향 균형 보정 + 누적 빈도 랭킹 TOP 15)": "회차",
@@ -184795,7 +184795,7 @@
   "08_고저균형": [
     {
       "08_고저균형 (1~22 저구간 / 23~45 고구간 편향 균형 보정 랭킹 TOP 15)": "기준 데이터: 총 1254회차 (표시: 1254회차 (고저 균형 기준))  |  평균 적중: 1.97개 / 6개  |  3개↑ 적중 회차: 385회차",
-      "Unnamed: 1": NaN,
+      "Unnamed: 1": null,
       "Unnamed: 2": null,
       "Unnamed: 3": null,
       "Unnamed: 4": null,
@@ -184811,8 +184811,8 @@
       "Unnamed: 14": null,
       "Unnamed: 15": null,
       "Unnamed: 16": null,
-      "Unnamed: 17": NaN,
-      "Unnamed: 18": NaN
+      "Unnamed: 17": null,
+      "Unnamed: 18": null
     },
     {
       "08_고저균형 (1~22 저구간 / 23~45 고구간 편향 균형 보정 랭킹 TOP 15)": "회차",
@@ -211194,7 +211194,7 @@
   "09_구간대분포": [
     {
       "09_구간대분포 (5개 번호대 최근 20회차 분포 균형 기반 랭킹 TOP 15)": "기준 데이터: 총 1254회차 (표시: 1254회차 (구간 분포 윈도우: 20회))  |  평균 적중: 1.96개 / 6개  |  3개↑ 적중 회차: 359회차",
-      "Unnamed: 1": NaN,
+      "Unnamed: 1": null,
       "Unnamed: 2": null,
       "Unnamed: 3": null,
       "Unnamed: 4": null,
@@ -211210,8 +211210,8 @@
       "Unnamed: 14": null,
       "Unnamed: 15": null,
       "Unnamed: 16": null,
-      "Unnamed: 17": NaN,
-      "Unnamed: 18": NaN
+      "Unnamed: 17": null,
+      "Unnamed: 18": null
     },
     {
       "09_구간대분포 (5개 번호대 최근 20회차 분포 균형 기반 랭킹 TOP 15)": "회차",
@@ -237593,7 +237593,7 @@
   "10_동반출현궁합": [
     {
       "10_동반출현궁합 (직전 당첨번호와 함께 자주 출현한 번호 랭킹 TOP 15)": "기준 데이터: 총 1254회차 (표시: 1254회차 (누적 동반출현 합산))  |  평균 적중: 1.95개 / 6개  |  3개↑ 적중 회차: 383회차",
-      "Unnamed: 1": NaN,
+      "Unnamed: 1": null,
       "Unnamed: 2": null,
       "Unnamed: 3": null,
       "Unnamed: 4": null,
@@ -237609,8 +237609,8 @@
       "Unnamed: 14": null,
       "Unnamed: 15": null,
       "Unnamed: 16": null,
-      "Unnamed: 17": NaN,
-      "Unnamed: 18": NaN
+      "Unnamed: 17": null,
+      "Unnamed: 18": null
     },
     {
       "10_동반출현궁합 (직전 당첨번호와 함께 자주 출현한 번호 랭킹 TOP 15)": "회차",
