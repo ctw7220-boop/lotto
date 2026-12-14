@@ -1594,6 +1594,270 @@
     gap: 8px;
     justify-content: center;
   }
+
+  /* 모바일 화면 가독성 강화 (768px 이하에서 글자·버튼·터치 영역 확대) */
+  @media (max-width: 768px) {
+    html {
+      font-size: 18px;
+    }
+    body {
+      padding: 10px;
+    }
+    .studio-banner {
+      padding: 14px 16px;
+      gap: 12px;
+    }
+    .emblem-svg {
+      width: 62px;
+      height: 62px;
+    }
+    .yt-channel-badge,
+    .snow-badge {
+      font-size: 0.78rem;
+      padding: 4px 10px;
+    }
+    .brand-title h1 {
+      font-size: 1.65rem;
+    }
+    .brand-title .channel-num-tag {
+      font-size: 0.85rem;
+    }
+    .brand-sub {
+      font-size: 0.9rem;
+      line-height: 1.45;
+    }
+    .top-tab-btn {
+      padding: 13px 10px;
+      font-size: 1rem;
+    }
+    .guide-hero {
+      padding: 16px;
+    }
+    .guide-hero h2 {
+      font-size: 1.25rem;
+      line-height: 1.4;
+    }
+    .guide-hero p {
+      font-size: 0.96rem;
+      line-height: 1.65;
+    }
+    .guide-step-badge {
+      font-size: 0.84rem;
+    }
+    .guide-step-card h3 {
+      font-size: 1.08rem;
+    }
+    .guide-step-card p {
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+    .guide-fruit-card {
+      flex-direction: column;
+      align-items: stretch;
+      padding: 14px;
+    }
+    .guide-fruit-title {
+      font-size: 1.08rem;
+    }
+    .guide-fruit-desc {
+      font-size: 0.93rem;
+    }
+    .guide-fruit-sub {
+      font-size: 0.82rem;
+    }
+    .guide-fruit-go-btn {
+      width: 100%;
+      padding: 11px 14px;
+      font-size: 0.92rem;
+      margin-top: 4px;
+    }
+    .guide-tips-box {
+      font-size: 0.93rem;
+      line-height: 1.65;
+      padding: 14px 16px;
+    }
+    .card {
+      padding: 14px;
+    }
+    .section-title {
+      font-size: 0.92rem;
+      margin: 14px 0 8px;
+    }
+    .multi-toggle {
+      font-size: 0.82rem;
+      padding: 5px 10px;
+    }
+    .sheet-btn,
+    .exclude-sheet-btn,
+    .exclude-remove-btn {
+      padding: 10px 10px;
+      font-size: 0.88rem;
+    }
+    .exclude-hint {
+      font-size: 0.8rem;
+      line-height: 1.45;
+    }
+    .rec-sheet-controls {
+      font-size: 0.84rem;
+    }
+    .rec-select-input {
+      font-size: 0.84rem;
+      padding: 6px 8px;
+    }
+    .btn-rec-apply {
+      font-size: 0.84rem;
+      padding: 7px 12px;
+    }
+    .rec-sheet-result {
+      font-size: 0.82rem;
+    }
+    .rec-cand-item {
+      padding: 9px 10px;
+    }
+    .rec-cand-top {
+      font-size: 0.84rem;
+    }
+    .rec-cand-meta {
+      font-size: 0.8rem;
+    }
+    .rec-cand-nums {
+      font-size: 0.8rem;
+    }
+    textarea {
+      height: 72px;
+      font-size: 0.94rem;
+      padding: 10px 12px;
+    }
+    .winter-info strong {
+      font-size: 0.9rem;
+    }
+    .winter-info span {
+      font-size: 0.8rem;
+    }
+    .pattern-filter-item {
+      padding: 10px 11px;
+      font-size: 0.88rem;
+    }
+    .pct-preset-btn {
+      font-size: 0.82rem;
+      padding: 6px 9px;
+      min-height: 34px;
+    }
+    .pattern-filter-item input[type="number"] {
+      width: 60px;
+      font-size: 0.88rem;
+      min-height: 34px;
+    }
+    #patternFilterSummaryBar {
+      font-size: 0.82rem !important;
+    }
+    .stepper-btn {
+      width: 36px;
+      height: 36px;
+      font-size: 1rem;
+    }
+    .stepper-val {
+      font-size: 0.9rem;
+      min-width: 56px;
+    }
+    button.btn {
+      padding: 11px 14px;
+      font-size: 0.92rem;
+    }
+    .btn-xmas {
+      font-size: 1rem;
+      padding: 14px 16px;
+    }
+    .slip-top {
+      font-size: 0.82rem;
+    }
+    .slip-cell {
+      font-size: 0.8rem;
+      padding: 4px 0;
+    }
+    #top-info-bar {
+      font-size: 0.88rem;
+      padding: 10px 12px;
+    }
+    #top-info-bar .top-info-badge {
+      font-size: 0.78rem;
+    }
+    .result-header strong {
+      font-size: 1.04rem !important;
+    }
+    #statusText {
+      font-size: 0.88rem !important;
+      display: block;
+      margin-left: 0 !important;
+      margin-top: 4px;
+    }
+    .lotto-ball,
+    .slot-empty {
+      width: 50px;
+      height: 50px;
+      font-size: 1.1rem;
+    }
+    .lotto-ball small {
+      font-size: 0.62rem;
+    }
+    .metric-pill {
+      font-size: 0.84rem;
+      padding: 6px 10px;
+    }
+    .past-win-alert {
+      font-size: 0.84rem;
+      padding: 7px 10px;
+    }
+    .history-list {
+      font-size: 0.88rem;
+      max-height: 210px;
+    }
+    .history-meta-sub {
+      font-size: 0.8rem;
+    }
+    .excluded-history-header {
+      font-size: 0.86rem;
+    }
+    .excluded-history-list {
+      font-size: 0.84rem;
+    }
+    .badge {
+      font-size: 0.8rem;
+      padding: 3px 8px;
+    }
+    .info-source-btn {
+      font-size: 0.92rem;
+      padding: 10px 16px;
+    }
+    .info-sheet-chip {
+      font-size: 0.86rem;
+      padding: 8px 12px;
+    }
+    table.round-table,
+    table.winning-table {
+      font-size: 0.86rem;
+    }
+    table.round-table th,
+    table.round-table td,
+    table.winning-table th,
+    table.winning-table td {
+      padding: 8px 7px;
+    }
+    .winning-stat-card .w-lbl {
+      font-size: 0.8rem;
+    }
+    .winning-stat-card .w-val {
+      font-size: 1.12rem;
+    }
+    .winning-stat-card .w-sub {
+      font-size: 0.8rem;
+    }
+    .winning-search-input {
+      width: 100%;
+      font-size: 0.9rem;
+      padding: 8px 12px;
+    }
+  }
 </style>
 </head>
 <body>
@@ -1644,14 +1908,6 @@
         <input type="file" id="excludeJsonInput" accept=".json,application/json" style="display:none;" />
         <input type="file" id="winningJsonInput" accept=".json,application/json" style="display:none;" />
         <input type="file" id="passJsonInput" accept=".json,application/json" style="display:none;" />
-      </div>
-      <div class="round-chip">
-        <span class="lbl">LATEST ROUND</span>
-        <span class="val" id="bannerLatestRound">로딩 중...</span>
-      </div>
-      <div class="round-chip">
-        <span class="lbl">PICK COUNT</span>
-        <span class="val">6 BALLS</span>
       </div>
     </div>
   </header>
@@ -5786,13 +6042,16 @@ function applyLoadedDataSources() {
     }
   }
 
+  const bannerLatestEl = document.getElementById("bannerLatestRound");
   if (maxRoundNum > 0) {
     latestRoundLabel = bestRoundLabel;
     latestWinningNums = bestWinNums;
-    document.getElementById("bannerLatestRound").textContent =
-      `${latestRoundLabel}회차 (포함 ${includeSheets.length} · 제외 ${excludeSheets.length})`;
-  } else {
-    document.getElementById("bannerLatestRound").textContent =
+    if (bannerLatestEl) {
+      bannerLatestEl.textContent =
+        `${latestRoundLabel}회차 (포함 ${includeSheets.length} · 제외 ${excludeSheets.length})`;
+    }
+  } else if (bannerLatestEl) {
+    bannerLatestEl.textContent =
       `포함 ${includeSheets.length} · 제외 ${excludeSheets.length}`;
   }
 
@@ -5839,7 +6098,8 @@ async function initDataFiles() {
     INCLUDE_STORE = buildFallbackStore(FALLBACK_INCLUDE_NUMS, "임시 포함수");
     EXCLUDE_STORE = buildFallbackStore(FALLBACK_EXCLUDE_NUMS, "임시 제외수");
     applyLoadedDataSources();
-    document.getElementById("bannerLatestRound").textContent += " · 임시값";
+    const _bEl1 = document.getElementById("bannerLatestRound");
+    if (_bEl1) _bEl1.textContent += " · 임시값";
     return;
   }
 
@@ -5868,14 +6128,16 @@ async function initDataFiles() {
     applyLoadedDataSources();
 
     if (incFailed || excFailed) {
-      document.getElementById("bannerLatestRound").textContent += " · 임시값";
+      const _bEl2 = document.getElementById("bannerLatestRound");
+      if (_bEl2) _bEl2.textContent += " · 임시값";
     }
   } catch (error) {
     console.error("데이터 로드 오류 (임시 데이터 적용):", error);
     INCLUDE_STORE = buildFallbackStore(FALLBACK_INCLUDE_NUMS, "임시 포함수");
     EXCLUDE_STORE = buildFallbackStore(FALLBACK_EXCLUDE_NUMS, "임시 제외수");
     applyLoadedDataSources();
-    document.getElementById("bannerLatestRound").textContent = "임시 데이터 적용됨";
+    const _bEl3 = document.getElementById("bannerLatestRound");
+    if (_bEl3) _bEl3.textContent = "임시 데이터 적용됨";
   }
 }
 
