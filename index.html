@@ -77,7 +77,7 @@ fruit: "제외_바나나", shortDesc: "이월·연번 흐름에서 벗어난 번
 }, "06_제외_끝수과열편향": {
 fruit: "제외_오렌지", shortDesc: "특정 끝수 과열 편향을 유발하는 번호 제외 성향", detailDesc: "1의 자리 끝수 쏠림·과열 편향에 해당하는 번호를 제외 대상으로 잡은 시트입니다.", tag: "제외_오렌지 · 끝수 과열 편향"
 }, "07_제외_홀짝과다편향": {
-fruit: "제외_복숭아", shortDesc: "홀짝 비율 편향을 키우는 번호 제외 성향", detailDesc: "홀수 또는 짝수 한쪽으로 치우친 편향을 만드는 번호를 겨냥한 제외 시트입니다.", tag: "제외_복숭아 · 홀짝 과다 편향"
+fruit: "제외_복숭아", shortDesc: "홀수 또는 짝수 한쪽으로 치우친 편향을 키우는 번호 제외 성향", detailDesc: "홀수 또는 짝수 한쪽으로 치우친 편향을 만드는 번호를 겨냥한 제외 시트입니다.", tag: "제외_복숭아 · 홀짝 과다 편향"
 }, "08_제외_고저과다편향": {
 fruit: "제외_배", shortDesc: "저고 구간 편향을 키우는 번호 제외 성향", detailDesc: "저번호(1~22) 또는 고번호(23~45) 한쪽에 치우친 편향 번호를 거르는 제외 시트입니다.", tag: "제외_배 · 고저 과다 편향"
 }, "09_제외_구간대과다출현": {
@@ -129,6 +129,7 @@ card.querySelector("button").onclick = () => {
 const multiChk = document.getElementById("multiSheetCheck");
 if (multiChk) multiChk.checked = false;
 selectedSheetIndices = [idx];
+selectedRecommendedComboIdx = -1;
 syncSheetButtonStates();
 applySelectedSheets();
 updateRecommendedSheetPreview();
@@ -220,10 +221,6 @@ const TUNNEL_BOT = 104;
 const DROP_CHUTE_X = TRACK_CX;
 const DROP_CHUTE_HALF_W = 26;
 const DROP_CHUTE_BOT = 148;
-const CHUTE_X1 = TUNNEL_LEFT + 14;
-const CHUTE_Y1 = TUNNEL_TOP + 18;
-const CHUTE_X2 = TUNNEL_RIGHT - 14;
-const CHUTE_Y2 = TUNNEL_BOT - 14;
 let historyRecords = [];
 let excludedHistoryRecords = [];
 let consecutiveRejectCount = 0;
@@ -234,8 +231,6 @@ let manualCameraOverride = false;
 let isDragging = false;
 let dragStartY = 0;
 let dragStartCamY = 0;
-let latestWinningNums = [];
-let latestRoundLabel = "최신";
 let infoGroupMode = "include";
 let infoSelectedSheetName = SHEET_NAMES[0];
 function initSnowflakes() {
@@ -349,6 +344,9 @@ let PARSED_INCLUDE_CACHE = new Map();
 let PARSED_EXCLUDE_CACHE = new Map();
 let EXCLUDE_NUM_SET_CACHE = new Map();
 let WINNING_ROUND_MAP_CACHE = null;
+let HIST_PATTERN_INDEX_CACHE = null;
+let WINNING_WORKSPACE_CACHE = null;
+const INFO_TABLE_HTML_CACHE = new Map();
 function clearDataCaches() {
 PARSED_INCLUDE_CACHE.clear();
 PARSED_EXCLUDE_CACHE.clear();
@@ -373,9 +371,9 @@ const map = new Map();
 const norm = normalizeWinningStoreFromData2(WINNING_STORE);
 if (norm && Array.isArray(norm.rounds)) {
 for (const item of norm.rounds) {
-const rNum = Number(item.round) || parseRoundNumber(item.roundText || "");
+const rNum = Number(item.roundNum) || Number(item.round) || parseRoundNumber(item.roundText || "");
 if (rNum <= 0 || map.has(rNum)) continue;
-const bCandidate = Number(item.bonus ?? item.bonusNum ?? item.bnusNo);
+const bCandidate = Number(item.bonusNum ?? item.bonus ?? item.bonusNum ?? item.bnusNo);
 if (Number.isInteger(bCandidate) && bCandidate >= 1 && bCandidate <= 45) {
 map.set(rNum, bCandidate);
 } else {
@@ -438,7 +436,6 @@ document.getElementById("numInput").value = activeNums.join(", ");
 renderSlipPreview([]);
 if (!isRunning) {
 setupBalls(false);
-bindPatternFilterControls();
 renderEmptySlots();
 }
 if (showStatus) {
@@ -452,6 +449,7 @@ document.getElementById("statusText").textContent = activeNums.length > 6
 }
 function clearCurrentSheetAndNumbers(reasonText = "조건 미충족으로 선택 및 번호가 초기화되었습니다.") {
 selectedSheetIndices = [];
+selectedRecommendedComboIdx = -1;
 currentSheetName = "선택 없음";
 candidateList = [];
 syncSheetButtonStates();
@@ -474,7 +472,7 @@ function resetSelectedSheetsOnRecChange() {
 clearCurrentSheetAndNumbers("추천 조건이 변경되어 선택된 시트와 번호가 초기화되었습니다. 원하는 조합을 선택해 주세요.");
 updateRecommendedSheetPreview();
 }
-function applySelectedSheets(skipRecRefresh = false) {
+function applySelectedSheets() {
 const presets = getEffectiveSheetPresets();
 const indices = [...selectedSheetIndices].filter(i => i >= 0 && i < presets.length).sort((a, b) => a - b);
 if (!indices.length) {
@@ -526,6 +524,7 @@ btn.textContent = getFruitLabel(item.name);
 const fInfo = getFruitInfo(item.name);
 if (fInfo) btn.title = `${fInfo.shortDesc} (${stripSheetPrefix(item.name)})`;
 btn.onclick = () => {
+selectedRecommendedComboIdx = -1;
 if (isMultiSheetMode()) {
 if (selectedSheetIndices.includes(idx)) {
 if (selectedSheetIndices.length > 1) {
@@ -599,6 +598,42 @@ if (removedCount > 0) parts.push(`중복 ${removedCount}개 제거`);
 if (hardRemovedCnt > 0) parts.push(`제외수 ${hardRemovedCnt}개 제외`);
 parts.push(`총 ${activeNums.length}개 번호 장전됨`);
 document.getElementById("statusText").textContent = parts.join(" · ");
+return true;
+}
+function syncManualNumInputIfEdited(showAlertIfInvalid = false) {
+const numInp = document.getElementById("numInput");
+if (!numInp) return true;
+const rawText = numInp.value || "";
+const expectedStr = getFilteredCandidateNumbers(candidateList).join(", ");
+if (rawText.trim() === expectedStr.trim()) {
+return true;
+}
+const parsed = extractNumbersFromTextOrVal(rawText);
+const unique = [];
+for (const n of parsed) {
+if (Number.isInteger(n) && n >= 1 && n <= 45 && !unique.includes(n)) {
+unique.push(n);
+}
+}
+if (unique.length <= 6) {
+if (showAlertIfInvalid) {
+alert("1~45 사이의 서로 다른 번호를 6개 초과(최소 7개 이상) 입력해 주세요.");
+}
+return false;
+}
+candidateList = unique;
+if (!currentSheetName || currentSheetName === "선택 없음") {
+currentSheetName = "직접 입력";
+const slipLbl = document.getElementById("slipSheetLabel");
+if (slipLbl) slipLbl.textContent = currentSheetName;
+}
+const activeNums = getFilteredCandidateNumbers(candidateList);
+numInp.value = activeNums.join(", ");
+renderSlipPreview([]);
+if (!isRunning) {
+setupBalls(false);
+renderEmptySlots();
+}
 return true;
 }
 function buildDeferSetsForSelectedSheets() {
@@ -830,9 +865,11 @@ statusEl.textContent = "⚠ 게임 진행 중에는 초기화할 수 없습니�
 }
 return;
 }
+clearPendingDropTimer();
 isRunning = false;
 autoQueue = 0;
 consecutiveRejectCount = 0;
+inspectedRecordKey = null;
 releaseQueue = [];
 releaseCooldown = 0;
 historyRecords = [];
@@ -861,6 +898,7 @@ if (multiChk) {
 multiChk.checked = false;
 }
 selectedSheetIndices = [0];
+selectedRecommendedComboIdx = -1;
 selectedExcludeSheetNames = [];
 selectedExcludeRemoveSheetNames = [];
 const filterMaster = document.getElementById("patternFilterEnableChk");
@@ -891,6 +929,7 @@ syncPatternFilterRowStates();
 if (typeof renderSheetButtons === "function") renderSheetButtons();
 if (typeof renderExcludeSheetSelector === "function") renderExcludeSheetSelector();
 if (typeof applySelectedSheets === "function") applySelectedSheets();
+if (typeof updateRecommendedSheetPreview === "function") updateRecommendedSheetPreview();
 if (typeof renderHistory === "function") renderHistory();
 if (typeof renderExcludedHistory === "function") renderExcludedHistory();
 if (typeof renderEmptySlots === "function") renderEmptySlots();
@@ -898,10 +937,8 @@ if (typeof renderSlipPreview === "function") renderSlipPreview([]);
 if (typeof renderResultAnalysis === "function") renderResultAnalysis([]);
 if (typeof setupBalls === "function") setupBalls(false);
 syncGameControlsLockState();
-clearPendingDropTimer();
 const activeNums = getFilteredCandidateNumbers(candidateList);
-updateTopInfoBar( `초기화 완료 · 선택 분류: ${currentSheetName} · 후보 ${activeNums.length}개`, "초기화"
-);
+updateTopInfoBar(`초기화 완료 · 선택 분류: ${currentSheetName} · 후보 ${activeNums.length}개`, "초기화");
 const statusEl = document.getElementById("statusText");
 if (statusEl) {
 statusEl.textContent = "↺ 게임이 초기 상태로 리셋되었습니다.";
@@ -943,6 +980,12 @@ function startDrop() {
 clearPendingDropTimer();
 if (isGameTabClosedWindow()) {
 applyGameTabScheduleState();
+return;
+}
+if (!syncManualNumInputIfEdited(true)) {
+autoQueue = 0;
+isRunning = false;
+syncGameControlsLockState();
 return;
 }
 if (!ensureMinimumCandidatePool(7)) return;
@@ -1313,6 +1356,21 @@ sum, oddCount, evenCount, oddEvenText: `${oddCount}:${evenCount}`, lowCount, hig
 }
 function getAllHistoricalWinningDraws() {
 const roundMap = new Map();
+const winNorm = normalizeWinningStoreFromData2(WINNING_STORE);
+if (winNorm && Array.isArray(winNorm.rounds)) {
+for (const item of winNorm.rounds) {
+const rNum = Number(item.roundNum) || parseRoundNumber(item.roundText || "");
+if (rNum <= 0 || roundMap.has(rNum)) continue;
+const main6 = [...new Set((item.nums || []).map(Number).filter(n => Number.isInteger(n) && n >= 1 && n <= 45))].slice(0, 6).sort((a, b) => a - b);
+if (main6.length === 6) {
+roundMap.set(rNum, {
+roundNum: rNum,
+roundText: item.roundText || `${rNum}회`,
+nums: main6
+});
+}
+}
+}
 const stores = [INCLUDE_STORE, EXCLUDE_STORE];
 for (const store of stores) {
 if (!store || typeof store !== "object") continue;
@@ -1340,32 +1398,6 @@ roundNum, roundText: firstStr.endsWith("회") ? firstStr : `${roundNum}회`, num
 }
 return Array.from(roundMap.values()).sort((a, b) => b.roundNum - a.roundNum);
 }
-function getHistoricalSumStats(allDraws) {
-let minSum = Infinity;
-let maxSum = -Infinity;
-let sumTotal = 0;
-let count = 0;
-const sumFreqMap = new Map();
-for (const d of allDraws) {
-if (!Array.isArray(d.nums) || d.nums.length !== 6) continue;
-const s = d.nums.reduce((acc, n) => acc + n, 0);
-if (s < minSum) minSum = s;
-if (s > maxSum) maxSum = s;
-sumTotal += s;
-count++;
-sumFreqMap.set(s, (sumFreqMap.get(s) || 0) + 1);
-}
-let maxSumFreq = 0;
-for (const freq of sumFreqMap.values()) {
-if (freq > maxSumFreq) maxSumFreq = freq;
-}
-return {
-hasHistData: count > 0, roundCount: count, minSum: count > 0 ? minSum : 48, maxSum: count > 0 ? maxSum : 238, avgSum: count > 0 ? (sumTotal / count) : 138, sumFreqMap, maxSumFreq: Math.max(1, maxSumFreq)
-};
-}
-let HIST_PATTERN_INDEX_CACHE = null;
-let WINNING_WORKSPACE_CACHE = null;
-const INFO_TABLE_HTML_CACHE = new Map();
 function getStoreVersionToken(obj) {
 if (!obj || typeof obj !== "object") return "0";
 if (Array.isArray(obj)) {
@@ -1444,7 +1476,6 @@ return HIST_PATTERN_INDEX_CACHE;
 }
 function evaluatePatternProbability(nums, stats) {
 const idx = getHistoricalPatternIndexCache();
-const allDraws = idx.allDraws;
 const histSum = idx.histSum;
 const totalRounds = idx.totalRounds;
 const oddEvenHits = idx.oddEvenMap.get(stats.oddCount) || 0;
@@ -1843,6 +1874,7 @@ if (!isRunning) startDrop();
 function deleteHistoryItem(idx) {
 if (idx < 0 || idx >= historyRecords.length) return;
 historyRecords.splice(idx, 1);
+inspectedRecordKey = null;
 renderHistory();
 if (!isRunning) {
 if (historyRecords.length > 0) {
@@ -1854,12 +1886,16 @@ row.appendChild(createLottoBallEl(num, `${i + 1}구`));
 });
 renderSlipPreview(latest.nums);
 renderResultAnalysis(latest.nums);
-document.getElementById("statusText").textContent = `선택 기록 삭제됨 · 현재 최신 번호: ${latest.nums.map(n => String(n).padStart(2, "0")).join(", ")}`;
+const msg = `선택 기록 삭제됨 · 현재 최신 번호: ${latest.nums.map(n => String(n).padStart(2, "0")).join(", ")}`;
+updateTopInfoBar(msg, "기록삭제");
+document.getElementById("statusText").textContent = msg;
 } else {
 renderEmptySlots();
 renderSlipPreview([]);
 renderResultAnalysis([]);
-document.getElementById("statusText").textContent = "추첨 기록이 모두 삭제되었습니다.";
+const msg = "추첨 기록이 모두 삭제되었습니다.";
+updateTopInfoBar(msg, "기록삭제");
+document.getElementById("statusText").textContent = msg;
 }
 }
 }
@@ -2266,6 +2302,7 @@ if (isGameTabClosedWindow()) {
 applyGameTabScheduleState();
 return;
 }
+if (!syncManualNumInputIfEdited(true)) return;
 if (!ensureMinimumCandidatePool(7)) return;
 const count = selectedSeriesCount;
 autoQueue = Math.max(0, count - 1);
@@ -2376,7 +2413,8 @@ const chronological = [...historyRecords].reverse();
 const totalPages = Math.ceil(chronological.length / 5);
 for (let p = 0; p < totalPages; p++) {
 const chunk = chronological.slice(p * 5, p * 5 + 5);
-const sc = drawSingleSlipCanvas(chunk, p, totalPages, currentSheetName);
+const slipSheetTitle = chunk[0]?.sheet || currentSheetName;
+const sc = drawSingleSlipCanvas(chunk, p, totalPages, slipSheetTitle);
 const link = document.createElement("a");
 const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
 link.download = `xmas_lotto_slip_${p + 1}of${totalPages}_${stamp}.png`;
@@ -2708,7 +2746,7 @@ const rowCells = [
 `<td>-</td>`,
 `<td>${escHtmlFast(parsed.predRow.winText)}</td>`,
 `<td>${escHtmlFast(parsed.predRow.hitCount)}</td>`,
-`<td>${escHtmlFast(parsed.predRow.hitNums)}</td>`,
+`<td>-</td>`,
 `<td>-</td>`
 ];
 for (let i = 0; i < 15; i++) {
@@ -2900,32 +2938,28 @@ const summaryHtml = `
 <span class="w-sub">${allRounds[0].nums.map(n => String(n).padStart(2, "0")).join(" - ")}${allRounds[0].bonusNum ? ` + ${String(allRounds[0].bonusNum).padStart(2, "0")}` : ""}</span>
 </div>
 <div class="winning-stat-card">
-<span class="w-lbl">역대 평균 총합계</span>
-<span class="w-val">${avgSum}점</span>
-<span class="w-sub">총 ${analyzedCount}개 회차 기준</span>
+<span class="w-lbl">누적 분석 회차</span>
+<span class="w-val">${allRounds.length}개 회차</span>
+<span class="w-sub">${escHtmlFast(allRounds[allRounds.length - 1].roundText)} ~ ${escHtmlFast(allRounds[0].roundText)}</span>
 </div>
 <div class="winning-stat-card">
-<span class="w-lbl">역대 평균 종합패턴</span>
-<span class="w-val">${avgScore}%</span>
-<span class="w-sub">패턴 확률 종합 점수</span>
+<span class="w-lbl">역대 평균 총합 / 총평점</span>
+<span class="w-val">${avgSum}점 · ${avgScore}%</span>
+<span class="w-sub">종합 패턴 확률 기준</span>
 </div>
 <div class="winning-stat-card">
 <span class="w-lbl">최다 출현 TOP 5</span>
-<span class="w-val" style="font-size:0.9rem;">${top5Hot}</span>
-<span class="w-sub">본번호 6개 누적 기준</span>
+<span class="w-val" style="font-size:0.86rem;">${escHtmlFast(top5Hot)}</span>
+<span class="w-sub">누적 당첨 횟수 기준</span>
 </div>
 <div class="winning-stat-card">
 <span class="w-lbl">최저 출현 TOP 5</span>
-<span class="w-val" style="font-size:0.9rem;">${top5Cold}</span>
-<span class="w-sub">본번호 6개 누적 기준</span>
+<span class="w-val" style="font-size:0.86rem;">${escHtmlFast(top5Cold)}</span>
+<span class="w-sub">누적 당첨 횟수 기준</span>
 </div>
 `;
 WINNING_WORKSPACE_CACHE = {
-sig,
-allRounds,
-analyzedRows,
-summaryHtml,
-allRowsHtml: analyzedRows.map(item => item.html).join("")
+sig, allRoundsCount: allRounds.length, latestRoundText: allRounds[0].roundText, analyzedRows, summaryHtml
 };
 return WINNING_WORKSPACE_CACHE;
 }
@@ -2934,249 +2968,313 @@ const metaEl = document.getElementById("winningMetaLine");
 const countBadge = document.getElementById("winningCountBadge");
 const summaryGrid = document.getElementById("winningSummaryGrid");
 const tbody = document.getElementById("winningTableBody");
-const filteredInfo = document.getElementById("winningFilteredInfo");
+const infoEl = document.getElementById("winningFilteredInfo");
 const norm = normalizeWinningStoreFromData2(WINNING_STORE);
 if (!norm || !norm.rounds.length) {
 if (metaEl) metaEl.textContent = "data2.json 당첨번호 데이터 없음";
 if (countBadge) countBadge.textContent = "0개 회차";
 if (summaryGrid) summaryGrid.innerHTML = "";
 if (tbody) {
-tbody.innerHTML = `<tr><td colspan="10" style="padding:20px; color:#94a3b8;">data2.json에서 당첨번호 데이터를 불러오지 못했습니다.</td></tr>`;
+tbody.innerHTML = `<tr><td colspan="10" style="padding:20px; color:#94a3b8;">data2.json을 불러오면 역대 당첨번호와 패턴 분석표가 표시됩니다.</td></tr>`;
 }
 return;
 }
 const cached = getCachedWinningWorkspaceData(norm);
-const allRounds = cached.allRounds;
-if (metaEl) {
-metaEl.textContent = `최신 ${allRounds[0].roundText} ~ ${allRounds[allRounds.length - 1].roundText} · 총 ${allRounds.length}개 회차`;
-}
-if (countBadge) {
-countBadge.textContent = `${allRounds.length}개 회차`;
-}
-if (summaryGrid && summaryGrid.dataset.renderKey !== cached.sig) {
+if (metaEl) metaEl.textContent = `data2.json 기준 · 최신 ${cached.latestRoundText} 반영`;
+if (countBadge) countBadge.textContent = `${cached.allRoundsCount}개 회차`;
+if (summaryGrid && summaryGrid.dataset.sig !== cached.sig) {
 summaryGrid.innerHTML = cached.summaryHtml;
-summaryGrid.dataset.renderKey = cached.sig;
+summaryGrid.dataset.sig = cached.sig;
 }
-const q = String(winningSearchQuery || "").trim().toLowerCase();
-if (!q) {
-if (filteredInfo) {
-filteredInfo.textContent = `최신 회차부터 내림차순 표시 (${cached.analyzedRows.length}개 회차) · 총평점수는 종합 패턴 확률(%) 기준`;
-}
-if (tbody) {
-const fullKey = `${cached.sig}||ALL`;
-if (tbody.dataset.renderKey !== fullKey) {
-tbody.innerHTML = cached.allRowsHtml;
-tbody.dataset.renderKey = fullKey;
-}
-}
-return;
-}
-const filtered = cached.analyzedRows.filter((item) => item.searchBlob.includes(q));
-if (filteredInfo) {
-filteredInfo.textContent = `검색어 "${winningSearchQuery}" 결과: ${filtered.length}개 회차 (전체 ${cached.analyzedRows.length}회)`;
+const q = (winningSearchQuery || "").trim().toLowerCase();
+const filtered = q
+? cached.analyzedRows.filter(r => r.searchBlob.includes(q))
+: cached.analyzedRows;
+if (infoEl) {
+infoEl.textContent = q
+? `검색 "${winningSearchQuery.trim()}" 결과: ${filtered.length} / ${cached.allRoundsCount}개 회차`
+: `최신 회차부터 내림차순 표시 (${cached.allRoundsCount}개 회차) · 총평점수는 종합 패턴 확률(%) 기준`;
 }
 if (!tbody) return;
 if (!filtered.length) {
-tbody.innerHTML = `<tr><td colspan="10" style="padding:18px; color:#94a3b8;">검색 조건에 맞는 회차가 없습니다.</td></tr>`;
-tbody.dataset.renderKey = `${cached.sig}||Q:${q}||0`;
+tbody.innerHTML = `<tr><td colspan="10" style="padding:18px; color:#fca5a5;">검색 조건에 맞는 회차가 없습니다.</td></tr>`;
+tbody.dataset.renderKey = "";
 return;
 }
-const qKey = `${cached.sig}||Q:${q}||${filtered.length}`;
-if (tbody.dataset.renderKey !== qKey) {
-tbody.innerHTML = filtered.map(item => item.html).join("");
-tbody.dataset.renderKey = qKey;
+const renderKey = `${cached.sig}||q:${q}`;
+if (tbody.dataset.renderKey === renderKey) return;
+const htmlParts = new Array(filtered.length);
+for (let i = 0; i < filtered.length; i++) {
+htmlParts[i] = filtered[i].html;
 }
+tbody.innerHTML = htmlParts.join("");
+tbody.dataset.renderKey = renderKey;
 }
-function hydrateFromStores() {
+function applyDataSources(incData, excData, winData = null) {
 clearDataCaches();
+if (incData && typeof incData === "object" && Object.keys(incData).length > 0) {
+INCLUDE_STORE = incData;
+}
+if (excData && typeof excData === "object" && Object.keys(excData).length > 0) {
+EXCLUDE_STORE = excData;
+}
+if (winData !== null && winData !== undefined) {
+WINNING_STORE = winData;
+}
 const { includeSheets, excludeSheets } = classifyIncludeExcludeSheets();
-if (includeSheets.length && !includeSheets.includes(infoSelectedSheetName) && infoGroupMode === "include") {
+if (!includeSheets.includes(infoSelectedSheetName) && includeSheets.length) {
 infoSelectedSheetName = includeSheets[0];
-} else if (excludeSheets.length && !excludeSheets.includes(infoSelectedSheetName) && infoGroupMode === "exclude") {
+}
+if (infoGroupMode === "exclude" && excludeSheets.length && !excludeSheets.includes(infoSelectedSheetName)) {
 infoSelectedSheetName = excludeSheets[0];
 }
-const firstIncParsed = getCachedParsedSheet(INCLUDE_STORE, includeSheets[0] || SHEET_NAMES[0], false);
-if (firstIncParsed.drawRows.length > 0) {
-latestRoundLabel = firstIncParsed.drawRows[0].roundText;
-latestWinningNums = extractNumbersFromTextOrVal(firstIncParsed.drawRows[0].winText);
-}
-const validIndices = selectedSheetIndices.filter(i => i >= 0 && i < includeSheets.length);
-selectedSheetIndices = validIndices.length ? validIndices : [0];
-renderGuideWorkspace();
 renderSheetButtons();
+renderGuideWorkspace();
 renderExcludeSheetSelector();
 applySelectedSheets();
 updateRecommendedSheetPreview();
-updateGroupCountsAndButtons();
 renderInfoSheetSelector();
 renderInfoFullHistoryTable();
 renderWinningWorkspace();
 }
-function getKoreaTimeParts(now = new Date()) {
-const formatter = new Intl.DateTimeFormat("en-US", {
-timeZone: "Asia/Seoul", weekday: "short", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false
-});
-const parts = formatter.formatToParts(now);
-const map = {};
-for (const p of parts) {
-if (p.type !== "literal") map[p.type] = p.value;
+function parseJsonFileWithEncodingFallback(file) {
+return new Promise((resolve, reject) => {
+const reader = new FileReader();
+reader.onload = () => {
+try {
+const buf = reader.result;
+let text = new TextDecoder("utf-8", { fatal: false }).decode(buf);
+if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+let parsed;
+try {
+parsed = JSON.parse(text);
+} catch (_) {
+const eucText = new TextDecoder("euc-kr", { fatal: false }).decode(buf);
+parsed = JSON.parse(eucText);
 }
-const dayMap = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
-return {
-day: dayMap[map.weekday] ?? now.getDay(), hour: parseInt(map.hour, 10) || 0, minute: parseInt(map.minute, 10) || 0, second: parseInt(map.second, 10) || 0
+resolve(parsed);
+} catch (err) {
+reject(err);
+}
 };
+reader.onerror = () => reject(reader.error || new Error("파일 읽기 실패"));
+reader.readAsArrayBuffer(file);
+});
 }
-function isGameTabClosedWindow(now = new Date()) {
-if (isXmasAdminUnlocked) return false;
-const k = getKoreaTimeParts(now);
-const minsOfDay = k.hour * 60 + k.minute;
-if (k.day === 6 && minsOfDay >= 20 * 60) return true;
-if (k.day === 0) return true;
-if (k.day === 1 && minsOfDay < 6 * 60) return true;
+let localPickIncData = null;
+let localPickExcData = null;
+let localPickWinData = null;
+function markLocalFileBtnLoaded(btnId, fileName) {
+const btn = document.getElementById(btnId);
+if (!btn) return;
+btn.classList.add("loaded");
+btn.textContent = `✓ ${fileName}`;
+}
+function commitLocalPickedJsonStores() {
+if (!localPickIncData && !localPickExcData && !localPickWinData) return;
+applyDataSources( localPickIncData || INCLUDE_STORE, localPickExcData || EXCLUDE_STORE, localPickWinData !== null ? localPickWinData : WINNING_STORE
+);
+}
+function initLocalJsonFilePickers() {
+const box = document.getElementById("localJsonPickerBox");
+const isFileProto = window.location.protocol === "file:";
+if (box && isFileProto) {
+box.style.display = "flex";
+}
+const pairs = [
+{ btnId: "pickIncludeJsonBtn", inputId: "includeJsonInput", target: "inc" }, { btnId: "pickExcludeJsonBtn", inputId: "excludeJsonInput", target: "exc" }, { btnId: "pickWinningJsonBtn", inputId: "winningJsonInput", target: "win" }, { btnId: "pickPassJsonBtn", inputId: "passJsonInput", target: "pass" }
+];
+pairs.forEach(({ btnId, inputId, target }) => {
+const btn = document.getElementById(btnId);
+const inp = document.getElementById(inputId);
+if (!btn || !inp) return;
+btn.addEventListener("click", () => inp.click());
+inp.addEventListener("change", async (e) => {
+const file = e.target.files && e.target.files[0];
+if (!file) return;
+try {
+const parsed = await parseJsonFileWithEncodingFallback(file);
+if (target === "inc") {
+localPickIncData = parsed;
+markLocalFileBtnLoaded(btnId, file.name);
+commitLocalPickedJsonStores();
+} else if (target === "exc") {
+localPickExcData = parsed;
+markLocalFileBtnLoaded(btnId, file.name);
+commitLocalPickedJsonStores();
+} else if (target === "win") {
+localPickWinData = parsed;
+markLocalFileBtnLoaded(btnId, file.name);
+commitLocalPickedJsonStores();
+} else if (target === "pass") {
+const extracted = extractPasscodesFromJson(parsed);
+if (extracted.length > 0) {
+configuredPasscodes = extracted;
+passcodeConfigLoaded = true;
+markLocalFileBtnLoaded(btnId, file.name);
+const fb = document.getElementById("pinFeedbackMsg");
+if (fb && document.getElementById("xmasPinModal")?.classList.contains("open")) {
+fb.classList.remove("ok");
+fb.textContent = `${file.name} 비밀번호 반영됨 (${extracted.length}개)`;
+}
+} else {
+alert("pass.json에서 유효한 4자리 비밀번호를 찾지 못했습니다.");
+}
+}
+} catch (err) {
+alert(`${file.name} 파일을 읽는 중 오류가 발생했습니다: ${err.message || err}`);
+} finally {
+inp.value = "";
+}
+});
+});
+}
+function fetchJsonWithFallback(urls) {
+const tryNext = (idx) => {
+if (idx >= urls.length) return Promise.reject(new Error("모든 경로에서 JSON 로드 실패"));
+const url = urls[idx];
+return fetch(url, { cache: "no-store" })
+.then((res) => {
+if (!res.ok) throw new Error(`HTTP ${res.status}`);
+return res.arrayBuffer();
+})
+.then((buf) => {
+let text = new TextDecoder("utf-8", { fatal: false }).decode(buf);
+if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+try {
+return JSON.parse(text);
+} catch (_) {
+const eucText = new TextDecoder("euc-kr", { fatal: false }).decode(buf);
+return JSON.parse(eucText);
+}
+})
+.catch(() => tryNext(idx + 1));
+};
+return tryNext(0);
+}
+const DEFAULT_PASSCODES = ["1004"];
+let configuredPasscodes = [...DEFAULT_PASSCODES];
+let passcodeConfigLoaded = false;
+let gameUnlockedByPin = false;
+let pinCountdownIntervalId = null;
+function normalizeFourDigitCode(val) {
+if (typeof val === "number" && Number.isInteger(val)) {
+if (val >= 0 && val <= 9999) return String(val).padStart(4, "0");
+return null;
+}
+const s = String(val ?? "").trim();
+if (/^\d{4}$/.test(s)) return s;
+return null;
+}
+function extractPasscodesFromJson(raw) {
+const found = new Set();
+const addCandidate = (v) => {
+const code = normalizeFourDigitCode(v);
+if (code) found.add(code);
+};
+if (Array.isArray(raw)) {
+raw.forEach(item => {
+if (typeof item === "string" || typeof item === "number") {
+addCandidate(item);
+} else if (item && typeof item === "object") {
+["pin", "pass", "passcode", "password", "code", "pw"].forEach(k => {
+if (item[k] !== undefined) addCandidate(item[k]);
+});
+}
+});
+} else if (raw && typeof raw === "object") {
+["pins", "passcodes", "passwords", "codes", "allowedPins", "allowed"].forEach(listKey => {
+if (Array.isArray(raw[listKey])) {
+raw[listKey].forEach(addCandidate);
+}
+});
+["pin", "pass", "passcode", "password", "code", "pw"].forEach(k => {
+if (raw[k] !== undefined) addCandidate(raw[k]);
+});
+}
+return Array.from(found);
+}
+function loadPasscodeConfig() {
+return fetchJsonWithFallback(["./pass.json", "pass.json", "../pass.json", "/pass.json"])
+.then((raw) => {
+const codes = extractPasscodesFromJson(raw);
+if (codes.length > 0) {
+configuredPasscodes = codes;
+}
+passcodeConfigLoaded = true;
+})
+.catch(() => {
+passcodeConfigLoaded = true;
+});
+}
+function isGameTabClosedWindow() {
+if (gameUnlockedByPin) return false;
+const now = new Date();
+const day = now.getDay();
+const mins = now.getHours() * 60 + now.getMinutes();
+if (day === 6 && mins >= 20 * 60) return true;
+if (day === 0) return true;
+if (day === 1 && mins < 6 * 60) return true;
 return false;
 }
-function getSecondsUntilGameOpen(now = new Date()) {
-const k = getKoreaTimeParts(now);
-const elapsedToday = k.hour * 3600 + k.minute * 60 + k.second;
-let daysUntilMon = (1 - k.day + 7) % 7;
-if (k.day === 1 && elapsedToday < 6 * 3600) {
-daysUntilMon = 0;
+function getNextGameOpenDate(fromDate = new Date()) {
+const target = new Date(fromDate.getTime());
+target.setHours(6, 0, 0, 0);
+const day = fromDate.getDay();
+const mins = fromDate.getHours() * 60 + fromDate.getMinutes();
+if (day === 6 && mins >= 20 * 60) {
+target.setDate(target.getDate() + 2);
+} else if (day === 0) {
+target.setDate(target.getDate() + 1);
+} else if (day === 1 && mins < 6 * 60) {
+} else {
+target.setDate(target.getDate() + ((8 - day) % 7 || 7));
 }
-const targetElapsed = daysUntilMon * 86400 + 6 * 3600;
-return Math.max(0, targetElapsed - elapsedToday);
+return target;
 }
-function formatDurationHms(totalSec) {
-const hrs = Math.floor(totalSec / 3600);
-const mins = Math.floor((totalSec % 3600) / 60);
-const secs = Math.floor(totalSec % 60);
-return `${String(hrs).padStart(2, "0")}시간 ${String(mins).padStart(2, "0")}분 ${String(secs).padStart(2, "0")}초`;
+function formatDurationHms(ms) {
+const totalSec = Math.max(0, Math.floor(ms / 1000));
+const h = Math.floor(totalSec / 3600);
+const m = Math.floor((totalSec % 3600) / 60);
+const s = totalSec % 60;
+return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
 }
-let activeTopTab = "guide";
-let gameClosedCountdownTimer = null;
-function updateGameClosedCountdownText() {
-const k = getKoreaTimeParts(new Date());
+function updateGameClosedCountdown() {
+const countdownEl = document.getElementById("gameClosedCountdown");
+const clockLblEl = document.getElementById("gameClosedClockLabel");
+if (!countdownEl) return;
+const now = new Date();
+const nextOpen = getNextGameOpenDate(now);
+const diffMs = Math.max(0, nextOpen.getTime() - now.getTime());
+countdownEl.textContent = formatDurationHms(diffMs);
+if (clockLblEl) {
 const dayNames = ["일", "월", "화", "수", "목", "금", "토"];
-const nowStr = `${dayNames[k.day]}요일 ${String(k.hour).padStart(2, "0")}:${String(k.minute).padStart(2, "0")}:${String(k.second).padStart(2, "0")}`;
-const lblEl = document.getElementById("gameClosedClockLabel");
-const valEl = document.getElementById("gameClosedCountdown");
-if (lblEl) {
-lblEl.textContent = `현재 시각 (${nowStr} KST) · 월요일 06:00 오픈까지 남은 시간`;
-}
-if (valEl) {
-valEl.textContent = formatDurationHms(getSecondsUntilGameOpen(new Date()));
+const nowStr = `${now.getMonth() + 1}/${now.getDate()}(${dayNames[now.getDay()]}) ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}:${String(now.getSeconds()).padStart(2, "0")}`;
+clockLblEl.textContent = `현재 ${nowStr} · 월요일 06:00 오픈까지 남은 시간`;
 }
 }
-function applyGameTabScheduleState() {
-const closed = isGameTabClosedWindow(new Date());
-const gameTabBtn = document.getElementById("topGameTabBtn");
-const gameWs = document.getElementById("gameWorkspace");
-const closedPanel = document.getElementById("gameClosedNotice");
-if (gameTabBtn) {
-gameTabBtn.classList.toggle("locked-tab", closed);
-gameTabBtn.textContent = closed ? "🔒 게임 (준비중)" : "🎮 게임";
-}
-if (activeTopTab !== "game") {
-if (gameWs) gameWs.style.display = "none";
-if (closedPanel) closedPanel.style.display = "none";
-return;
-}
-if (closed) {
-if (isRunning) {
-isRunning = false;
-autoQueue = 0;
-syncGameControlsLockState();
-}
-if (gameWs) gameWs.style.display = "none";
-if (closedPanel) closedPanel.style.display = "flex";
-updateGameClosedCountdownText();
-if (!gameClosedCountdownTimer) {
-gameClosedCountdownTimer = setInterval(updateGameClosedCountdownText, 1000);
-}
-} else {
-if (gameClosedCountdownTimer) {
-clearInterval(gameClosedCountdownTimer);
-gameClosedCountdownTimer = null;
-}
-if (closedPanel) closedPanel.style.display = "none";
-if (gameWs) gameWs.style.display = "grid";
-}
-}
-function switchTopTab(tab) {
-activeTopTab = tab;
-const guideBtn = document.getElementById("topGuideTabBtn");
-const gameBtn = document.getElementById("topGameTabBtn");
-const infoBtn = document.getElementById("topInfoTabBtn");
-const winBtn = document.getElementById("topWinningTabBtn");
-const guideWs = document.getElementById("guideWorkspace");
-const gameWs = document.getElementById("gameWorkspace");
-const closedPanel = document.getElementById("gameClosedNotice");
-const infoWs = document.getElementById("infoWorkspace");
-const winWs = document.getElementById("winningWorkspace");
-guideBtn?.classList.toggle("active", tab === "guide");
-gameBtn?.classList.toggle("active", tab === "game");
-infoBtn?.classList.toggle("active", tab === "info");
-winBtn?.classList.toggle("active", tab === "winning");
-if (guideWs) guideWs.classList.toggle("active", tab === "guide");
-if (infoWs) infoWs.classList.toggle("active", tab === "info");
-if (winWs) winWs.classList.toggle("active", tab === "winning");
-if (tab === "game") {
+function startClosedCountdownTimer() {
+updateGameClosedCountdown();
+if (pinCountdownIntervalId !== null) return;
+pinCountdownIntervalId = setInterval(() => {
+updateGameClosedCountdown();
+if (!isGameTabClosedWindow() && activeTopTab === "game") {
 applyGameTabScheduleState();
-} else {
-if (gameWs) gameWs.style.display = "none";
-if (closedPanel) closedPanel.style.display = "none";
 }
-if (tab === "info") {
-renderInfoSheetSelector();
-renderInfoFullHistoryTable();
-} else if (tab === "winning") {
-renderWinningWorkspace();
+}, 1000);
+}
+function stopClosedCountdownTimer() {
+if (pinCountdownIntervalId !== null) {
+clearInterval(pinCountdownIntervalId);
+pinCountdownIntervalId = null;
 }
 }
-document.getElementById("topGuideTabBtn").onclick = () => switchTopTab("guide");
-document.getElementById("topGameTabBtn").onclick = () => switchTopTab("game");
-document.getElementById("topInfoTabBtn").onclick = () => switchTopTab("info");
-document.getElementById("topWinningTabBtn").onclick = () => switchTopTab("winning");
-document.getElementById("goGameFromGuideBtn")?.addEventListener("click", () => switchTopTab("game"));
-document.getElementById("goInfoFromClosedBtn")?.addEventListener("click", () => switchTopTab("info"));
-document.getElementById("btnGroupInclude").onclick = () => setInfoGroupMode("include");
-document.getElementById("btnGroupExclude").onclick = () => setInfoGroupMode("exclude");
-document.getElementById("multiSheetCheck").onchange = () => {
-if (!isMultiSheetMode() && selectedSheetIndices.length > 1) {
-selectedSheetIndices = [selectedSheetIndices[0]];
-syncSheetButtonStates();
-applySelectedSheets();
-}
-};
-document.getElementById("recRecentRoundsSel")?.addEventListener("change", () => {
-selectedRecommendedComboIdx = -1;
-resetSelectedSheetsOnRecChange();
-});
-document.getElementById("recComboCountSel")?.addEventListener("change", () => {
-selectedRecommendedComboIdx = -1;
-resetSelectedSheetsOnRecChange();
-});
-document.getElementById("applyRecommendedSheetsBtn")?.addEventListener("click", applyRecommendedSheets);
-document.getElementById("winningRoundSearch")?.addEventListener("input", (e) => {
-winningSearchQuery = e.target.value || "";
-renderWinningWorkspace();
-});
-document.getElementById("winningResetFilterBtn")?.addEventListener("click", () => {
-winningSearchQuery = "";
-const inp = document.getElementById("winningRoundSearch");
-if (inp) inp.value = "";
-renderWinningWorkspace();
-});
-const PASS_JSON_URL = "./pass.json";
-let PASS_CONFIG = null;
-let isXmasAdminUnlocked = false;
 function getPinBoxes() {
-return [
-document.getElementById("pinBox0"), document.getElementById("pinBox1"), document.getElementById("pinBox2"), document.getElementById("pinBox3")
-].filter(Boolean);
+return [0, 1, 2, 3].map(i => document.getElementById(`pinBox${i}`)).filter(Boolean);
 }
 function clearPinBoxes(focusFirst = true) {
 const boxes = getPinBoxes();
-boxes.forEach((b) => {
+boxes.forEach(b => {
 b.value = "";
 b.classList.remove("error");
 });
@@ -3184,158 +3282,108 @@ if (focusFirst && boxes[0]) {
 setTimeout(() => boxes[0].focus(), 30);
 }
 }
-function setPinBoxesError() {
+function getEnteredPinValue() {
+return getPinBoxes().map(b => b.value).join("");
+}
+function setPinErrorState(msg) {
+const fb = document.getElementById("pinFeedbackMsg");
 const boxes = getPinBoxes();
-boxes.forEach((b) => {
+if (fb) {
+fb.classList.remove("ok");
+fb.textContent = msg;
+}
+boxes.forEach(b => {
 b.classList.remove("error");
 void b.offsetWidth;
 b.classList.add("error");
 });
-}
-function getEnteredPinValue() {
-return getPinBoxes().map(b => b.value.trim()).join("");
+clearPinBoxes(true);
 }
 function openXmasPinModal() {
 const backdrop = document.getElementById("xmasPinModal");
 const fb = document.getElementById("pinFeedbackMsg");
-const sub = document.getElementById("pinModalSub");
-if (!backdrop) return;
 if (fb) {
-fb.textContent = "";
 fb.classList.remove("ok");
+fb.textContent = "";
 }
-if (sub) {
-sub.textContent = isXmasAdminUnlocked
-? "현재 관리자 모드가 활성화되어 있습니다. 재잠금하려면 비밀번호를 다시 입력하세요."
-: "비밀번호 4자리를 입력하세요.";
-}
-backdrop.classList.add("open");
 clearPinBoxes(true);
+if (backdrop) backdrop.classList.add("open");
+if (!passcodeConfigLoaded) {
+loadPasscodeConfig();
+}
 }
 function closeXmasPinModal() {
 const backdrop = document.getElementById("xmasPinModal");
 if (backdrop) backdrop.classList.remove("open");
-clearPinBoxes(false);
 }
-async function sha256Hex(text) {
-if (!window.crypto || !window.crypto.subtle) {
-throw new Error("Web Crypto API unavailable");
+async function verifyAndUnlockWithPin() {
+if (!passcodeConfigLoaded) {
+await loadPasscodeConfig();
 }
-const encoder = new TextEncoder();
-const data = encoder.encode(String(text));
-const hashBuffer = await window.crypto.subtle.digest("SHA-256", data);
-const hashArray = Array.from(new Uint8Array(hashBuffer));
-return hashArray.map(b => b.toString(16).padStart(2, "0")).join("");
-}
-async function verifyPinAgainstPassJson(pinStr) {
-if (!/^\d{4}$/.test(pinStr)) {
-return { ok: false, reason: "4자리 숫자를 모두 입력하세요." };
-}
-let cfg = PASS_CONFIG;
-if (!cfg) {
-try {
-const res = await fetch(`${PASS_JSON_URL}?t=${Date.now()}`, { cache: "no-store" });
-if (res.ok) {
-cfg = await res.json();
-PASS_CONFIG = cfg;
-}
-} catch (_) {}
-}
-if (!cfg || typeof cfg !== "object") {
-return { ok: false, reason: "pass.json 비밀번호 설정을 불러올 수 없습니다." };
-}
-if (cfg.enabled === false) {
-return { ok: true, reason: "" };
-}
-const expectedPlain = String(cfg.pin ?? cfg.password ?? cfg.code ?? "").trim();
-if (expectedPlain) {
-return { ok: pinStr === expectedPlain, reason: "비밀번호가 일치하지 않습니다." };
-}
-const expectedHash = String(cfg.pinSha256 ?? cfg.sha256 ?? cfg.hash ?? "").trim().toLowerCase();
-if (expectedHash) {
-try {
-const actualHash = (await sha256Hex(pinStr)).toLowerCase();
-return { ok: actualHash === expectedHash, reason: "비밀번호가 일치하지 않습니다." };
-} catch (_) {
-return { ok: false, reason: "보안 해시 검증 중 오류가 발생했습니다." };
-}
-}
-return { ok: false, reason: "pass.json에 유효한 비밀번호 필드가 없습니다." };
-}
-async function submitXmasPin() {
-const pinStr = getEnteredPinValue();
-const fb = document.getElementById("pinFeedbackMsg");
-if (pinStr.length < 4) {
-if (fb) {
-fb.textContent = "4자리 숫자를 모두 입력하세요.";
-fb.classList.remove("ok");
-}
-setPinBoxesError();
+const entered = getEnteredPinValue();
+if (entered.length < 4) {
+setPinErrorState("4자리 숫자를 모두 입력해 주세요.");
 return;
 }
-const result = await verifyPinAgainstPassJson(pinStr);
-if (result.ok) {
-isXmasAdminUnlocked = true;
+if (configuredPasscodes.includes(entered)) {
+gameUnlockedByPin = true;
+const fb = document.getElementById("pinFeedbackMsg");
 if (fb) {
-fb.textContent = "인증 성공! 관리자 모드로 전환됩니다.";
 fb.classList.add("ok");
+fb.textContent = "인증되었습니다! 게임 화면으로 이동합니다.";
 }
 setTimeout(() => {
 closeXmasPinModal();
 if (activeTopTab === "game") {
 applyGameTabScheduleState();
+} else {
+switchTopTab("game");
 }
 }, 220);
 } else {
-if (fb) {
-fb.textContent = result.reason || "비밀번호가 일치하지 않습니다.";
-fb.classList.remove("ok");
-}
-setPinBoxesError();
-clearPinBoxes(true);
+setPinErrorState("비밀번호가 올바르지 않습니다. 다시 입력해 주세요.");
 }
 }
-function bindPinModalEvents() {
-const triggerSvg = document.getElementById("xmasTreeTriggerSvg");
-if (triggerSvg) {
-triggerSvg.addEventListener("click", (e) => {
-e.preventDefault();
-e.stopPropagation();
+function initXmasPinUnlockSystem() {
+const treeSvg = document.getElementById("xmasTreeTriggerSvg");
+const closeBtn = document.getElementById("closePinModalBtn");
+const submitBtn = document.getElementById("submitPinBtn");
+const backdrop = document.getElementById("xmasPinModal");
+const boxes = getPinBoxes();
+if (treeSvg) {
+treeSvg.addEventListener("click", () => {
 openXmasPinModal();
 });
 }
-const submitBtn = document.getElementById("submitPinBtn");
-const closeBtn = document.getElementById("closePinModalBtn");
-const backdrop = document.getElementById("xmasPinModal");
-if (submitBtn) submitBtn.addEventListener("click", submitXmasPin);
-if (closeBtn) closeBtn.addEventListener("click", closeXmasPinModal);
+if (closeBtn) {
+closeBtn.addEventListener("click", closeXmasPinModal);
+}
+if (submitBtn) {
+submitBtn.addEventListener("click", verifyAndUnlockWithPin);
+}
 if (backdrop) {
 backdrop.addEventListener("click", (e) => {
 if (e.target === backdrop) closeXmasPinModal();
 });
 }
-const boxes = getPinBoxes();
 boxes.forEach((box, idx) => {
 box.addEventListener("input", (e) => {
 const digitsOnly = String(e.target.value || "").replace(/\D/g, "");
 e.target.value = digitsOnly.slice(-1);
-box.classList.remove("error");
 if (e.target.value && idx < boxes.length - 1) {
 boxes[idx + 1].focus();
 }
 if (idx === boxes.length - 1 && getEnteredPinValue().length === 4) {
-submitXmasPin();
+verifyAndUnlockWithPin();
 }
 });
 box.addEventListener("keydown", (e) => {
-if (e.key === "Backspace" && !box.value && idx > 0) {
+if (e.key === "Backspace" && !e.target.value && idx > 0) {
 boxes[idx - 1].focus();
-boxes[idx - 1].value = "";
 } else if (e.key === "Enter") {
 e.preventDefault();
-submitXmasPin();
+verifyAndUnlockWithPin();
 } else if (e.key === "Escape") {
-e.preventDefault();
 closeXmasPinModal();
 }
 });
@@ -3345,121 +3393,140 @@ const pasted = (e.clipboardData?.getData("text") || "").replace(/\D/g, "").slice
 if (!pasted) return;
 for (let i = 0; i < boxes.length; i++) {
 boxes[i].value = pasted[i] || "";
-boxes[i].classList.remove("error");
 }
+const nextFocusIdx = Math.min(pasted.length, boxes.length - 1);
+if (boxes[nextFocusIdx]) boxes[nextFocusIdx].focus();
 if (pasted.length === 4) {
-submitXmasPin();
-} else if (boxes[pasted.length]) {
-boxes[pasted.length].focus();
+verifyAndUnlockWithPin();
 }
 });
 });
+loadPasscodeConfig();
 }
-function markLocalJsonButtonLoaded(btnId, fileName) {
-const btn = document.getElementById(btnId);
-if (!btn) return;
-btn.classList.add("loaded");
-btn.textContent = `✓ ${fileName}`;
+function applyGameTabScheduleState() {
+const gameEl = document.getElementById("gameWorkspace");
+const closedEl = document.getElementById("gameClosedNotice");
+const gameTabBtn = document.getElementById("topGameTabBtn");
+const isGameActive = activeTopTab === "game";
+const closedNow = isGameTabClosedWindow();
+if (gameTabBtn) {
+gameTabBtn.classList.toggle("locked-tab", closedNow);
+gameTabBtn.innerHTML = closedNow ? "🔒 게임 (점검)" : "🎮 게임";
 }
-function showLocalJsonPickerIfNeeded() {
-const box = document.getElementById("localJsonPickerBox");
-if (box) {
-box.style.display = "inline-flex";
+if (!isGameActive) {
+if (gameEl) gameEl.style.display = "none";
+if (closedEl) closedEl.style.display = "none";
+stopClosedCountdownTimer();
+return;
+}
+if (closedNow) {
+if (typeof isRunning !== "undefined" && isRunning) {
+stopGame();
+}
+if (gameEl) gameEl.style.display = "none";
+if (closedEl) closedEl.style.display = "flex";
+startClosedCountdownTimer();
+} else {
+stopClosedCountdownTimer();
+if (closedEl) closedEl.style.display = "none";
+if (gameEl) gameEl.style.display = "grid";
 }
 }
-function bindLocalJsonPickers() {
-const bindings = [
-{ btnId: "pickIncludeJsonBtn", inputId: "includeJsonInput", label: "data.json", onData: (json) => {
-INCLUDE_STORE = json || {};
-hydrateFromStores();
+let activeTopTab = "guide";
+function switchTopTab(tabName) {
+activeTopTab = tabName;
+const guideBtn = document.getElementById("topGuideTabBtn");
+const gameBtn = document.getElementById("topGameTabBtn");
+const infoBtn = document.getElementById("topInfoTabBtn");
+const winningBtn = document.getElementById("topWinningTabBtn");
+const guideEl = document.getElementById("guideWorkspace");
+const gameEl = document.getElementById("gameWorkspace");
+const infoEl = document.getElementById("infoWorkspace");
+const winningEl = document.getElementById("winningWorkspace");
+if (guideBtn) guideBtn.classList.toggle("active", tabName === "guide");
+if (gameBtn) gameBtn.classList.toggle("active", tabName === "game");
+if (infoBtn) infoBtn.classList.toggle("active", tabName === "info");
+if (winningBtn) winningBtn.classList.toggle("active", tabName === "winning");
+if (guideEl) guideEl.classList.toggle("active", tabName === "guide");
+if (infoEl) infoEl.classList.toggle("active", tabName === "info");
+if (winningEl) winningEl.classList.toggle("active", tabName === "winning");
+if (tabName === "guide") {
+if (gameEl) gameEl.style.display = "none";
+applyGameTabScheduleState();
+renderGuideWorkspace();
+updateTopInfoBar("설명 탭: 3단계 이용 안내 및 10가지 과일 시트 설명", "설명탭");
+} else if (tabName === "game") {
+applyGameTabScheduleState();
+if (!isGameTabClosedWindow()) {
+const activeNums = getFilteredCandidateNumbers(candidateList);
+updateTopInfoBar(`게임 탭 · 분류: ${currentSheetName} · 후보 ${activeNums.length}개`, "게임탭");
 }
-}, { btnId: "pickExcludeJsonBtn", inputId: "excludeJsonInput", label: "data1.json", onData: (json) => {
-EXCLUDE_STORE = json || {};
-hydrateFromStores();
-}
-}, { btnId: "pickWinningJsonBtn", inputId: "winningJsonInput", label: "data2.json", onData: (json) => {
-WINNING_STORE = json || null;
-clearDataCaches();
-renderWinningWorkspace();
+} else if (tabName === "info") {
+if (gameEl) gameEl.style.display = "none";
+applyGameTabScheduleState();
+renderInfoSheetSelector();
 renderInfoFullHistoryTable();
+updateTopInfoBar(`정보 탭 · ${getFruitLabel(infoSelectedSheetName)} (${infoGroupMode === "exclude" ? "제외수" : "포함수"})`, "정보탭");
+} else if (tabName === "winning") {
+if (gameEl) gameEl.style.display = "none";
+applyGameTabScheduleState();
+renderWinningWorkspace();
+updateTopInfoBar("당첨번호 탭 · 역대 회차 당첨번호 및 패턴 분석", "당첨번호");
 }
-}, { btnId: "pickPassJsonBtn", inputId: "passJsonInput", label: "pass.json", onData: (json) => {
-PASS_CONFIG = json || null;
 }
+document.getElementById("topGuideTabBtn").addEventListener("click", () => switchTopTab("guide"));
+document.getElementById("topGameTabBtn").addEventListener("click", () => switchTopTab("game"));
+document.getElementById("topInfoTabBtn").addEventListener("click", () => switchTopTab("info"));
+document.getElementById("topWinningTabBtn").addEventListener("click", () => switchTopTab("winning"));
+document.getElementById("goGameFromGuideBtn").addEventListener("click", () => switchTopTab("game"));
+document.getElementById("goInfoFromClosedBtn").addEventListener("click", () => switchTopTab("info"));
+document.getElementById("btnGroupInclude").addEventListener("click", () => setInfoGroupMode("include"));
+document.getElementById("btnGroupExclude").addEventListener("click", () => setInfoGroupMode("exclude"));
+document.getElementById("multiSheetCheck").addEventListener("change", () => {
+if (!isMultiSheetMode() && selectedSheetIndices.length > 1) {
+selectedSheetIndices = [selectedSheetIndices[0]];
+selectedRecommendedComboIdx = -1;
+syncSheetButtonStates();
+applySelectedSheets();
 }
-];
-bindings.forEach(({ btnId, inputId, label, onData }) => {
-const btn = document.getElementById(btnId);
-const inp = document.getElementById(inputId);
-if (!btn || !inp) return;
-btn.addEventListener("click", () => inp.click());
-inp.addEventListener("change", async (e) => {
-const file = e.target.files && e.target.files[0];
-if (!file) return;
-try {
-const text = await file.text();
-const parsed = JSON.parse(text);
-onData(parsed);
-markLocalJsonButtonLoaded(btnId, file.name || label);
-} catch (err) {
-alert(`${file.name || label} JSON 파일을 읽는 중 오류가 발생했습니다: ${err.message}`);
-} finally {
-inp.value = "";
-}
+updateRecommendedSheetPreview();
 });
+document.getElementById("applyRecommendedSheetsBtn").addEventListener("click", applyRecommendedSheets);
+document.getElementById("recRecentRoundsSel").addEventListener("change", resetSelectedSheetsOnRecChange);
+document.getElementById("recComboCountSel").addEventListener("change", resetSelectedSheetsOnRecChange);
+document.getElementById("winningRoundSearch").addEventListener("input", (e) => {
+winningSearchQuery = e.target.value || "";
+renderWinningWorkspace();
 });
-}
-async function loadJsonDataFromServer() {
-const bust = `t=${Date.now()}`;
-const [incRes, excRes, winRes, passRes] = await Promise.allSettled([
-fetch(`./data.json?${bust}`, { cache: "no-store" }), fetch(`./data1.json?${bust}`, { cache: "no-store" }), fetch(`./data2.json?${bust}`, { cache: "no-store" }), fetch(`./pass.json?${bust}`, { cache: "no-store" })
-]);
-let loadedAny = false;
-if (incRes.status === "fulfilled" && incRes.value.ok) {
-const incJson = await incRes.value.json();
-if (incJson && typeof incJson === "object" && Object.keys(incJson).length > 0) {
-INCLUDE_STORE = incJson;
-markLocalJsonButtonLoaded("pickIncludeJsonBtn", "data.json");
-loadedAny = true;
-}
-}
-if (excRes.status === "fulfilled" && excRes.value.ok) {
-const excJson = await excRes.value.json();
-if (excJson && typeof excJson === "object" && Object.keys(excJson).length > 0) {
-EXCLUDE_STORE = excJson;
-markLocalJsonButtonLoaded("pickExcludeJsonBtn", "data1.json");
-loadedAny = true;
-}
-}
-if (winRes.status === "fulfilled" && winRes.value.ok) {
-const winJson = await winRes.value.json();
-if (winJson) {
-WINNING_STORE = winJson;
-markLocalJsonButtonLoaded("pickWinningJsonBtn", "data2.json");
-loadedAny = true;
-}
-}
-if (passRes.status === "fulfilled" && passRes.value.ok) {
-try {
-const passJson = await passRes.value.json();
-if (passJson && typeof passJson === "object") {
-PASS_CONFIG = passJson;
-markLocalJsonButtonLoaded("pickPassJsonBtn", "pass.json");
-}
-} catch (_) {}
-}
-if (!Object.keys(INCLUDE_STORE).length) {
+document.getElementById("winningResetFilterBtn").addEventListener("click", () => {
+winningSearchQuery = "";
+const inp = document.getElementById("winningRoundSearch");
+if (inp) inp.value = "";
+renderWinningWorkspace();
+});
+initXmasPinUnlockSystem();
+initLocalJsonFilePickers();
 INCLUDE_STORE = buildFallbackStore(FALLBACK_INCLUDE_NUMS, "포함수 기본");
-}
-if (!Object.keys(EXCLUDE_STORE).length) {
 EXCLUDE_STORE = buildFallbackStore(FALLBACK_EXCLUDE_NUMS, "제외수 기본");
+applyDataSources(INCLUDE_STORE, EXCLUDE_STORE, null);
+Promise.all([
+fetchJsonWithFallback(["./data.json", "data.json", "../data.json", "/data.json"]).catch(() => null), fetchJsonWithFallback(["./data1.json", "data1.json", "../data1.json", "/data1.json"]).catch(() => null), fetchJsonWithFallback(["./data2.json", "data2.json", "../data2.json", "/data2.json"]).catch(() => null)
+]).then(([incJson, excJson, winJson]) => {
+const hasInc = incJson && typeof incJson === "object" && Object.keys(incJson).length > 0;
+const hasExc = excJson && typeof excJson === "object" && Object.keys(excJson).length > 0;
+const hasWin = winJson !== null && winJson !== undefined;
+if (hasInc || hasExc || hasWin) {
+applyDataSources( hasInc ? incJson : INCLUDE_STORE, hasExc ? excJson : EXCLUDE_STORE, hasWin ? winJson : WINNING_STORE
+);
 }
-hydrateFromStores();
-if (!loadedAny) {
-showLocalJsonPickerIfNeeded();
-document.getElementById("statusText").textContent = "기본 내장 번호로 준비됨 · 상단 [📂 data.json 선택]으로 외부 JSON을 불러올 수 있습니다.";
-}
-}
+});
+buildWinterXmasCourse();
+initSnowflakes();
+updateSeriesCountDisplay();
+updateGameSpeedDisplay();
+syncGameControlsLockState();
+bindPatternFilterControls();
+switchTopTab("guide");
 function loop() {
 updatePhysics();
 if (!isGameScreenHidden()) {
@@ -3467,21 +3534,5 @@ drawWorld();
 }
 requestAnimationFrame(loop);
 }
-initSnowflakes();
-buildWinterXmasCourse();
-bindPinModalEvents();
-bindLocalJsonPickers();
-updateSeriesCountDisplay();
-updateGameSpeedDisplay();
-syncGameScreenVisibility();
-syncGameControlsLockState();
-bindPatternFilterControls();
-switchTopTab("guide");
-loadJsonDataFromServer().catch(() => {
-INCLUDE_STORE = buildFallbackStore(FALLBACK_INCLUDE_NUMS, "포함수 기본");
-EXCLUDE_STORE = buildFallbackStore(FALLBACK_EXCLUDE_NUMS, "제외수 기본");
-hydrateFromStores();
-showLocalJsonPickerIfNeeded();
-});
 loop();
 </script></body></html>
