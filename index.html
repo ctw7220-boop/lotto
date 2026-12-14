@@ -2692,7 +2692,7 @@ rangeBadge.textContent = parsed.drawRows.length
 : "데이터 없음";
 }
 if (!tbody) return;
-const cacheKey = `${getGlobalDataSignature()}||${infoGroupMode}||${infoSelectedSheetName}`;
+const cacheKey = `${getGlobalDataSignature()}||${infoGroupMode}||${infoSelectedSheetName}||v2`;
 if (INFO_TABLE_HTML_CACHE.has(cacheKey)) {
 const cachedHtml = INFO_TABLE_HTML_CACHE.get(cacheKey);
 if (tbody.dataset.renderKey !== cacheKey) {
@@ -2705,15 +2705,14 @@ const bonusMap = getWinningRoundBonusMap();
 const htmlParts = [];
 if (parsed.predRow) {
 const rowCells = [
-`<td>${escHtmlFast(parsed.predRow.roundText)}</td>`,
+`<td>-</td>`,
 `<td>${escHtmlFast(parsed.predRow.winText)}</td>`,
 `<td>${escHtmlFast(parsed.predRow.hitCount)}</td>`,
-`<td>${escHtmlFast(parsed.predRow.hitNums)}</td>`,
+`<td>-</td>`,
 `<td>-</td>`
 ];
 for (let i = 0; i < 15; i++) {
-const v = parsed.predRow.ranks15[i];
-rowCells.push(`<td>${v ? String(v).padStart(2, "0") : "-"}</td>`);
+rowCells.push(`<td>-</td>`);
 }
 htmlParts.push(`<tr class="pred-row">${rowCells.join("")}</tr>`);
 }
@@ -2724,27 +2723,36 @@ const hitSet = new Set(extractNumbersFromTextOrVal(r.hitNums));
 const bonusNum = bonusMap.get(Number(r.roundNum)) || null;
 const hitNumVal = parseInt(String(r.hitCount).replace(/[^0-9]/g, ""), 10) || 0;
 const hit3Cls = hitNumVal >= 3 ? ' class="hit3-strong"' : "";
-const bonusText = bonusNum ? String(bonusNum).padStart(2, "0") : "-";
-const bonusStyle = bonusNum ? ' style="color:#93c5fd;font-weight:800;"' : "";
+const isBonusInRanks15 = bonusNum !== null && Array.isArray(r.ranks15) && r.ranks15.includes(bonusNum);
+const bonusText = bonusNum
+? `${String(bonusNum).padStart(2, "0")}${isBonusInRanks15 ? " (포함)" : ""}`
+: "-";
+const bonusStyle = bonusNum
+? (isBonusInRanks15
+? ' class="bonus-rank" style="color:#1e3a8a;font-weight:900;"'
+: ' style="color:#93c5fd;font-weight:800;"')
+: "";
 const tds = [
 `<td>${escHtmlFast(r.roundText)}</td>`,
 `<td>${escHtmlFast(r.winText)}</td>`,
 `<td${hit3Cls}>${escHtmlFast(r.hitCount)}</td>`,
 `<td${hit3Cls}>${escHtmlFast(r.hitNums)}</td>`,
-`<td${bonusStyle}>${bonusText}</td>`
+`<td${bonusStyle}>${escHtmlFast(bonusText)}</td>`
 ];
 for (let i = 0; i < 15; i++) {
 const v = r.ranks15[i];
 if (v) {
-const disp = String(v).padStart(2, "0");
 const isHit = hitSet.has(v) || winSet.has(v);
 const isBonusHit = bonusNum !== null && v === bonusNum;
+if (isBonusHit || isHit) {
+const disp = String(v).padStart(2, "0");
 if (isBonusHit) {
-tds.push(`<td class="bonus-rank" title="보너스 번호(${String(bonusNum).padStart(2, "0")}) 일치">${disp}</td>`);
-} else if (isHit) {
-tds.push(`<td class="hit-rank">${disp}</td>`);
+tds.push(`<td class="bonus-rank" title="보너스 번호(${disp}) 일치">${disp}</td>`);
 } else {
-tds.push(`<td>${disp}</td>`);
+tds.push(`<td class="hit-rank">${disp}</td>`);
+}
+} else {
+tds.push(`<td>-</td>`);
 }
 } else {
 tds.push(`<td>-</td>`);
@@ -2757,6 +2765,7 @@ INFO_TABLE_HTML_CACHE.set(cacheKey, finalHtml);
 tbody.innerHTML = finalHtml;
 tbody.dataset.renderKey = cacheKey;
 }
+
 function normalizeWinningStoreFromData2(rawData2) {
 if (!rawData2) return null;
 let rawList = [];
