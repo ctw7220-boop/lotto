@@ -214,7 +214,7 @@ const hideChk = document.getElementById("hideGameScreenChk");if (hideChk && hide
 }
 const multiChk = document.getElementById("multiSheetCheck");if (multiChk) {multiChk.checked = false;}
 selectedSheetIndices = [0];selectedRecommendedComboIdx = -1;selectedExcludeSheetNames = [];selectedExcludeRemoveSheetNames = [];const filterMaster = document.getElementById("patternFilterEnableChk");if (filterMaster) filterMaster.checked = true;const sumChk = document.getElementById("useSumFilterChk");if (sumChk) sumChk.checked = false;const sumInp = document.getElementById("minSumPctInput");if (sumInp) sumInp.value = "0";const oeChk = document.getElementById("useOddEvenFilterChk");if (oeChk) oeChk.checked = false;const oeInp = document.getElementById("minOddEvenPctInput");if (oeInp) oeInp.value = "1";const lhChk = document.getElementById("useLowHighFilterChk");if (lhChk) lhChk.checked = false;const lhInp = document.getElementById("minLowHighPctInput");if (lhInp) lhInp.value = "1";const consChk = document.getElementById("useConsecFilterChk");if (consChk) consChk.checked = false;const consInp = document.getElementById("minConsecPctInput");if (consInp) consInp.value = "1";const combChk = document.getElementById("useCombinedFilterChk");if (combChk) combChk.checked = true;const combInp = document.getElementById("minCombinedPctInput");if (combInp) combInp.value = "50";if (typeof syncPatternFilterRowStates === "function") {syncPatternFilterRowStates();}
-if (typeof renderSheetButtons === "function") renderSheetButtons();if (typeof renderExcludeSheetSelector === "function") renderExcludeSheetSelector();if (typeof applySelectedSheets === "function") applySelectedSheets();if (typeof updateRecommendedSheetPreview === "function") updateRecommendedSheetPreview();if (typeof renderHistory === "function") renderHistory();if (typeof renderExcludedHistory === "function") renderExcludedHistory();if (typeof renderEmptySlots === "function") renderEmptySlots();if (typeof renderSlipPreview === "function") renderSlipPreview([]);if (typeof renderResultAnalysis === "function") renderResultAnalysis([]);if (typeof setupBalls === "function") setupBalls(false);syncGameControlsLockState();const activeNums = getFilteredCandidateNumbers(candidateList);updateTopInfoBar(`초기화 완료 · 선택 분류: ${currentSheetName} · 후보 ${activeNums.length}개`,"초기화");const statusEl = document.getElementById("statusText");if (statusEl) {statusEl.textContent = "↺ 게임이 초기 상태로 리셋되었습니다.";}
+if (typeof cleanupGeneratedSlipPages === "function") cleanupGeneratedSlipPages();if (typeof renderSlipDownloadTray === "function") renderSlipDownloadTray([]);if (typeof renderSheetButtons === "function") renderSheetButtons();if (typeof renderExcludeSheetSelector === "function") renderExcludeSheetSelector();if (typeof applySelectedSheets === "function") applySelectedSheets();if (typeof updateRecommendedSheetPreview === "function") updateRecommendedSheetPreview();if (typeof renderHistory === "function") renderHistory();if (typeof renderExcludedHistory === "function") renderExcludedHistory();if (typeof renderEmptySlots === "function") renderEmptySlots();if (typeof renderSlipPreview === "function") renderSlipPreview([]);if (typeof renderResultAnalysis === "function") renderResultAnalysis([]);if (typeof setupBalls === "function") setupBalls(false);syncGameControlsLockState();const activeNums = getFilteredCandidateNumbers(candidateList);updateTopInfoBar(`초기화 완료 · 선택 분류: ${currentSheetName} · 후보 ${activeNums.length}개`,"초기화");const statusEl = document.getElementById("statusText");if (statusEl) {statusEl.textContent = "↺ 게임이 초기 상태로 리셋되었습니다.";}
 }
 function stopGame() {clearPendingDropTimer();if (!isRunning && autoQueue <= 0) return;isRunning = false;autoQueue = 0;consecutiveRejectCount = 0;releaseQueue = [];releaseCooldown = 0;setupBalls(false);renderEmptySlots();renderSlipPreview([]);renderResultAnalysis([]);syncGameControlsLockState();const statusEl = document.getElementById("statusText");if (statusEl) {statusEl.textContent = "⏹ 게임이 종료되었습니다. 조건을 변경하거나 다시 시작할 수 있습니다.";}
 }
@@ -292,7 +292,7 @@ function getAllHistoricalWinningDraws() {const roundMap = new Map();const winNor
 });}
 }
 }
-const stores = [INCLUDE_STORE,EXCLUDE_STORE];for (const store of stores) {if (!store || typeof store !== "object") continue;for (const sheetName of Object.keys(store)) {const rows = store[sheetName];if (!Array.isArray(rows)) continue;for (const r of rows) {if (!r || typeof r !== "object") continue;const vals = Object.values(r);const firstStr = String(vals[0] ?? "").trim();if (!firstStr || firstStr.startsWith("기준 데이터:") || firstStr === "회차" || firstStr.includes("예측")) continue;const roundNum = parseRoundNumber(firstStr);if (roundNum <= 0 || roundMap.has(roundNum)) continue;const drawNums = extractNumbersFromTextOrVal(vals[1]);if (drawNums.length >= 6) {const main6 = [...new Set(drawNums.slice(0,6))].sort((a,b) => a - b);if (main6.length === 6) {roundMap.set(roundNum,{roundNum,roundText: firstStr.endsWith("회") ? firstStr : `${roundNum}회`,nums: main6
+const stores = [INCLUDE_STORE,EXCLUDE_STORE];for (const store of stores) {if (!store || typeof store !== "object") continue;for (const sheetName of Object.keys(store)) {const rows = store[sheetName];if (!Array.isArray(rows)) continue;for (const r of rows) {if (!r || typeof r !== "object") continue;const vals = Object.values(r);const firstStr = String(vals[0] ?? "").trim();if (!firstStr || firstStr.startsWith("기준 데이터:") || firstStr === "회차" || firstStr.includes("예측")) continue;const roundNum = parseRoundNumber(firstStr);if (roundNum <= 0 || roundMap.has(roundNum)) continue;const drawNums = extractNumbersFromTextOrVal(vals[1]);if (drawNums.length >= 6) {const main6 = [...new Set(drawNums.slice(0,6))].sort((a,b) => a - b);if (main6.length === 6) {roundMap.set(rNum,{roundNum,roundText: firstStr.endsWith("회") ? firstStr : `${roundNum}회`,nums: main6
 });}
 }
 }
@@ -462,12 +462,24 @@ if (spec.pastLines.length) {const hasExact6 = spec.past && spec.past.exact6 && s
 } else {sctx.fillStyle = "#94a3b8";sctx.font = "700 13px 'Malgun Gothic', sans-serif";sctx.textAlign = "center";sctx.fillText(`${spec.label} - 빈 슬롯`,leftCardX + leftCardW / 2,py + rowH / 2 + 5);sctx.fillText("- 분석 내역 없음 -",rightCardX + rightCardW / 2,py + rowH / 2 + 5);}
 curY += rowH + gapY;}
 return sc;}
-document.getElementById("downloadSlipImgBtn").onclick = () => {if (!historyRecords.length) {alert("저장할 추첨 기록이 없습니다. 먼저 추첨을 진행해 주세요.");return;}
-const chronological = [...historyRecords].reverse();const totalGamesCount = chronological.length;const totalPages = Math.ceil(totalGamesCount / 5);const nowObj = new Date();const nowStr = nowObj.toLocaleString("ko-KR",{year: "numeric",month: "2-digit",day: "2-digit",hour: "2-digit",minute: "2-digit",second: "2-digit",hour12: false
-});const stamp = `${nowObj.getFullYear()}${String(nowObj.getMonth() + 1).padStart(2, "0")}${String(nowObj.getDate()).padStart(2, "0")}${String(nowObj.getHours()).padStart(2, "0")}${String(nowObj.getMinutes()).padStart(2, "0")}${String(nowObj.getSeconds()).padStart(2, "0")}`;const isMobileEnv = /Android|iPhone|iPad|iPod|KAKAOTALK|Mobile/i.test(navigator.userAgent);const downloadIntervalMs = isMobileEnv ? 1100 : 450;const statusEl = document.getElementById("statusText");if (statusEl) {statusEl.textContent = `로또 용지 이미지 ${totalPages}장 (총 ${totalGamesCount}게임, 5게임 단위) 저장을 시작합니다...`;}
-for (let p = 0;p < totalPages;p++) {const chunk = chronological.slice(p * 5,p * 5 + 5);const sc = drawCombinedSlipCanvas(chunk,p,totalPages,totalGamesCount,nowStr);const fileName = `lotto_645_${p + 1}of${totalPages}_${stamp}.png`;setTimeout(() => {const triggerDownload = (hrefUrl, isObjectUrl) => {const link = document.createElement("a");link.download = fileName;link.href = hrefUrl;document.body.appendChild(link);link.click();document.body.removeChild(link);if (isObjectUrl) {setTimeout(() => URL.revokeObjectURL(hrefUrl), 5000);}
-if (statusEl) {statusEl.textContent = (p + 1 < totalPages) ? `이미지 ${p + 1}/${totalPages}장 저장 완료 (다음 장 준비 중...)` : `로또 용지 이미지 ${totalPages}장 (총 ${totalGamesCount}게임) 저장 완료!`;}};if (sc.toBlob) {sc.toBlob((blob) => {if (blob) {triggerDownload(URL.createObjectURL(blob), true);} else {triggerDownload(sc.toDataURL("image/png"), false);}}, "image/png");} else {triggerDownload(sc.toDataURL("image/png"), false);}}, p * downloadIntervalMs);}
-};function parseRoundNumber(roundStr) {const m = String(roundStr ?? "").match(/(\d+)/);return m ? parseInt(m[1],10) : 0;}
+function sleepMs(ms) {return new Promise((resolve) => setTimeout(resolve, ms));}
+function canvasToPngAsset(sc) {return new Promise((resolve) => {if (sc.toBlob) {sc.toBlob((blob) => {if (blob) {resolve({ url: URL.createObjectURL(blob), blob, isObjectUrl: true });} else {resolve({ url: sc.toDataURL("image/png"), blob: null, isObjectUrl: false });}}, "image/png");} else {resolve({ url: sc.toDataURL("image/png"), blob: null, isObjectUrl: false });}});}
+function triggerSingleDownload(asset, fileName) {try {const link = document.createElement("a");link.download = fileName;link.href = asset.url;link.rel = "noopener";document.body.appendChild(link);link.click();document.body.removeChild(link);return true;} catch (e) {return false;}}
+let generatedSlipPages = [];
+function cleanupGeneratedSlipPages() {generatedSlipPages.forEach((item) => {if (item && item.asset && item.asset.isObjectUrl && item.asset.url) {try { URL.revokeObjectURL(item.asset.url); } catch (_) {}}});generatedSlipPages = [];}
+function renderSlipDownloadTray(pages) {let tray = document.getElementById("slipDownloadTray");const resultHeader = document.querySelector(".result-header");if (!tray && resultHeader) {tray = document.createElement("div");tray.id = "slipDownloadTray";tray.style.cssText = "margin:8px 0 10px; padding:10px 12px; border-radius:10px; background:rgba(15,23,42,0.88); border:1px solid rgba(74,222,128,0.45); display:flex; flex-direction:column; gap:8px;";resultHeader.insertAdjacentElement("afterend", tray);}
+if (!tray) return;if (!pages || !pages.length) {tray.style.display = "none";tray.innerHTML = "";return;}
+tray.style.display = "flex";tray.innerHTML = "";const head = document.createElement("div");head.style.cssText = "display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; font-size:0.78rem; color:#bbf7d0;";head.innerHTML = `<span>📄 <strong>생성된 용지 ${pages.length}장</strong> · 모바일에서 자동 저장이 1장만 받아졌다면 아래 버튼을 눌러 빠진 장을 직접 받으세요.</span>`;const closeBtn = document.createElement("button");closeBtn.type = "button";closeBtn.textContent = "닫기 ✕";closeBtn.style.cssText = "background:transparent; border:1px solid rgba(148,163,184,0.45); color:#cbd5e1; border-radius:6px; padding:2px 8px; font-size:0.72rem; cursor:pointer;";closeBtn.onclick = () => {cleanupGeneratedSlipPages();tray.style.display = "none";tray.innerHTML = "";};head.appendChild(closeBtn);tray.appendChild(head);const btnRow = document.createElement("div");btnRow.style.cssText = "display:flex; flex-wrap:wrap; gap:8px; align-items:center;";pages.forEach((pg) => {const wrap = document.createElement("div");wrap.style.cssText = "display:inline-flex; align-items:center; gap:5px; background:rgba(30,41,59,0.9); border:1px solid rgba(125,211,252,0.35); border-radius:8px; padding:5px 8px;";const dlBtn = document.createElement("button");dlBtn.type = "button";dlBtn.className = "btn btn-warn";dlBtn.style.cssText = "padding:5px 10px; font-size:0.76rem;";dlBtn.textContent = `${pg.downloaded ? "✅" : "⬇"} ${pg.pageIndex + 1}번 용지 (${pg.rangeLabel}) 저장`;dlBtn.onclick = () => {const ok = triggerSingleDownload(pg.asset, pg.fileName);if (ok) {pg.downloaded = true;dlBtn.textContent = `✅ ${pg.pageIndex + 1}번 용지 (${pg.rangeLabel}) 저장됨`;const st = document.getElementById("statusText");if (st) st.textContent = `${pg.pageIndex + 1}번 용지 (${pg.rangeLabel}) 다운로드를 실행했습니다.`;}};const viewBtn = document.createElement("button");viewBtn.type = "button";viewBtn.className = "btn btn-secondary";viewBtn.style.cssText = "padding:5px 8px; font-size:0.74rem;";viewBtn.textContent = "🔍 보기";viewBtn.title = "새 창에서 열기 (모바일에서 길게 눌러 사진첩 저장 가능)";viewBtn.onclick = () => {window.open(pg.asset.url, "_blank", "noopener");};wrap.appendChild(dlBtn);wrap.appendChild(viewBtn);btnRow.appendChild(wrap);});tray.appendChild(btnRow);}
+let isDownloadingSlips = false;
+document.getElementById("downloadSlipImgBtn").onclick = async () => {if (!historyRecords.length) {alert("저장할 추첨 기록이 없습니다. 먼저 추첨을 진행해 주세요.");return;}
+if (isDownloadingSlips) return;isDownloadingSlips = true;const dlMainBtn = document.getElementById("downloadSlipImgBtn");if (dlMainBtn) dlMainBtn.disabled = true;cleanupGeneratedSlipPages();const chronological = [...historyRecords].reverse();const totalGamesCount = chronological.length;const totalPages = Math.ceil(totalGamesCount / 5);const nowObj = new Date();const nowStr = nowObj.toLocaleString("ko-KR",{year: "numeric",month: "2-digit",day: "2-digit",hour: "2-digit",minute: "2-digit",second: "2-digit",hour12: false});const stamp = `${nowObj.getFullYear()}${String(nowObj.getMonth() + 1).padStart(2, "0")}${String(nowObj.getDate()).padStart(2, "0")}${String(nowObj.getHours()).padStart(2, "0")}${String(nowObj.getMinutes()).padStart(2, "0")}${String(nowObj.getSeconds()).padStart(2, "0")}`;const isMobileEnv = /Android|iPhone|iPad|iPod|KAKAOTALK|Mobile/i.test(navigator.userAgent);const waitGapMs = isMobileEnv ? 1800 : 600;const statusEl = document.getElementById("statusText");try {if (statusEl) {statusEl.textContent = `로또 용지 ${totalPages}장 (총 ${totalGamesCount}게임) 순차 생성 및 저장 시작...`;}
+for (let p = 0; p < totalPages; p++) {const startIdx = p * 5;const chunk = chronological.slice(startIdx, startIdx + 5);const rangeLabel = `${startIdx + 1}~${startIdx + chunk.length}게임`;const sc = drawCombinedSlipCanvas(chunk, p, totalPages, totalGamesCount, nowStr);const asset = await canvasToPngAsset(sc);const fileName = `lotto_645_${p + 1}of${totalPages}_${stamp}.png`;generatedSlipPages.push({pageIndex: p,rangeLabel,fileName,asset,downloaded: false});renderSlipDownloadTray(generatedSlipPages);if (statusEl) {statusEl.textContent = `이미지 ${p + 1}/${totalPages}장 (${rangeLabel}) 다운로드 요청 중...`;}
+const triggered = triggerSingleDownload(asset, fileName);if (triggered) {generatedSlipPages[p].downloaded = true;renderSlipDownloadTray(generatedSlipPages);}
+if (p + 1 < totalPages) {if (statusEl) {statusEl.textContent = `이미지 ${p + 1}/${totalPages}장 처리 완료 · ${waitGapMs}ms 대기 후 ${p + 2}번 용지 진행...`;}
+await sleepMs(waitGapMs);}}
+if (statusEl) {statusEl.textContent = isMobileEnv
+? `총 ${totalPages}장 순차 처리 완료! (모바일 브라우저 정책으로 2번째 장이 안 받아졌으면 아래 개별 저장 버튼을 눌러주세요)`
+: `로또 용지 이미지 ${totalPages}장 (총 ${totalGamesCount}게임) 순차 저장 완료!`;}} finally {isDownloadingSlips = false;if (dlMainBtn) dlMainBtn.disabled = false;}};function parseRoundNumber(roundStr) {const m = String(roundStr ?? "").match(/(\d+)/);return m ? parseInt(m[1],10) : 0;}
 function extractNumbersFromTextOrVal(val) {if (Array.isArray(val)) {return val.map(v => parseInt(v,10)).filter(n => Number.isInteger(n) && n >= 1 && n <= 45);}
 const matches = String(val ?? "").match(/\d+/g);if (!matches) return [];return matches.map(s => parseInt(s,10)).filter(n => Number.isInteger(n) && n >= 1 && n <= 45);}
 function getActiveDataStore() {return infoGroupMode === "exclude" ? EXCLUDE_STORE : INCLUDE_STORE;}
@@ -515,870 +527,138 @@ if (firstStr.includes("예측")) {predRow = {roundText: firstStr,winText: String
 }
 drawRows.sort((a,b) => b.roundNum - a.roundNum);return {metaText,predRow,drawRows };}
 function updateGroupCountsAndButtons() {const {includeSheets,excludeSheets } = classifyIncludeExcludeSheets();const incCountEl = document.getElementById("countGroupInclude");const excCountEl = document.getElementById("countGroupExclude");const btnInc = document.getElementById("btnGroupInclude");const btnExc = document.getElementById("btnGroupExclude");const badgeEl = document.getElementById("infoActiveGroupBadge");const sumLineEl = document.getElementById("infoSummaryLine");const hintEl = document.getElementById("groupStatusHint");if (incCountEl) incCountEl.textContent = `${includeSheets.length}개 시트`;if (excCountEl) excCountEl.textContent = `${excludeSheets.length}개 시트`;if (btnInc && btnExc) {btnInc.classList.toggle("active-include",infoGroupMode === "include");btnExc.classList.toggle("active-exclude",infoGroupMode === "exclude");}
-if (infoGroupMode === "exclude") {if (badgeEl) badgeEl.textContent = "제외수";if (sumLineEl) sumLineEl.textContent = "제외수 기준 (1~15위 제외 후보 순위 · 적중수는 미출현/제외 적중 기준)";if (hintEl) hintEl.textContent = "제외수 시트 목록을 보고 있습니다. [포함수]를 누르면 기본 통계 시트로 돌아갑니다.";} else {if (badgeEl) badgeEl.textContent = "포함수";if (sumLineEl) sumLineEl.textContent = "포함수 기준 (1~15위 순위 및 회차별 적중 내역)";if (hintEl) hintEl.textContent = "포함수 시트 목록을 보고 있습니다. [제외수]를 누르면 제외수 시트를 확인할 수 있습니다.";}
-}
-const INFO_DEFAULT_VISIBLE_ROWS = 120;let infoVisibleRowLimit = INFO_DEFAULT_VISIBLE_ROWS;let infoRenderRafId = null;function setInfoGroupMode(mode) {infoGroupMode = mode === "exclude" ? "exclude" : "include";infoVisibleRowLimit = INFO_DEFAULT_VISIBLE_ROWS;const {includeSheets,excludeSheets } = classifyIncludeExcludeSheets();const list = infoGroupMode === "exclude" ? excludeSheets : includeSheets;if (list.length && !list.includes(infoSelectedSheetName)) {infoSelectedSheetName = list[0];}
-updateGroupCountsAndButtons();renderInfoSheetSelector();if (infoRenderRafId !== null) {cancelAnimationFrame(infoRenderRafId);}
-infoRenderRafId = requestAnimationFrame(() => {infoRenderRafId = null;renderInfoFullHistoryTable();});}
-function renderInfoSheetSelector() {const bar = document.getElementById("infoSheetSelector");if (!bar) return;const {includeSheets,excludeSheets } = classifyIncludeExcludeSheets();const sheets = infoGroupMode === "exclude" ? excludeSheets : includeSheets;const fragment = document.createDocumentFragment();sheets.forEach((name) => {const chip = document.createElement("button");chip.type = "button";const isActive = name === infoSelectedSheetName;chip.className = "info-sheet-chip" + (isActive ? " active" : "") + (infoGroupMode === "exclude" ? " exclude-chip" : "");chip.textContent = getFruitLabel(name);chip.onclick = () => {if (infoSelectedSheetName === name) return;infoSelectedSheetName = name;infoVisibleRowLimit = INFO_DEFAULT_VISIBLE_ROWS;renderInfoSheetSelector();if (infoRenderRafId !== null) {cancelAnimationFrame(infoRenderRafId);}
-infoRenderRafId = requestAnimationFrame(() => {infoRenderRafId = null;renderInfoFullHistoryTable();});updateTopInfoBar(`정보 시트 선택: ${getFruitLabel(name)} (${infoGroupMode === "exclude" ? "제외수" : "포함수"})`,"정보시트");};fragment.appendChild(chip);});bar.replaceChildren(fragment);}
-function escHtmlFast(v) {return String(v ?? "").replace(/[&<>"']/g, (ch) => (
-ch === "&" ? "&amp;" : ch === "<" ? "&lt;" : ch === ">" ? "&gt;" : ch === '"' ? "&quot;" : "&#39;"
-));
-}
-function bindInfoTablePaginationEvents(tbody, totalRows) {
-const moreBtn = tbody.querySelector("#infoLoadMoreRowsBtn");
-const allBtn = tbody.querySelector("#infoShowAllRowsBtn");
-if (moreBtn) {
-moreBtn.onclick = () => {
-infoVisibleRowLimit = Math.min(totalRows, infoVisibleRowLimit + 200);
-renderInfoFullHistoryTable();
-};
-}
-if (allBtn) {
-allBtn.onclick = () => {
-infoVisibleRowLimit = totalRows;
-renderInfoFullHistoryTable();
-};
-}
-}
-function renderInfoFullHistoryTable() {
-updateGroupCountsAndButtons();
-const activeStore = getActiveDataStore();
-const { includeSheets, excludeSheets } = classifyIncludeExcludeSheets();
-const activeList = infoGroupMode === "exclude" ? excludeSheets : includeSheets;
-if (activeList.length && !activeList.includes(infoSelectedSheetName)) {
-infoSelectedSheetName = activeList[0];
-}
-const parsed = getCachedParsedSheet(activeStore, infoSelectedSheetName, infoGroupMode === "exclude");
-const totalRows = parsed.drawRows.length;
-const visibleRows = Math.min(totalRows, infoVisibleRowLimit);
-const titleEl = document.getElementById("infoSheetTitle");
-const rangeBadge = document.getElementById("infoRoundRangeBadge");
-const tbody = document.getElementById("infoFullHistoryBody");
-const fruitName = getFruitLabel(infoSelectedSheetName);
-const origName = stripSheetPrefix(infoSelectedSheetName);
-if (titleEl) {
-titleEl.textContent = `${fruitName} (${origName}) · ${infoGroupMode === "exclude" ? "제외수" : "포함수"}`;
-}
-if (rangeBadge) {
-rangeBadge.textContent = totalRows
-? `${parsed.drawRows[0].roundText} ~ ${parsed.drawRows[totalRows - 1].roundText} (${visibleRows}/${totalRows}회 표시)`
-: "데이터 없음";
-}
-if (!tbody) return;
-const cacheKey = `${getGlobalDataSignature()}||${infoGroupMode}||${infoSelectedSheetName}||limit:${visibleRows}||v3`;
-if (INFO_TABLE_HTML_CACHE.has(cacheKey)) {
-const cachedHtml = INFO_TABLE_HTML_CACHE.get(cacheKey);
-if (tbody.dataset.renderKey !== cacheKey) {
-tbody.innerHTML = cachedHtml;
-tbody.dataset.renderKey = cacheKey;
-bindInfoTablePaginationEvents(tbody, totalRows);
-}
-return;
-}
-const bonusMap = getWinningRoundBonusMap();
-const htmlParts = [];
-if (parsed.predRow) {
-const rowCells = [
-`<td>-</td>`,
-`<td>${escHtmlFast(parsed.predRow.winText)}</td>`,
-`<td>${escHtmlFast(parsed.predRow.hitCount)}</td>`,
-`<td>-</td>`,
-`<td>-</td>`
-];
-for (let i = 0; i < 15; i++) {
-rowCells.push(`<td>-</td>`);
-}
-htmlParts.push(`<tr class="pred-row">${rowCells.join("")}</tr>`);
-}
-for (let rIdx = 0; rIdx < visibleRows; rIdx++) {
-const r = parsed.drawRows[rIdx];
-const winSet = new Set(extractNumbersFromTextOrVal(r.winText));
-const bonusNum = bonusMap.get(Number(r.roundNum)) || null;
-const hitNumVal = parseInt(String(r.hitCount).replace(/[^0-9]/g, ""), 10) || 0;
-const hit3Cls = hitNumVal >= 3 ? ' class="hit3-strong"' : "";
-const isBonusInRanks15 = bonusNum !== null && Array.isArray(r.ranks15) && r.ranks15.includes(bonusNum);
-const bonusText = bonusNum
-? `${String(bonusNum).padStart(2, "0")}${isBonusInRanks15 ? " (포함)" : ""}`
-: "-";
-const bonusStyle = bonusNum
-? (isBonusInRanks15
-? ' class="bonus-rank" style="color:#1e3a8a;font-weight:900;"'
-: ' style="color:#93c5fd;font-weight:800;"')
-: "";
-const tds = [
-`<td>${escHtmlFast(r.roundText)}</td>`,
-`<td>${escHtmlFast(r.winText)}</td>`,
-`<td${hit3Cls}>${escHtmlFast(r.hitCount)}</td>`,
-`<td${hit3Cls}>${escHtmlFast(r.hitNums)}</td>`,
-`<td${bonusStyle}>${escHtmlFast(bonusText)}</td>`
-];
-for (let i = 0; i < 15; i++) {
-const v = r.ranks15[i];
-if (v) {
-const isBonusHit = bonusNum !== null && v === bonusNum;
-const isHit = isBonusHit || winSet.has(v);
-if (isHit) {
-const disp = String(v).padStart(2, "0");
-if (isBonusHit) {
-tds.push(`<td class="bonus-rank" title="보너스 번호(${disp}) 일치">${disp}</td>`);
-} else {
-tds.push(`<td class="hit-rank">${disp}</td>`);
-}
-} else {
-tds.push(`<td>-</td>`);
-}
-} else {
-tds.push(`<td>-</td>`);
-}
-}
-htmlParts.push(`<tr>${tds.join("")}</tr>`);
-}
-if (totalRows > visibleRows) {
-htmlParts.push(`
-<tr><td colspan="20" style="padding:10px; background:#0f1d36; text-align:center;"><button type="button" id="infoLoadMoreRowsBtn" class="btn btn-secondary" style="padding:6px 14px; font-size:0.78rem; margin-right:6px;">
-더 보기 (+200회 · 현재 ${visibleRows}/${totalRows}회)
-</button><button type="button" id="infoShowAllRowsBtn" class="btn btn-secondary" style="padding:6px 14px; font-size:0.78rem;">
-전체 보기 (${totalRows}회)
-</button></td></tr>
-`);
-}
-const finalHtml = htmlParts.join("");
-INFO_TABLE_HTML_CACHE.set(cacheKey, finalHtml);
-tbody.innerHTML = finalHtml;
-tbody.dataset.renderKey = cacheKey;
-bindInfoTablePaginationEvents(tbody, totalRows);
-}
-function normalizeWinningStoreFromData2(rawData2) {
-if (!rawData2) return null;
-let rawList = [];
-if (Array.isArray(rawData2)) {
-rawList = rawData2;
-} else if (typeof rawData2 === "object") {
-if (Array.isArray(rawData2.rounds)) rawList = rawData2.rounds;
-else if (Array.isArray(rawData2.data)) rawList = rawData2.data;
-else if (Array.isArray(rawData2.history)) rawList = rawData2.history;
-else {
-const firstArrKey = Object.keys(rawData2).find(k => Array.isArray(rawData2[k]));
-if (firstArrKey) rawList = rawData2[firstArrKey];
-}
-}
-const parsedRounds = [];
-for (const item of rawList) {
-if (!item || typeof item !== "object") continue;
-const roundVal = item.round ?? item.drwNo ?? item.회차 ?? item.no ?? item.draw ?? "";
-const roundNum = parseRoundNumber(roundVal);
-let nums = [];
-if (Array.isArray(item.nums)) {
-nums = extractNumbersFromTextOrVal(item.nums);
-} else if (Array.isArray(item.numbers)) {
-nums = extractNumbersFromTextOrVal(item.numbers);
-} else if (Array.isArray(item.winNums)) {
-nums = extractNumbersFromTextOrVal(item.winNums);
-} else {
-const candKeys = ["당첨번호", "win_nums", "winNumbers", "numsText", "numbersText", "번호"];
-for (const k of candKeys) {
-if (item[k] !== undefined) {
-nums = extractNumbersFromTextOrVal(item[k]);
-if (nums.length >= 6) break;
-}
-}
-if (nums.length < 6) {
-const drwKeys = ["drwtNo1", "drwtNo2", "drwtNo3", "drwtNo4", "drwtNo5", "drwtNo6"];
-if (drwKeys.every(k => item[k] !== undefined)) {
-nums = drwKeys.map(k => parseInt(item[k], 10)).filter(n => n >= 1 && n <= 45);
-}
-}
-}
-const main6 = [...new Set(nums.slice(0, 6))];
-if (main6.length < 6) continue;
-let bonusNum = null;
-const bonusCandidates = [item.bonus, item.bonusNum, item.bnusNo, item.보너스, item.보너스번호];
-for (const bc of bonusCandidates) {
-const parsedB = extractNumbersFromTextOrVal(bc);
-if (parsedB.length) {
-bonusNum = parsedB[0];
-break;
-}
-}
-if (bonusNum === null && nums.length >= 7) {
-bonusNum = nums[6];
-}
-parsedRounds.push({
-roundNum: roundNum || (parsedRounds.length + 1), roundText: roundNum ? `${roundNum}회` : String(roundVal || "회차"), nums: main6.sort((a, b) => a - b), bonusNum
-});
-}
-parsedRounds.sort((a, b) => b.roundNum - a.roundNum);
-return { rounds: parsedRounds };
-}
-function buildWinningWorkspaceCache() {
-const sig = getGlobalDataSignature();
-if (WINNING_WORKSPACE_CACHE && WINNING_WORKSPACE_CACHE.sig === sig) {
-return WINNING_WORKSPACE_CACHE;
-}
-const norm = normalizeWinningStoreFromData2(WINNING_STORE);
-const rounds = norm?.rounds || [];
-const analyzed = rounds.map((r) => {
-const stats = analyzeLottoNumbers(r.nums);
-const pat = stats ? evaluatePatternProbability(r.nums, stats) : null;
-return {
-...r, stats, pat
-};
-});
-const totalRounds = analyzed.length;
-const avgSum = totalRounds
-? analyzed.reduce((acc, x) => acc + (x.stats?.sum || 0), 0) / totalRounds
-: 0;
-const highScoreCount = analyzed.filter(x => (x.pat?.combinedPatternPct || 0) >= 60).length;
-const midScoreCount = analyzed.filter(x => {
-const p = x.pat?.combinedPatternPct || 0;
-return p > 0 && p < 60;
-}).length;
-const zeroScoreCount = analyzed.filter(x => (x.pat?.combinedPatternPct || 0) === 0).length;
-WINNING_WORKSPACE_CACHE = {
-sig, analyzed, totalRounds, avgSum, highScoreCount, midScoreCount, zeroScoreCount
-};
-return WINNING_WORKSPACE_CACHE;
-}
-const WINNING_DEFAULT_VISIBLE_ROWS = 120;
-let winningVisibleRowLimit = WINNING_DEFAULT_VISIBLE_ROWS;
-let winningRenderRafId = null;
-function bindWinningPaginationEvents(tbody, totalFilteredRows) {
-const moreBtn = tbody.querySelector("#winningLoadMoreBtn");
-const allBtn = tbody.querySelector("#winningShowAllBtn");
-if (moreBtn) {
-moreBtn.onclick = () => {
-winningVisibleRowLimit = Math.min(totalFilteredRows, winningVisibleRowLimit + 200);
-renderWinningWorkspace();
-};
-}
-if (allBtn) {
-allBtn.onclick = () => {
-winningVisibleRowLimit = totalFilteredRows;
-renderWinningWorkspace();
-};
-}
-}
-function scheduleWinningWorkspaceRender() {
-if (winningRenderRafId !== null) {
-cancelAnimationFrame(winningRenderRafId);
-}
-winningRenderRafId = requestAnimationFrame(() => {
-winningRenderRafId = null;
-renderWinningWorkspace();
-});
-}
-function renderWinningWorkspace() {
-const metaLine = document.getElementById("winningMetaLine");
-const countBadge = document.getElementById("winningCountBadge");
-const summaryGrid = document.getElementById("winningSummaryGrid");
-const tbody = document.getElementById("winningTableBody");
-const infoEl = document.getElementById("winningFilteredInfo");
-const cache = buildWinningWorkspaceCache();
-const analyzed = cache.analyzed;
-if (!analyzed.length) {
-if (metaLine) metaLine.textContent = "data2.json 당첨번호 데이터 없음";
-if (countBadge) countBadge.textContent = "0개 회차";
-if (summaryGrid) summaryGrid.innerHTML = "";
-if (tbody) {
-tbody.innerHTML = `<tr><td colspan="10" style="padding:20px; color:#94a3b8;">data2.json에서 당첨번호 회차 데이터를 불러오지 못했습니다.</td></tr>`;
-}
-return;
-}
-const latest = analyzed[0];
-const oldest = analyzed[analyzed.length - 1];
-if (metaLine) {
-metaLine.textContent = `${latest.roundText} ~ ${oldest.roundText} · 총평점수(종합패턴확률) 기준 분석`;
-}
-if (countBadge) {
-countBadge.textContent = `${cache.totalRounds}개 회차`;
-}
-if (summaryGrid) {
-const summarySig = `${cache.totalRounds}|${latest.roundText}|${cache.avgSum.toFixed(1)}|${cache.highScoreCount}|${cache.midScoreCount}|${cache.zeroScoreCount}`;
-if (summaryGrid.dataset.summarySig !== summarySig) {
-summaryGrid.innerHTML = `
-<div class="winning-stat-card"><span class="w-lbl">분석 회차 수</span><span class="w-val">${cache.totalRounds}회</span><span class="w-sub">최신 ${latest.roundText} 기준</span></div><div class="winning-stat-card"><span class="w-lbl">역대 당첨번호 평균 총합</span><span class="w-val">${cache.avgSum.toFixed(1)}점</span><span class="w-sub">6개 번호 합계 평균</span></div><div class="winning-stat-card"><span class="w-lbl">총평점수 60% 이상</span><span class="w-val" style="color:#4ade80;">${cache.highScoreCount}회</span><span class="w-sub">고빈도 패턴 회차</span></div><div class="winning-stat-card"><span class="w-lbl">총평점수 1~59% / 0%</span><span class="w-val" style="color:#fef08a;">${cache.midScoreCount}회 <span style="color:#fca5a5;">/ ${cache.zeroScoreCount}회</span></span><span class="w-sub">저빈도 / 미포함 회차</span></div>
-`;
-summaryGrid.dataset.summarySig = summarySig;
-}
-}
-const q = String(winningSearchQuery || "").trim().toLowerCase();
-const qDigits = q.replace(/[^0-9]/g, "");
-const qNum = qDigits ? parseInt(qDigits, 10) : NaN;
-const isRoundQuery = q.endsWith("회") || (Number.isFinite(qNum) && qNum > 45);
-const filtered = !q
-? analyzed
-: analyzed.filter((item) => {
-const roundMatch = String(item.roundNum).includes(qDigits || q) || item.roundText.toLowerCase().includes(q);
-if (isRoundQuery) return roundMatch;
-const numMatch = Number.isFinite(qNum) && qNum >= 1 && qNum <= 45
-? (item.nums.includes(qNum) || item.bonusNum === qNum)
-: false;
-return roundMatch || numMatch;
-});
-const totalFiltered = filtered.length;
-const visibleCount = Math.min(totalFiltered, winningVisibleRowLimit);
-if (infoEl) {
-infoEl.textContent = q
-? `검색 결과 ${totalFiltered}개 회차 중 ${visibleCount}개 표시 (전체 ${analyzed.length}개 회차) · 총평점수는 종합 패턴 확률(%) 기준`
-: `최신 회차(${latest.roundText})부터 내림차순 표시 (${visibleCount}/${totalFiltered}회차) · 총평점수는 종합 패턴 확률(%) 기준`;
-}
-if (!tbody) return;
-if (!totalFiltered) {
-tbody.innerHTML = `<tr><td colspan="10" style="padding:18px; color:#94a3b8;">검색 조건에 맞는 회차가 없습니다.</td></tr>`;
-tbody.dataset.renderKey = "";
-return;
-}
-const renderKey = `${getGlobalDataSignature()}||q:${q}||limit:${visibleCount}||v1`;
-if (tbody.dataset.renderKey === renderKey) {
-return;
-}
-const rowHtmls = [];
-for (let i = 0; i < visibleCount; i++) {
-const item = filtered[i];
-const st = item.stats;
-const pat = item.pat;
-const scorePct = pat ? pat.combinedPatternPct : 0;
-let scoreCls = "score-mid";
-if (scorePct >= 60) scoreCls = "score-high";
-else if (scorePct === 0) scoreCls = "score-zero";
-const numsDisp = item.nums.map(n => String(n).padStart(2, "0")).join(" - ");
-const bonusDisp = item.bonusNum ? String(item.bonusNum).padStart(2, "0") : "-";
-const consecDisp = st?.consec?.runCount > 0 ? `${st.consec.patternLabel} [${st.consec.runsText}]` : "없음";
-rowHtmls.push(`
-<tr><td><strong>${escHtmlFast(item.roundText)}</strong></td><td style="color:#fef08a; font-weight:800;">${escHtmlFast(numsDisp)}</td><td style="color:#7dd3fc; font-weight:800;">${escHtmlFast(bonusDisp)}</td><td>${st ? st.sum : "-"}</td><td>${st ? st.oddEvenText : "-"}</td><td>${st ? st.lowHighText : "-"}</td><td>${escHtmlFast(consecDisp)}</td><td>${st ? st.ac : "-"}</td><td>${st ? st.endDigitSum : "-"}</td><td class="${scoreCls}">${scorePct.toFixed(1)}%</td></tr>
-`);
-}
-if (totalFiltered > visibleCount) {
-rowHtmls.push(`
-<tr><td colspan="10" style="padding:10px; background:#0f1d36; text-align:center;"><button type="button" id="winningLoadMoreBtn" class="btn btn-secondary" style="padding:6px 14px; font-size:0.78rem; margin-right:6px;">
-더 보기 (+200회 · 현재 ${visibleCount}/${totalFiltered}회)
-</button><button type="button" id="winningShowAllBtn" class="btn btn-secondary" style="padding:6px 14px; font-size:0.78rem;">
-전체 보기 (${totalFiltered}회)
-</button></td></tr>
-`);
-}
-tbody.innerHTML = rowHtmls.join("");
-tbody.dataset.renderKey = renderKey;
-bindWinningPaginationEvents(tbody, totalFiltered);
-}
-let activeTopTab = "guide";
-const GAME_LOCK_ENABLED = true;
-let gameUnlockedByPin = false;
-let passJsonPinCode = null;
-function isGameTabClosedWindow() {
-if (!GAME_LOCK_ENABLED) return false;
-const now = new Date();
-const day = now.getDay();
-const minutes = now.getHours() * 60 + now.getMinutes();
-if (day === 6 && minutes >= 20 * 60) return true;
-if (day === 0) return true;
-if (day === 1 && minutes < 6 * 60) return true;
-return false;
-}
-function getNextGameOpenDate(fromDate = new Date()) {
-const d = new Date(fromDate.getTime());
-const day = d.getDay();
-const minutes = d.getHours() * 60 + d.getMinutes();
-if (day === 1 && minutes < 6 * 60) {
-d.setHours(6, 0, 0, 0);
-return d;
-}
-const daysUntilMonday = day === 0 ? 1 : (8 - day);
-d.setDate(d.getDate() + daysUntilMonday);
-d.setHours(6, 0, 0, 0);
-return d;
-}
-function formatRemainingDuration(ms) {
-const safeMs = Math.max(0, ms);
-const totalSec = Math.floor(safeMs / 1000);
-const days = Math.floor(totalSec / 86400);
-const hours = Math.floor((totalSec % 86400) / 3600);
-const mins = Math.floor((totalSec % 3600) / 60);
-const secs = totalSec % 60;
-const hh = String(hours).padStart(2, "0");
-const mm = String(mins).padStart(2, "0");
-const ss = String(secs).padStart(2, "0");
-return days > 0 ? `${days}일 ${hh}:${mm}:${ss}` : `${hh}:${mm}:${ss}`;
-}
-function updateGameClosedCountdown() {
-const timerEl = document.getElementById("gameClosedCountdown");
-const clockLbl = document.getElementById("gameClosedClockLabel");
-if (!timerEl) return;
-const now = new Date();
-const nextOpen = getNextGameOpenDate(now);
-const diff = nextOpen.getTime() - now.getTime();
-timerEl.textContent = formatRemainingDuration(diff);
-if (clockLbl) {
-const 요일 = ["일", "월", "화", "수", "목", "금", "토"][now.getDay()];
-const hh = String(now.getHours()).padStart(2, "0");
-const mm = String(now.getMinutes()).padStart(2, "0");
-const ss = String(now.getSeconds()).padStart(2, "0");
-clockLbl.textContent = `현재 시각 (${요일} ${hh}:${mm}:${ss}) · 월요일 06:00 오픈까지 남은 시간`;
-}
-}
-let pendingPinTargetTab = null;
-function getPinInputs() {
-return [0, 1, 2, 3].map(i => document.getElementById(`pinBox${i}`)).filter(Boolean);
-}
-function getEnteredPinValue() {
-return getPinInputs().map(el => el.value.trim()).join("");
-}
-function clearPinInputs(focusFirst = true) {
-const inputs = getPinInputs();
-inputs.forEach(el => {
-el.value = "";
-el.classList.remove("error");
-});
-if (focusFirst && inputs[0]) {
-setTimeout(() => inputs[0].focus(), 30);
-}
-}
-function openPinModal(targetTab = "game") {
-pendingPinTargetTab = targetTab;
-const modal = document.getElementById("xmasPinModal");
-const fb = document.getElementById("pinFeedbackMsg");
-if (fb) {
-fb.textContent = "";
-fb.classList.remove("ok");
-}
-clearPinInputs(true);
-if (modal) modal.classList.add("open");
-}
-function closePinModal() {
-const modal = document.getElementById("xmasPinModal");
-if (modal) modal.classList.remove("open");
-pendingPinTargetTab = null;
-}
-function extractPinCodeFromJson(raw) {
-if (!raw) return null;
-const cleanDigits = (v) => {
-const s = String(v ?? "").trim();
-return /^\d{4}$/.test(s) ? s : null;
-};
-if (typeof raw === "string" || typeof raw === "number") {
-return cleanDigits(raw);
-}
-if (Array.isArray(raw)) {
-for (const item of raw) {
-const found = extractPinCodeFromJson(item);
-if (found) return found;
-}
-return null;
-}
-if (typeof raw === "object") {
-const keys = ["pin", "password", "pass", "code", "pw", "비밀번호", "암호"];
-for (const k of keys) {
-if (raw[k] !== undefined) {
-const found = cleanDigits(raw[k]);
-if (found) return found;
-}
-}
-for (const val of Object.values(raw)) {
-const found = extractPinCodeFromJson(val);
-if (found) return found;
-}
-}
-return null;
-}
-function verifyAndUnlockPin() {
-const entered = getEnteredPinValue();
-const fb = document.getElementById("pinFeedbackMsg");
-const inputs = getPinInputs();
-if (entered.length < 4) {
-if (fb) {
-fb.textContent = "4자리 숫자를 모두 입력해 주세요.";
-fb.classList.remove("ok");
-}
-inputs.forEach(el => {
-if (!el.value) el.classList.add("error");
-});
-return;
-}
-if (!passJsonPinCode) {
-if (fb) {
-fb.textContent = "비밀번호 설정(pass.json)을 불러오지 못했습니다.";
-fb.classList.remove("ok");
-}
-return;
-}
-if (entered === passJsonPinCode) {
-gameUnlockedByPin = true;
-const destTab = pendingPinTargetTab || "game";
-if (fb) {
-fb.textContent = "비밀번호 확인 완료! 입장합니다.";
-fb.classList.add("ok");
-}
-setTimeout(() => {
-closePinModal();
-applyGameTabScheduleState();
-switchTopTab(destTab, true);
-}, 180);
-} else {
-if (fb) {
-fb.textContent = "비밀번호가 일치하지 않습니다.";
-fb.classList.remove("ok");
-}
-inputs.forEach(el => {
-el.classList.remove("error");
-void el.offsetWidth;
-el.classList.add("error");
-});
-clearPinInputs(true);
-}
-}
-function bindPinModalEvents() {
-const inputs = getPinInputs();
-inputs.forEach((inp, idx) => {
-inp.addEventListener("input", (e) => {
-const digitsOnly = e.target.value.replace(/\D/g, "");
-e.target.value = digitsOnly.slice(-1);
-e.target.classList.remove("error");
-const fb = document.getElementById("pinFeedbackMsg");
-if (fb) fb.textContent = "";
-if (e.target.value && idx < inputs.length - 1) {
-inputs[idx + 1].focus();
-}
-if (getEnteredPinValue().length === 4) {
-verifyAndUnlockPin();
-}
-});
-inp.addEventListener("keydown", (e) => {
-if (e.key === "Backspace" && !e.target.value && idx > 0) {
-inputs[idx - 1].focus();
-inputs[idx - 1].value = "";
-} else if (e.key === "Enter") {
-e.preventDefault();
-verifyAndUnlockPin();
-} else if (e.key === "Escape") {
-closePinModal();
-}
-});
-inp.addEventListener("paste", (e) => {
-e.preventDefault();
-const pasted = (e.clipboardData?.getData("text") || "").replace(/\D/g, "").slice(0, 4);
-if (!pasted) return;
-for (let i = 0; i < 4; i++) {
-if (inputs[i]) inputs[i].value = pasted[i] || "";
-}
-if (pasted.length === 4) {
-verifyAndUnlockPin();
-} else if (inputs[pasted.length]) {
-inputs[pasted.length].focus();
-}
-});
-});
-document.getElementById("submitPinBtn")?.addEventListener("click", verifyAndUnlockPin);
-document.getElementById("closePinModalBtn")?.addEventListener("click", closePinModal);
-document.getElementById("xmasPinModal")?.addEventListener("click", (e) => {
-if (e.target.id === "xmasPinModal") closePinModal();
-});
-}
-function applyGameTabScheduleState() {
-const closedWindow = isGameTabClosedWindow();
-const showGame = !closedWindow || gameUnlockedByPin;
-const gameTabBtn = document.getElementById("topGameTabBtn");
-const gameWs = document.getElementById("gameWorkspace");
-const closedNotice = document.getElementById("gameClosedNotice");
-if (gameTabBtn) {
-gameTabBtn.classList.toggle("locked-tab", !showGame);
-gameTabBtn.textContent = !showGame ? "🔒 게임" : "🎮 게임";
-}
-if (!showGame && isRunning) {
-isRunning = false;
-autoQueue = 0;
-syncGameControlsLockState();
-}
-if (activeTopTab === "game") {
-if (showGame) {
-if (gameWs) gameWs.style.display = "grid";
-if (closedNotice) closedNotice.style.display = "none";
-} else {
-if (gameWs) gameWs.style.display = "none";
-if (closedNotice) closedNotice.style.display = "flex";
-updateGameClosedCountdown();
-}
-} else {
-if (gameWs) gameWs.style.display = "none";
-if (closedNotice) closedNotice.style.display = "none";
-}
-}
-function switchTopTab(tabName, bypassPinPrompt = false) {
-if (tabName === "game" && isGameTabClosedWindow() && !gameUnlockedByPin && !bypassPinPrompt) {
-openPinModal("game");
-return;
-}
-activeTopTab = tabName;
-const guideWs = document.getElementById("guideWorkspace");
-const gameWs = document.getElementById("gameWorkspace");
-const closedNotice = document.getElementById("gameClosedNotice");
-const infoWs = document.getElementById("infoWorkspace");
-const winningWs = document.getElementById("winningWorkspace");
-const btnGuide = document.getElementById("topGuideTabBtn");
-const btnGame = document.getElementById("topGameTabBtn");
-const btnInfo = document.getElementById("topInfoTabBtn");
-const btnWinning = document.getElementById("topWinningTabBtn");
-btnGuide.classList.toggle("active", tabName === "guide");
-btnGame.classList.toggle("active", tabName === "game");
-btnInfo.classList.toggle("active", tabName === "info");
-btnWinning.classList.toggle("active", tabName === "winning");
-guideWs.classList.toggle("active", tabName === "guide");
-infoWs.classList.toggle("active", tabName === "info");
-winningWs.classList.toggle("active", tabName === "winning");
-if (tabName === "guide") {
-if (gameWs) gameWs.style.display = "none";
-if (closedNotice) closedNotice.style.display = "none";
-renderGuideWorkspace();
-} else if (tabName === "game") {
-applyGameTabScheduleState();
-} else if (tabName === "info") {
-if (gameWs) gameWs.style.display = "none";
-if (closedNotice) closedNotice.style.display = "none";
-updateGroupCountsAndButtons();
-renderInfoSheetSelector();
-renderInfoFullHistoryTable();
-} else if (tabName === "winning") {
-if (gameWs) gameWs.style.display = "none";
-if (closedNotice) closedNotice.style.display = "none";
-renderWinningWorkspace();
-}
-}
-document.getElementById("topGuideTabBtn").onclick = () => switchTopTab("guide");
-document.getElementById("topGameTabBtn").onclick = () => switchTopTab("game");
-document.getElementById("topInfoTabBtn").onclick = () => switchTopTab("info");
-document.getElementById("topWinningTabBtn").onclick = () => switchTopTab("winning");
-document.getElementById("goGameFromGuideBtn")?.addEventListener("click", () => switchTopTab("game"));
-document.getElementById("goInfoFromClosedBtn")?.addEventListener("click", () => switchTopTab("info"));
-document.getElementById("xmasTreeTriggerSvg")?.addEventListener("click", () => {
-if (isGameTabClosedWindow() && !gameUnlockedByPin) {
-openPinModal("game");
-} else {
-switchTopTab("game");
-}
-});
-document.getElementById("btnGroupInclude").onclick = () => setInfoGroupMode("include");
-document.getElementById("btnGroupExclude").onclick = () => setInfoGroupMode("exclude");
-document.getElementById("winningRoundSearch").addEventListener("input", (e) => {
-winningSearchQuery = e.target.value || "";
-winningVisibleRowLimit = WINNING_DEFAULT_VISIBLE_ROWS;
-scheduleWinningWorkspaceRender();
-});
-document.getElementById("winningResetFilterBtn").addEventListener("click", () => {
-winningSearchQuery = "";
-winningVisibleRowLimit = WINNING_DEFAULT_VISIBLE_ROWS;
-const inp = document.getElementById("winningRoundSearch");
-if (inp) inp.value = "";
-scheduleWinningWorkspaceRender();
-});
-function refreshAllViewsAfterDataLoad() {
-clearDataCaches();
-renderGuideWorkspace();
-renderSheetButtons();
-renderExcludeSheetSelector();
-applySelectedSheets();
-updateRecommendedSheetPreview();
-updateGroupCountsAndButtons();
-renderInfoSheetSelector();
-renderInfoFullHistoryTable();
-renderWinningWorkspace();
-applyGameTabScheduleState();
-}
-const userSelectedJsonFlags = { include: false, exclude: false, winning: false, pass: false };
-function updateLocalPickerButtonsState() {
-const incBtn = document.getElementById("pickIncludeJsonBtn");
-const excBtn = document.getElementById("pickExcludeJsonBtn");
-const winBtn = document.getElementById("pickWinningJsonBtn");
-const passBtn = document.getElementById("pickPassJsonBtn");
-if (incBtn) {
-incBtn.classList.toggle("loaded", userSelectedJsonFlags.include);
-incBtn.textContent = userSelectedJsonFlags.include ? "✅ data.json 완료" : "📂 data.json 선택";
-}
-if (excBtn) {
-excBtn.classList.toggle("loaded", userSelectedJsonFlags.exclude);
-excBtn.textContent = userSelectedJsonFlags.exclude ? "✅ data1.json 완료" : "📂 data1.json 선택";
-}
-if (winBtn) {
-winBtn.classList.toggle("loaded", userSelectedJsonFlags.winning);
-winBtn.textContent = userSelectedJsonFlags.winning ? "✅ data2.json 완료" : "📂 data2.json 선택";
-}
-if (passBtn) {
-passBtn.classList.toggle("loaded", userSelectedJsonFlags.pass);
-passBtn.textContent = userSelectedJsonFlags.pass ? "✅ pass.json 완료" : "📂 pass.json 선택";
-}
-}
-function showLocalJsonPickerIfNeeded() {
-const box = document.getElementById("localJsonPickerBox");
-if (!box) return;
-const isFileProto = window.location.protocol === "file:";
-const missingAny = isFallbackStoreData(INCLUDE_STORE) || isFallbackStoreData(EXCLUDE_STORE) || !WINNING_STORE;
-box.style.display = (isFileProto || missingAny) ? "flex" : "none";
-updateLocalPickerButtonsState();
-}
-function bindLocalJsonPickerEvents() {
-const bindOne = (btnId, inputId, handler) => {
-const btn = document.getElementById(btnId);
-const inp = document.getElementById(inputId);
-if (!btn || !inp) return;
-btn.addEventListener("click", () => inp.click());
-inp.addEventListener("change", async (e) => {
-const file = e.target.files && e.target.files[0];
-if (!file) return;
-try {
-const text = await file.text();
-const json = JSON.parse(text);
-handler(json);
-refreshAllViewsAfterDataLoad();
-showLocalJsonPickerIfNeeded();
-} catch (err) {
-alert(`${file.name} 파일을 읽는 중 오류가 발생했습니다: ${err.message || err}`);
-} finally {
-inp.value = "";
-}
-});
-};
-bindOne("pickIncludeJsonBtn", "includeJsonInput", (json) => {
-INCLUDE_STORE = json || {};
-userSelectedJsonFlags.include = true;
-saveCachedLocalJson({ include: INCLUDE_STORE });
-});
-bindOne("pickExcludeJsonBtn", "excludeJsonInput", (json) => {
-EXCLUDE_STORE = json || {};
-userSelectedJsonFlags.exclude = true;
-saveCachedLocalJson({ exclude: EXCLUDE_STORE });
-});
-bindOne("pickWinningJsonBtn", "winningJsonInput", (json) => {
-WINNING_STORE = json || null;
-userSelectedJsonFlags.winning = true;
-saveCachedLocalJson({ winning: WINNING_STORE });
-});
-bindOne("pickPassJsonBtn", "passJsonInput", (json) => {
-passJsonPinCode = extractPinCodeFromJson(json);
-userSelectedJsonFlags.pass = Boolean(passJsonPinCode);
-saveCachedLocalJson({ passPin: passJsonPinCode });
-});
-}
-const LOCAL_JSON_STORAGE_KEY = "number_lab_1000_cached_json_v1";
-function saveCachedLocalJson(patchObj) {
-  try {
-    const prev = JSON.parse(localStorage.getItem(LOCAL_JSON_STORAGE_KEY) || "{}");
-    const next = { ...prev, ...patchObj };
-    localStorage.setItem(LOCAL_JSON_STORAGE_KEY, JSON.stringify(next));
-  } catch (err) {
-    console.warn("로컬 스토리지 용량 제한으로 캐시 저장을 건너뜁니다:", err);
-  }
-}
-function isFallbackStoreData(store) {
-  if (!store || typeof store !== "object") return true;
-  const keys = Object.keys(store);
-  if (!keys.length) return true;
-  const firstArr = store[keys[0]];
-  if (!Array.isArray(firstArr) || !firstArr.length) return true;
-  return String(firstArr[0]?.col0 || "").includes("임시 기본값");
-}
-function readCachedLocalJson() {
-  try {
-    return JSON.parse(localStorage.getItem(LOCAL_JSON_STORAGE_KEY) || "null");
-  } catch (_) {
-    return null;
-  }
-}
-async function loadJsonData() {
-const isFileProtocol = window.location.protocol === "file:";
-const cachedLocal = readCachedLocalJson();
-const candidateBases = [".", "./data", "../data", "./docs", "../docs"];
-async function tryFetchFirst(relPaths) {
-if (isFileProtocol) return null;
-for (const base of candidateBases) {
-for (const rel of relPaths) {
-const url = base === "." ? rel : `${base.replace(/\/$/, "")}/${rel.replace(/^\.\//, "")}`;
-try {
-const res = await fetch(url, { cache: "no-store" });
-if (res.ok) {
-return await res.json();
-}
-} catch (_) {}
-}
-}
-return null;
-}
-try {
-const [incData, excData, winData, passData] = await Promise.all([
-tryFetchFirst(["data.json", "./data.json"]), tryFetchFirst(["data1.json", "./data1.json"]), tryFetchFirst(["data2.json", "./data2.json"]), tryFetchFirst(["pass.json", "./pass.json"])
-]);
-INCLUDE_STORE = (incData && typeof incData === "object")
-  ? incData
-  : ((cachedLocal && cachedLocal.include && typeof cachedLocal.include === "object")
-    ? cachedLocal.include
-    : buildFallbackStore(FALLBACK_INCLUDE_NUMS, "포함수 기본값"));
-EXCLUDE_STORE = (excData && typeof excData === "object")
-  ? excData
-  : ((cachedLocal && cachedLocal.exclude && typeof cachedLocal.exclude === "object")
-    ? cachedLocal.exclude
-    : buildFallbackStore(FALLBACK_EXCLUDE_NUMS, "제외수 기본값"));
-WINNING_STORE = winData || ((cachedLocal && cachedLocal.winning) ? cachedLocal.winning : null);
-passJsonPinCode = extractPinCodeFromJson(passData) || ((cachedLocal && cachedLocal.passPin) ? cachedLocal.passPin : null);
-} catch (err) {
-console.error("JSON 데이터 로드 실패:", err);
-INCLUDE_STORE = buildFallbackStore(FALLBACK_INCLUDE_NUMS, "포함수 기본값");
-EXCLUDE_STORE = buildFallbackStore(FALLBACK_EXCLUDE_NUMS, "제외수 기본값");
-WINNING_STORE = null;
-passJsonPinCode = null;
-}
-refreshAllViewsAfterDataLoad();
-showLocalJsonPickerIfNeeded();
-}
-function loop() {
-updatePhysics();
-if (!isGameScreenHidden()) {
-drawWorld();
-}
-requestAnimationFrame(loop);
-}
-bindLocalJsonPickerEvents();
-bindPinModalEvents();
-bindPatternFilterControls();
-document.getElementById("applyRecommendedSheetsBtn")?.addEventListener("click", applyRecommendedSheets);
-document.getElementById("recRecentRoundsSel")?.addEventListener("change", resetSelectedSheetsOnRecChange);
-document.getElementById("recComboCountSel")?.addEventListener("change", resetSelectedSheetsOnRecChange);
-setInterval(() => {
-applyGameTabScheduleState();
-if (activeTopTab === "game" && isGameTabClosedWindow() && !gameUnlockedByPin) {
-updateGameClosedCountdown();
-}
-}, 1000);
-initSnowflakes();
-buildWinterXmasCourse();
-updateSeriesCountDisplay();
-updateGameSpeedDisplay();
-syncGameScreenVisibility();
-syncGameControlsLockState();
-renderGuideWorkspace();
-renderSheetButtons();
-renderExcludeSheetSelector();
-renderEmptySlots();
-renderSlipPreview([]);
-updateGroupCountsAndButtons();
-renderInfoSheetSelector();
-renderInfoFullHistoryTable();
-renderWinningWorkspace();
-applyGameTabScheduleState();
-updateTopInfoBar("초기 화면 준비 완료 · 분류나 시트·기록을 클릭하세요.", "준비완료");
-loadJsonData();
-loop();
-
-window.addEventListener("keydown", (e) => {
-  const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
-  if (tag === "input" || tag === "textarea" || tag === "select") return;
-  if (activeTopTab !== "game") return;
-  if (e.code === "Space" && !isRunning && autoQueue <= 0) {
-    if (isGameTabClosedWindow() && !gameUnlockedByPin) return;
-    e.preventDefault();
-    autoQueue = 0;
-    consecutiveRejectCount = 0;
-    startDrop();
-  } else if (e.code === "Escape" && (isRunning || autoQueue > 0)) {
-    e.preventDefault();
-    stopGame();
-  }
-});</script></body></html>
+if (infoGroupMode === "exclude") {if (badgeEl) badgeEl.textContent = "제외수";if (sumLineEl) sumLineEl.textContent = "제외수 기준";if (hintEl) hintEl.textContent = "제외수 시트를 선택해 표시 중입니다.";} else {if (badgeEl) badgeEl.textContent = "포함수";if (sumLineEl) sumLineEl.textContent = "포함수 기준";if (hintEl) hintEl.textContent = "포함수 시트를 선택해 표시 중입니다.";}
+}
+function renderInfoSheetChips() {const wrap = document.getElementById("infoSheetSelector");if (!wrap) return;wrap.innerHTML = "";updateGroupCountsAndButtons();const {includeSheets,excludeSheets } = classifyIncludeExcludeSheets();const targetSheets = infoGroupMode === "exclude" ? excludeSheets : includeSheets;if (!targetSheets.length) {wrap.innerHTML = `<span style="font-size:0.78rem; color:#94a3b8;">${infoGroupMode === "exclude" ? "제외수" : "포함수"} 시트가 없습니다.</span>`;return;}
+if (!targetSheets.includes(infoSelectedSheetName)) {infoSelectedSheetName = targetSheets[0];}
+targetSheets.forEach((name) => {const chip = document.createElement("button");chip.type = "button";chip.className = "info-sheet-chip" +
+(infoGroupMode === "exclude" ? " exclude-chip" : "") +
+(infoSelectedSheetName === name ? " active" : "");chip.textContent = getFruitLabel(name);chip.onclick = () => {infoSelectedSheetName = name;renderInfoSheetChips();renderInfoWorkspace();};wrap.appendChild(chip);});}
+function renderInfoWorkspace() {const {includeSheets,excludeSheets } = classifyIncludeExcludeSheets();const targetSheets = infoGroupMode === "exclude" ? excludeSheets : includeSheets;if (!targetSheets.length) {document.getElementById("infoSheetTitle").textContent = "시트 없음";document.getElementById("infoFullHistoryBody").innerHTML = `<tr><td colspan="20" style="padding:24px; color:#94a3b8;">표시할 데이터가 없습니다.</td></tr>`;return;}
+if (!targetSheets.includes(infoSelectedSheetName)) {infoSelectedSheetName = targetSheets[0];}
+const activeStore = getActiveDataStore();const parsed = getCachedParsedSheet(activeStore,infoSelectedSheetName,infoGroupMode === "exclude");const titleEl = document.getElementById("infoSheetTitle");const fruitObj = getFruitInfo(infoSelectedSheetName);titleEl.textContent = fruitObj
+? `${fruitObj.fruit} · ${fruitObj.shortDesc}`
+: stripSheetPrefix(infoSelectedSheetName);const rangeBadge = document.getElementById("infoRoundRangeBadge");if (parsed.drawRows.length > 0) {const maxR = parsed.drawRows[0].roundNum;const minR = parsed.drawRows[parsed.drawRows.length - 1].roundNum;rangeBadge.textContent = `${maxR}회 ~ ${minR}회 (${parsed.drawRows.length}개 회차)`;} else {rangeBadge.textContent = "데이터 없음";}
+const cacheKey = `${infoGroupMode}::${infoSelectedSheetName}::${getGlobalDataSignature()}`;const tbody = document.getElementById("infoFullHistoryBody");if (INFO_TABLE_HTML_CACHE.has(cacheKey)) {tbody.innerHTML = INFO_TABLE_HTML_CACHE.get(cacheKey);return;}
+const bonusByRound = getWinningRoundBonusMap();const htmlChunks = [];if (parsed.predRow) {const pr = parsed.predRow;const rankCells = pr.ranks15
+.map(n => `<td>${n !== null ? String(n).padStart(2, "0") : "-"}</td>`)
+.join("");htmlChunks.push(`<tr class="pred-row"><td>${pr.roundText}</td><td>${pr.winText}</td><td>${pr.hitCount}</td><td>${pr.hitNums}</td><td>-</td>${rankCells}</tr>`);}
+for (let idx = 0;idx < parsed.drawRows.length;idx++) {const row = parsed.drawRows[idx];const winNums = extractNumbersFromTextOrVal(row.winText);const winSet = new Set(winNums.slice(0,6));const bonusNum = bonusByRound.has(row.roundNum)
+? bonusByRound.get(row.roundNum)
+: (winNums.length >= 7 ? winNums[6] : null);const bonusCellText = bonusNum !== null ? String(bonusNum).padStart(2,"0") : "-";const hitNum = parseInt(String(row.hitCount).replace(/[^0-9]/g,""),10) || 0;const hitCellClass = hitNum >= 3 ? "hit3-strong" : "";const rankCells = row.ranks15.map((n) => {if (n === null) return `<td>-</td>`;const numStr = String(n).padStart(2,"0");if (winSet.has(n)) return `<td class="hit-rank">${numStr}</td>`;if (bonusNum !== null && n === bonusNum) {return `<td class="bonus-rank" title="보너스 번호 적중 (${numStr})">${numStr}</td>`;}
+return `<td>${numStr}</td>`;}).join("");htmlChunks.push(`<tr><td>${row.roundText}</td><td>${row.winText}</td><td class="${hitCellClass}">${row.hitCount}</td><td>${row.hitNums}</td><td>${bonusCellText}</td>${rankCells}</tr>`);}
+if (!htmlChunks.length) {htmlChunks.push(`<tr><td colspan="20" style="padding:20px; color:#94a3b8;">시트 데이터를 불러올 수 없습니다.</td></tr>`);}
+const finalHtml = htmlChunks.join("");INFO_TABLE_HTML_CACHE.set(cacheKey,finalHtml);tbody.innerHTML = finalHtml;}
+function normalizeWinningStoreFromData2(rawData) {if (!rawData) return {meta: "",rounds: [] };let meta = "";let list = [];if (Array.isArray(rawData)) {list = rawData;} else if (typeof rawData === "object") {if (typeof rawData.meta === "string") meta = rawData.meta;else if (typeof rawData.updatedAt === "string") meta = `업데이트: ${rawData.updatedAt}`;if (Array.isArray(rawData.rounds)) list = rawData.rounds;else if (Array.isArray(rawData.draws)) list = rawData.draws;else if (Array.isArray(rawData.data)) list = rawData.data;else if (Array.isArray(rawData.items)) list = rawData.items;else {for (const k of Object.keys(rawData)) {const val = rawData[k];if (Array.isArray(val) && val.length > 0 && typeof val[0] === "object") {list = val;break;}
+}
+}
+}
+const parsedRounds = [];for (const item of list) {if (!item || typeof item !== "object") continue;if (Array.isArray(item)) {const rNum = parseRoundNumber(item[0]);if (rNum <= 0) continue;const nums = item.slice(1,7).map(v => parseInt(v,10)).filter(n => Number.isInteger(n) && n >= 1 && n <= 45);const bonus = parseInt(item[7],10);if (nums.length === 6) {parsedRounds.push({roundNum: rNum,roundText: `${rNum}회`,nums: nums.sort((a,b) => a - b),bonus: Number.isInteger(bonus) && bonus >= 1 && bonus <= 45 ? bonus : null
+});}
+continue;}
+const vals = Object.values(item);const firstStr = String(vals[0] ?? "").trim();if (firstStr.startsWith("기준 데이터:")) {if (!meta) meta = firstStr.replace(/^기준 데이터:\s*/,"");continue;}
+let roundNum = 0;for (const key of ["round","roundNo","drwNo","회차","no","col0"]) {if (item[key] !== undefined && item[key] !== null) {const rn = parseRoundNumber(item[key]);if (rn > 0) {roundNum = rn;break;}
+}
+}
+if (roundNum <= 0) roundNum = parseRoundNumber(firstStr);if (roundNum <= 0) continue;let nums = [];let bonus = null;for (const bKey of ["bonus","bonusNo","bnusNo","보너스","보너스번호","col7"]) {if (item[bKey] !== undefined && item[bKey] !== null) {const bn = parseInt(String(item[bKey]).replace(/[^0-9]/g,""),10);if (Number.isInteger(bn) && bn >= 1 && bn <= 45) {bonus = bn;break;}
+}
+}
+const nKeys = ["drwtNo1","drwtNo2","drwtNo3","drwtNo4","drwtNo5","drwtNo6"];if (nKeys.every(k => item[k] !== undefined)) {nums = nKeys.map(k => parseInt(item[k],10)).filter(n => Number.isInteger(n) && n >= 1 && n <= 45);} else if (Array.isArray(item.numbers)) {nums = item.numbers.map(v => parseInt(v,10)).filter(n => Number.isInteger(n) && n >= 1 && n <= 45);} else if (Array.isArray(item.nums)) {nums = item.nums.map(v => parseInt(v,10)).filter(n => Number.isInteger(n) && n >= 1 && n <= 45);} else if (typeof item.winNumbers === "string" || typeof item.numbers === "string" || typeof item.당첨번호 === "string") {const rawStr = item.winNumbers || item.numbers || item.당첨번호;const extracted = extractNumbersFromTextOrVal(rawStr);nums = extracted.slice(0,6);if (bonus === null && extracted.length >= 7) bonus = extracted[6];} else if (item.col1 !== undefined && item.col2 !== undefined && item.col6 !== undefined && typeof item.col1 === "number") {const cols = [item.col1,item.col2,item.col3,item.col4,item.col5,item.col6].map(v => parseInt(v,10));if (cols.every(n => Number.isInteger(n) && n >= 1 && n <= 45)) {nums = cols;}
+} else if (item.col1 !== undefined) {const extracted = extractNumbersFromTextOrVal(item.col1);nums = extracted.slice(0,6);if (bonus === null && extracted.length >= 7) bonus = extracted[6];} else {const allExtracted = [];for (let i = 1;i < vals.length;i++) {const ex = extractNumbersFromTextOrVal(vals[i]);for (const n of ex) allExtracted.push(n);}
+nums = allExtracted.slice(0,6);if (bonus === null && allExtracted.length >= 7) bonus = allExtracted[6];}
+const clean6 = [...new Set(nums)].slice(0,6).sort((a,b) => a - b);if (clean6.length === 6) {parsedRounds.push({roundNum,roundText: `${roundNum}회`,nums: clean6,bonus
+});}
+}
+const dedupMap = new Map();for (const r of parsedRounds) {if (!dedupMap.has(r.roundNum)) dedupMap.set(r.roundNum,r);}
+const finalRounds = Array.from(dedupMap.values()).sort((a,b) => b.roundNum - a.roundNum);return {meta,rounds: finalRounds };}
+function renderWinningWorkspace() {const metaLine = document.getElementById("winningMetaLine");const countBadge = document.getElementById("winningCountBadge");const summaryGrid = document.getElementById("winningSummaryGrid");const tbody = document.getElementById("winningTableBody");const filteredInfo = document.getElementById("winningFilteredInfo");if (!tbody || !summaryGrid) return;const sig = getGlobalDataSignature();if (!WINNING_WORKSPACE_CACHE || WINNING_WORKSPACE_CACHE.sig !== sig) {const {meta,rounds } = normalizeWinningStoreFromData2(WINNING_STORE);const analyzed = rounds.map(r => {const stats = analyzeLottoNumbers(r.nums);const pat = evaluatePatternProbability(r.nums,stats);const numsPadded = r.nums.map(n => String(n).padStart(2,"0"));const numsFormatted = numsPadded.join(", ");const searchKey = `${r.roundNum} ${r.roundText} ${numsPadded.join(" ")} ${r.bonus !== null ? String(r.bonus).padStart(2,"0") : ""}`;return {...r,stats,pat,numsFormatted,searchKey
+};});let sumAcc = 0;let scoreAcc = 0;let minSum = Infinity;let maxSum = -Infinity;for (const a of analyzed) {sumAcc += a.stats.sum;scoreAcc += a.pat.combinedPatternPct;if (a.stats.sum < minSum) minSum = a.stats.sum;if (a.stats.sum > maxSum) maxSum = a.stats.sum;}
+WINNING_WORKSPACE_CACHE = {sig,meta,analyzed,avgSum: analyzed.length ? (sumAcc / analyzed.length) : 0,avgScore: analyzed.length ? (scoreAcc / analyzed.length) : 0,minSum: analyzed.length ? minSum : 0,maxSum: analyzed.length ? maxSum : 0
+};}
+const {meta,analyzed,avgSum,avgScore,minSum,maxSum } = WINNING_WORKSPACE_CACHE;if (!analyzed.length) {if (metaLine) metaLine.textContent = "당첨번호 데이터(data2.json)가 로드되지 않았습니다.";if (countBadge) countBadge.textContent = "0개 회차";summaryGrid.innerHTML = "";tbody.innerHTML = `<tr><td colspan="10" style="padding:24px; color:#94a3b8;">data2.json 파일을 같은 폴더에 두거나 상단에서 data2.json을 선택해 주세요.</td></tr>`;return;}
+if (metaLine) {const latest = analyzed[0];const oldest = analyzed[analyzed.length - 1];metaLine.textContent = meta
+? `${meta} · ${latest.roundText} ~ ${oldest.roundText}`
+: `최신 ${latest.roundText} ~ ${oldest.roundText} 분석 완료`;}
+if (countBadge) countBadge.textContent = `총 ${analyzed.length}개 회차`;summaryGrid.innerHTML = `
+<div class="winning-stat-card"><span class="w-lbl">분석 회차 범위</span><span class="w-val">${analyzed[0].roundText} ~ ${analyzed[analyzed.length - 1].roundText}</span><span class="w-sub">총 ${analyzed.length}회차 누적</span></div><div class="winning-stat-card"><span class="w-lbl">역대 당첨번호 총합 범위</span><span class="w-val">${minSum}점 ~ ${maxSum}점</span><span class="w-sub">전체 평균 ${avgSum.toFixed(1)}점</span></div><div class="winning-stat-card"><span class="w-lbl">역대 평균 총평점수</span><span class="w-val">${avgScore.toFixed(1)}%</span><span class="w-sub">종합 패턴 확률 기준</span></div><div class="winning-stat-card"><span class="w-lbl">최신 회차 (${analyzed[0].roundText})</span><span class="w-val">${analyzed[0].nums.map(n => String(n).padStart(2, "0")).join(", ")}</span><span class="w-sub">총합 ${analyzed[0].stats.sum}점 · 총평 ${analyzed[0].pat.combinedPatternPct.toFixed(1)}%</span></div>
+`;const q = String(winningSearchQuery || "").trim().toLowerCase();const filtered = q
+? analyzed.filter(a => a.searchKey.toLowerCase().includes(q))
+: analyzed;if (filteredInfo) {filteredInfo.textContent = q
+? `검색 결과: ${filtered.length}개 회차 표시 (전체 ${analyzed.length}개 회차 중)`
+: `최신 회차부터 내림차순 표시 (${analyzed.length}개 회차) · 총평점수는 종합 패턴 확률(%) 기준`;}
+if (!filtered.length) {tbody.innerHTML = `<tr><td colspan="10" style="padding:20px; color:#94a3b8;">검색 조건에 일치하는 회차가 없습니다.</td></tr>`;return;}
+const rowsHtml = new Array(filtered.length);for (let i = 0;i < filtered.length;i++) {const item = filtered[i];const bonusStr = item.bonus !== null ? String(item.bonus).padStart(2,"0") : "-";const consecStr = item.stats.consec.runCount > 0
+? `${item.stats.consec.patternLabel} (${item.stats.consec.runsText})`
+: "없음";const scoreVal = item.pat.combinedPatternPct;const scoreCls = scoreVal === 0 ? "score-zero" : (scoreVal >= 60 ? "score-high" : "score-mid");rowsHtml[i] = `<tr><td><strong>${item.roundText}</strong></td><td style="font-weight:900; color:#fef08a; letter-spacing:0.04em;">${item.numsFormatted}</td><td style="color:#7dd3fc; font-weight:800;">${bonusStr}</td><td>${item.stats.sum}점</td><td>${item.stats.oddEvenText}</td><td>${item.stats.lowHighText}</td><td>${consecStr}</td><td>${item.stats.ac}</td><td>${item.stats.endDigitSum}</td><td class="${scoreCls}">${scoreVal.toFixed(1)}%</td></tr>`;}
+tbody.innerHTML = rowsHtml.join("");}
+const KST_OFFSET_MS = 9 * 60 * 60 * 1000;function getKstTimeParts(nowMs = Date.now()) {const kstDate = new Date(nowMs + KST_OFFSET_MS);return {day: kstDate.getUTCDay(),hour: kstDate.getUTCHours(),minute: kstDate.getUTCMinutes(),second: kstDate.getUTCSeconds()
+};}
+function isGameTabClosedWindow(nowMs = Date.now()) {const {day,hour } = getKstTimeParts(nowMs);if (day === 6 && hour >= 20) return true;if (day === 0) return true;if (day === 1 && hour < 6) return true;return false;}
+function getMsUntilNextMonday06Kst(nowMs = Date.now()) {const {day,hour,minute,second } = getKstTimeParts(nowMs);const kstMs = nowMs + KST_OFFSET_MS;const msIntoCurrentDay = ((hour * 60 + minute) * 60 + second) * 1000 + (kstMs % 1000);let daysUntilMonday = 0;if (day === 6) daysUntilMonday = 2;else if (day === 0) daysUntilMonday = 1;else if (day === 1) daysUntilMonday = 0;const targetMsFromStartOfToday = (daysUntilMonday * 24 + 6) * 60 * 60 * 1000;return Math.max(0,targetMsFromStartOfToday - msIntoCurrentDay);}
+function formatDurationKorean(ms) {const totalSec = Math.max(0,Math.floor(ms / 1000));const hrs = Math.floor(totalSec / 3600);const mins = Math.floor((totalSec % 3600) / 60);const secs = totalSec % 60;return `${String(hrs).padStart(2, "0")}시간 ${String(mins).padStart(2, "0")}분 ${String(secs).padStart(2, "0")}초`;}
+let activeTopTab = "guide";let lastClosedWindowState = null;function updateGameClosedCountdownUI() {const closed = isGameTabClosedWindow();const gameTabBtn = document.getElementById("topGameTabBtn");if (gameTabBtn) {gameTabBtn.classList.toggle("locked-tab",closed);gameTabBtn.textContent = closed ? "⏳ 게임 (준비중)" : "🎮 게임";}
+if (closed) {const remainMs = getMsUntilNextMonday06Kst();const cdEl = document.getElementById("gameClosedCountdown");if (cdEl) {cdEl.textContent = formatDurationKorean(remainMs);}
+}
+if (lastClosedWindowState !== null && lastClosedWindowState !== closed) {if (activeTopTab === "game") {applyGameTabScheduleState();}
+}
+lastClosedWindowState = closed;}
+function applyGameTabScheduleState() {const closed = isGameTabClosedWindow();const gameWs = document.getElementById("gameWorkspace");const closedPanel = document.getElementById("gameClosedNotice");if (closed) {if (isRunning || autoQueue > 0) {stopGame();}
+if (gameWs) gameWs.style.display = "none";if (closedPanel) closedPanel.style.display = "flex";updateGameClosedCountdownUI();} else {if (closedPanel) closedPanel.style.display = "none";if (gameWs) gameWs.style.display = "grid";}
+}
+function switchTopTab(tabName) {activeTopTab = tabName;const isGuide = tabName === "guide";const isGame = tabName === "game";const isInfo = tabName === "info";const isWinning = tabName === "winning";document.getElementById("topGuideTabBtn")?.classList.toggle("active",isGuide);document.getElementById("topGameTabBtn").classList.toggle("active",isGame);document.getElementById("topInfoTabBtn").classList.toggle("active",isInfo);document.getElementById("topWinningTabBtn")?.classList.toggle("active",isWinning);const guideWs = document.getElementById("guideWorkspace");const gameWs = document.getElementById("gameWorkspace");const closedPanel = document.getElementById("gameClosedNotice");const infoWs = document.getElementById("infoWorkspace");const winningWs = document.getElementById("winningWorkspace");if (guideWs) {guideWs.classList.toggle("active",isGuide);guideWs.style.display = isGuide ? "block" : "none";}
+if (isGame) {applyGameTabScheduleState();} else {if (gameWs) gameWs.style.display = "none";if (closedPanel) closedPanel.style.display = "none";}
+infoWs.classList.toggle("active",isInfo);infoWs.style.display = isInfo ? "block" : "none";if (winningWs) {winningWs.classList.toggle("active",isWinning);winningWs.style.display = isWinning ? "block" : "none";}
+if (isGuide) {renderGuideWorkspace();}
+if (isInfo) {renderInfoSheetChips();renderInfoWorkspace();}
+if (isWinning) {renderWinningWorkspace();}
+}
+document.getElementById("topGuideTabBtn")?.addEventListener("click",() => switchTopTab("guide"));document.getElementById("goGameFromGuideBtn")?.addEventListener("click",() => switchTopTab("game"));document.getElementById("topGameTabBtn").onclick = () => switchTopTab("game");document.getElementById("topInfoTabBtn").onclick = () => switchTopTab("info");document.getElementById("topWinningTabBtn")?.addEventListener("click",() => switchTopTab("winning"));document.getElementById("goInfoFromClosedBtn")?.addEventListener("click",() => switchTopTab("info"));document.getElementById("winningRoundSearch")?.addEventListener("input",(e) => {winningSearchQuery = e.target.value;renderWinningWorkspace();});document.getElementById("winningResetFilterBtn")?.addEventListener("click",() => {winningSearchQuery = "";const inp = document.getElementById("winningRoundSearch");if (inp) inp.value = "";renderWinningWorkspace();});document.getElementById("btnGroupInclude").onclick = () => {infoGroupMode = "include";renderInfoSheetChips();renderInfoWorkspace();};document.getElementById("btnGroupExclude").onclick = () => {infoGroupMode = "exclude";renderInfoSheetChips();renderInfoWorkspace();};function setupLocalJsonFilePickers() {const pickerBox = document.getElementById("localJsonPickerBox");const isLocalFile = window.location.protocol === "file:";if (pickerBox) {pickerBox.style.display = isLocalFile ? "flex" : "none";}
+const bindPicker = (btnId,inputId,targetType) => {const btn = document.getElementById(btnId);const inp = document.getElementById(inputId);if (!btn || !inp) return;btn.onclick = () => inp.click();inp.onchange = (e) => {const file = e.target.files && e.target.files[0];if (!file) return;const reader = new FileReader();reader.onload = () => {try {const parsed = JSON.parse(String(reader.result || "{}"));clearDataCaches();if (targetType === "include") {INCLUDE_STORE = parsed;btn.textContent = `✅ ${file.name}`;btn.classList.add("loaded");} else if (targetType === "exclude") {EXCLUDE_STORE = parsed;btn.textContent = `✅ ${file.name}`;btn.classList.add("loaded");} else if (targetType === "winning") {WINNING_STORE = parsed;btn.textContent = `✅ ${file.name}`;btn.classList.add("loaded");} else if (targetType === "pass") {applyLoadedPassJson(parsed);btn.textContent = `✅ ${file.name}`;btn.classList.add("loaded");}
+const presets = getEffectiveSheetPresets();if (!presets.length) return;selectedSheetIndices = [0];renderSheetButtons();renderExcludeSheetSelector();applySelectedSheets();updateRecommendedSheetPreview();renderInfoSheetChips();renderInfoWorkspace();renderWinningWorkspace();renderGuideWorkspace();if (historyRecords.length > 0) {renderResultAnalysis(historyRecords[0].nums);renderHistory();}
+if (excludedHistoryRecords.length > 0) {renderExcludedHistory();}
+const incCnt = Object.keys(INCLUDE_STORE).length;const excCnt = Object.keys(EXCLUDE_STORE).length;const winCnt = normalizeWinningStoreFromData2(WINNING_STORE).rounds.length;const statusEl = document.getElementById("statusText");if (statusEl) {statusEl.textContent = `로컬 파일 적용 완료 (포함수 ${incCnt}시트 · 제외수 ${excCnt}시트 · 당첨번호 ${winCnt}회차)`;}
+} catch (err) {alert(`JSON 파일 파싱 오류 (${file.name}): ${err.message}`);}
+};reader.readAsText(file,"utf-8");inp.value = "";};};bindPicker("pickIncludeJsonBtn","includeJsonInput","include");bindPicker("pickExcludeJsonBtn","excludeJsonInput","exclude");bindPicker("pickWinningJsonBtn","winningJsonInput","winning");bindPicker("pickPassJsonBtn","passJsonInput","pass");}
+async function loadJsonWithFallback(candidates) {for (const url of candidates) {try {const res = await fetch(`${url}?t=${Date.now()}`,{cache: "no-store" });if (!res.ok) continue;return await res.json();} catch (_) {}
+}
+return null;}
+const DEFAULT_XMAS_PASS = "7220";let ACTIVE_XMAS_PASS = DEFAULT_XMAS_PASS;function extractValidPinFromJson(data) {if (!data) return null;if (typeof data === "string" || typeof data === "number") {const s = String(data).trim();return /^\d{4}$/.test(s) ? s : null;}
+if (Array.isArray(data)) {for (const item of data) {const found = extractValidPinFromJson(item);if (found) return found;}
+return null;}
+if (typeof data === "object") {const priorityKeys = ["password","pass","pin","code","pw","passcode","비밀번호","암호","col0"];for (const k of priorityKeys) {if (data[k] !== undefined && data[k] !== null) {const s = String(data[k]).trim();if (/^\d{4}$/.test(s)) return s;}
+}
+for (const val of Object.values(data)) {const found = extractValidPinFromJson(val);if (found) return found;}
+}
+return null;}
+function applyLoadedPassJson(rawPassData) {const extracted = extractValidPinFromJson(rawPassData);if (extracted) {ACTIVE_XMAS_PASS = extracted;return true;}
+return false;}
+async function loadPassJsonFromServer() {const passData = await loadJsonWithFallback(["./pass.json","pass.json","/pass.json"]);if (passData) {applyLoadedPassJson(passData);}
+}
+function initXmasTreePinModal() {const triggerSvg = document.getElementById("xmasTreeTriggerSvg");const modal = document.getElementById("xmasPinModal");const closeBtn = document.getElementById("closePinModalBtn");const submitBtn = document.getElementById("submitPinBtn");const feedbackEl = document.getElementById("pinFeedbackMsg");const subEl = document.getElementById("pinModalSub");const boxes = [document.getElementById("pinBox0"),document.getElementById("pinBox1"),document.getElementById("pinBox2"),document.getElementById("pinBox3")
+];if (!triggerSvg || !modal || boxes.some(b => !b)) return;const clearBoxes = (keepError = false) => {boxes.forEach(b => {b.value = "";if (!keepError) b.classList.remove("error");});if (!keepError && feedbackEl) {feedbackEl.textContent = "";feedbackEl.classList.remove("ok");}
+};const openModal = () => {clearBoxes(false);if (subEl) subEl.textContent = "비밀번호 4자리를 입력하세요.";modal.classList.add("open");setTimeout(() => boxes[0].focus(),40);};const closeModal = () => {modal.classList.remove("open");clearBoxes(false);};const verifyPin = () => {const entered = boxes.map(b => b.value).join("");if (entered.length < 4) {if (feedbackEl) {feedbackEl.textContent = "4자리 숫자를 모두 입력해 주세요.";feedbackEl.classList.remove("ok");}
+const firstEmpty = boxes.find(b => !b.value);if (firstEmpty) firstEmpty.focus();return;}
+if (entered === ACTIVE_XMAS_PASS) {if (feedbackEl) {feedbackEl.textContent = "확인되었습니다! 이동 중...";feedbackEl.classList.add("ok");}
+setTimeout(() => {closeModal();window.location.href = "https://ctw7220.github.io/s/";},240);} else {boxes.forEach(b => {b.classList.remove("error");void b.offsetWidth;b.classList.add("error");});if (feedbackEl) {feedbackEl.textContent = "비밀번호가 올바르지 않습니다.";feedbackEl.classList.remove("ok");}
+setTimeout(() => {clearBoxes(true);boxes[0].focus();},320);}
+};triggerSvg.addEventListener("click",openModal);if (closeBtn) closeBtn.addEventListener("click",closeModal);if (submitBtn) submitBtn.addEventListener("click",verifyPin);modal.addEventListener("click",(e) => {if (e.target === modal) closeModal();});document.addEventListener("keydown",(e) => {if (e.key === "Escape" && modal.classList.contains("open")) {closeModal();}
+});boxes.forEach((box,idx) => {box.addEventListener("input",(e) => {const digit = String(e.target.value || "").replace(/\D/g,"").slice(-1);e.target.value = digit;box.classList.remove("error");if (feedbackEl) feedbackEl.textContent = "";if (digit) {if (idx < 3) {boxes[idx + 1].focus();} else {verifyPin();}
+}
+});box.addEventListener("keydown",(e) => {if (e.key === "Backspace" && !box.value && idx > 0) {boxes[idx - 1].value = "";boxes[idx - 1].focus();} else if (e.key === "ArrowLeft" && idx > 0) {boxes[idx - 1].focus();} else if (e.key === "ArrowRight" && idx < 3) {boxes[idx + 1].focus();} else if (e.key === "Enter") {verifyPin();}
+});box.addEventListener("paste",(e) => {e.preventDefault();const pasted = (e.clipboardData || window.clipboardData).getData("text") || "";const digits = pasted.replace(/\D/g,"").slice(0,4).split("");if (!digits.length) return;digits.forEach((d,i) => {if (boxes[i]) boxes[i].value = d;});const nextFocus = Math.min(digits.length,3);boxes[nextFocus].focus();if (digits.length === 4) {verifyPin();}
+});});}
+async function loadAllSheetData() {const [incData,excData,winData] = await Promise.all([loadJsonWithFallback(["./data.json","data.json","/data.json"]),loadJsonWithFallback(["./data1.json","data1.json","/data1.json"]),loadJsonWithFallback(["./data2.json","data2.json","/data2.json"])
+]);clearDataCaches();INCLUDE_STORE = (incData && typeof incData === "object" && Object.keys(incData).length > 0)
+? incData
+: buildFallbackStore(FALLBACK_INCLUDE_NUMS,"포함수");EXCLUDE_STORE = (excData && typeof excData === "object" && Object.keys(excData).length > 0)
+? excData
+: buildFallbackStore(FALLBACK_EXCLUDE_NUMS,"제외수");WINNING_STORE = winData || null;const incBtn = document.getElementById("pickIncludeJsonBtn");const excBtn = document.getElementById("pickExcludeJsonBtn");const winBtn = document.getElementById("pickWinningJsonBtn");if (incBtn && incData) {incBtn.textContent = "✅ data.json 로드됨";incBtn.classList.add("loaded");}
+if (excBtn && excData) {excBtn.textContent = "✅ data1.json 로드됨";excBtn.classList.add("loaded");}
+if (winBtn && winData) {winBtn.textContent = "✅ data2.json 로드됨";winBtn.classList.add("loaded");}
+const presets = getEffectiveSheetPresets();selectedSheetIndices = [0];renderSheetButtons();renderExcludeSheetSelector();applySelectedSheets();updateRecommendedSheetPreview();renderInfoSheetChips();renderInfoWorkspace();renderWinningWorkspace();renderGuideWorkspace();if (!incData && !excData && window.location.protocol === "file:") {const statusEl = document.getElementById("statusText");if (statusEl) {statusEl.textContent = "로컬 파일 모드: 상단 버튼으로 data.json / data1.json / data2.json을 선택하거나 임시 기본값으로 추첨할 수 있습니다.";}
+}
+}
+document.getElementById("multiSheetCheck").addEventListener("change",(e) => {if (!e.target.checked && selectedSheetIndices.length > 1) {selectedSheetIndices = [selectedSheetIndices[0]];syncSheetButtonStates();applySelectedSheets();}
+});document.getElementById("recRecentRoundsSel")?.addEventListener("change",resetSelectedSheetsOnRecChange);document.getElementById("recComboCountSel")?.addEventListener("change",resetSelectedSheetsOnRecChange);document.getElementById("applyRecommendedSheetsBtn")?.addEventListener("click",applyRecommendedSheets);function loop() {updatePhysics();if (!isGameScreenHidden()) {drawWorld();}
+requestAnimationFrame(loop);}
+updateSeriesCountDisplay();updateGameSpeedDisplay();syncGameScreenVisibility();setupLocalJsonFilePickers();loadPassJsonFromServer();initXmasTreePinModal();bindPatternFilterControls();initSnowflakes();buildWinterXmasCourse();renderEmptySlots();renderSlipPreview([]);syncGameControlsLockState();loadAllSheetData().then(() => {updateTopInfoBar(`초기 분류: ${currentSheetName} · 후보 ${getFilteredCandidateNumbers(candidateList).length}개`,"대기");updateGameClosedCountdownUI();setInterval(updateGameClosedCountdownUI,1000);switchTopTab("guide");requestAnimationFrame(loop);});</script></body></html>
