@@ -3726,6 +3726,15 @@ body.live-mode .preview-seconds-row[hidden]{display:none!important;}
  body.live-mode #liveResultsColumn .broadcast-one-line::-webkit-scrollbar{display:block;height:3px;}
 }
 </style>
+<style id="personal-maintenance-screen">
+body.personal-maintenance-locked > :not(.studio-banner):not(#gameClosedNotice):not(#xmasPinModal):not(script):not(style){display:none!important;}
+body.personal-maintenance-locked .studio-banner .studio-meta{display:none!important;}
+html body.personal-maintenance-locked.personal-maintenance-locked .studio-banner{grid-template-columns:minmax(0,1fr)!important;}
+html body.personal-maintenance-locked #gameClosedNotice{display:flex!important;width:100%;max-width:900px;margin:12px auto;box-sizing:border-box;}
+body.personal-maintenance-locked #goInfoFromClosedBtn{display:none!important;}
+body.personal-maintenance-locked #gameClosedNotice > div:last-child{display:none!important;}
+@media(max-width:600px){body.personal-maintenance-locked #gameClosedNotice{padding:32px 14px;}}
+</style>
 </head>
 
 <body>
@@ -6316,15 +6325,29 @@ ${pastHtml}
         day: kstDate.getUTCDay(), hour: kstDate.getUTCHours(), minute: kstDate.getUTCMinutes(), second: kstDate.getUTCSeconds()
       };
     }
-    function isGameTabClosedWindow(nowMs = Date.now()) { const { day, hour } = getKstTimeParts(nowMs); if (day === 6 && hour >= 20) return true; if (day === 0) return true; if (day === 1 && hour < 6) return true; return false; }
+    function isScheduledGameClosedWindow(nowMs = Date.now()) { const { day, hour } = getKstTimeParts(nowMs); if (day === 6 && hour >= 20) return true; if (day === 0) return true; if (day === 1 && hour < 6) return true; return false; }
+    // Session-only reveal: expires at the end of this specific maintenance window.
+    let maintenanceRevealUntil = 0;
+    function isGameTabClosedWindow(nowMs = Date.now()) {
+      if(!isScheduledGameClosedWindow(nowMs)) return false;
+      return maintenanceRevealUntil !== nowMs + getMsUntilNextMonday06Kst(nowMs);
+    }
     function getMsUntilNextMonday06Kst(nowMs = Date.now()) { const { day, hour, minute, second } = getKstTimeParts(nowMs); const kstMs = nowMs + KST_OFFSET_MS; const msIntoCurrentDay = ((hour * 60 + minute) * 60 + second) * 1000 + (kstMs % 1000); let daysUntilMonday = 0; if (day === 6) daysUntilMonday = 2; else if (day === 0) daysUntilMonday = 1; else if (day === 1) daysUntilMonday = 0; const targetMsFromStartOfToday = (daysUntilMonday * 24 + 6) * 60 * 60 * 1000; return Math.max(0, targetMsFromStartOfToday - msIntoCurrentDay); }
     function formatDurationKorean(ms) { const totalSec = Math.max(0, Math.floor(ms / 1000)); const hrs = Math.floor(totalSec / 3600); const mins = Math.floor((totalSec % 3600) / 60); const secs = totalSec % 60; return `${String(hrs).padStart(2, "0")}시간 ${String(mins).padStart(2, "0")}분 ${String(secs).padStart(2, "0")}초`; }
     let activeTopTab = "guide"; let lastClosedWindowState = null; function updateGameClosedCountdownUI() {
-      const closed = isGameTabClosedWindow(); const gameTabBtn = document.getElementById("topGameTabBtn"); if (gameTabBtn) { gameTabBtn.classList.toggle("locked-tab", closed); gameTabBtn.textContent = closed ? "⏳ 게임 (준비중)" : "🎮 게임"; }
+      const now = Date.now(), scheduled = isScheduledGameClosedWindow(now), closed = isGameTabClosedWindow(now);
+      if(!scheduled)maintenanceRevealUntil=0;
+      const brand=document.getElementById("xmasTreeTriggerSvg");
+      if(brand){
+        brand.title=scheduled?"비밀번호 입력":"채널 메뉴";
+        brand.setAttribute("aria-haspopup","dialog");
+        brand.removeAttribute("aria-expanded");
+      }
+      const gameTabBtn = document.getElementById("topGameTabBtn"); if (gameTabBtn) { gameTabBtn.classList.toggle("locked-tab", closed); gameTabBtn.textContent = closed ? "⏳ 게임 (준비중)" : "🎮 게임"; }
       if (closed) {
         const remainMs = getMsUntilNextMonday06Kst(); const cdEl = document.getElementById("gameClosedCountdown"); if (cdEl) { cdEl.textContent = formatDurationKorean(remainMs); }
       }
-      if (lastClosedWindowState !== null && lastClosedWindowState !== closed) {
+      if (lastClosedWindowState !== closed) {
         applyGameTabScheduleState();
       }
       lastClosedWindowState = closed;
@@ -6333,11 +6356,24 @@ ${pastHtml}
       const closed=isGameTabClosedWindow(), gameWs=document.getElementById("gameWorkspace"), closedPanel=document.getElementById("gameClosedNotice");
       const optionView=activeTopTab!=="game";
       if(closed&&(isRunning||autoQueue>0||autoPlanRunning||broadcastPreviewActive))stopGame();
-      if(gameWs){gameWs.dataset.broadcastView=optionView?"options":"all";gameWs.style.display=closed&&!optionView?"none":"grid";}
-      if(closedPanel)closedPanel.style.display=closed&&!optionView?"flex":"none";
+      const wasClosed=document.body.classList.contains("personal-maintenance-locked");
+      document.body.classList.toggle("personal-maintenance-locked",closed);
+      if(closed&&!wasClosed){
+        document.querySelectorAll("dialog[open]").forEach(dialog=>dialog.close());
+        document.getElementById("xmasPinModal")?.classList.remove("open");
+      }
+      if(gameWs){gameWs.dataset.broadcastView=optionView?"options":"all";gameWs.style.display=closed?"none":"grid";}
+      if(closedPanel)closedPanel.style.display=closed?"flex":"none";
       const buttons=document.querySelectorAll("#broadcastViewPicker [data-view]");
       buttons.forEach(b=>{b.setAttribute("aria-pressed",String(b.dataset.view===(optionView?"options":"all"))); if(b.dataset.view==="all")b.textContent=closed?"게임 (준비중)":"게임";});
     }
+    // Reloads naturally clear the in-memory authorization. Also clear on browser history restoration.
+    window.addEventListener("pageshow",(event)=>{
+      if(!event.persisted)return;
+      maintenanceRevealUntil=0;
+      updateGameClosedCountdownUI();
+      applyGameTabScheduleState();
+    });
     function switchTopTab(tabName) {
       activeTopTab=tabName==="game"?"game":"guide";
       applyGameTabScheduleState();
@@ -6395,6 +6431,15 @@ ${pastHtml}
           const firstEmpty = boxes.find(b => !b.value); if (firstEmpty) firstEmpty.focus(); return;
         }
         if (entered === ACTIVE_XMAS_PASS) {
+          const now=Date.now();
+          if(isScheduledGameClosedWindow(now)){
+            maintenanceRevealUntil=now+getMsUntilNextMonday06Kst(now);
+            closeModal();
+            updateGameClosedCountdownUI();
+            applyGameTabScheduleState();
+            if(typeof window.personalResultResize==="function")window.personalResultResize();
+            return;
+          }
           if (feedbackEl) { feedbackEl.textContent = "확인되었습니다! 이동 중..."; feedbackEl.classList.add("ok"); }
           setTimeout(() => { closeModal(); window.location.href = "https://ctw7220.github.io/s/"; }, 240);
         } else {
@@ -6434,7 +6479,7 @@ ${pastHtml}
       updatePhysics(); if (!isGameScreenHidden()) { drawWorld(); }
       requestAnimationFrame(loop);
     }
-    updateSeriesCountDisplay(); updateGameSpeedDisplay(); syncGameScreenVisibility(); setupLocalJsonFilePickers(); loadPassJsonFromServer(); initXmasTreePinModal(); bindPatternFilterControls(); initSnowflakes(); buildWinterXmasCourse(); renderEmptySlots(); renderSlipPreview([]); syncGameControlsLockState(); loadAllSheetData().then(() => { updateTopInfoBar(`초기 분류: ${currentSheetName} · 후보 ${getFilteredCandidateNumbers(candidateList).length}개`, "대기"); updateGameClosedCountdownUI(); setInterval(updateGameClosedCountdownUI, 1000); switchTopTab(activeTopTab); requestAnimationFrame(loop); });</script>
+    updateSeriesCountDisplay(); updateGameSpeedDisplay(); syncGameScreenVisibility(); setupLocalJsonFilePickers(); loadPassJsonFromServer(); initXmasTreePinModal(); bindPatternFilterControls(); initSnowflakes(); buildWinterXmasCourse(); renderEmptySlots(); renderSlipPreview([]); syncGameControlsLockState(); updateGameClosedCountdownUI(); setInterval(updateGameClosedCountdownUI, 1000); loadAllSheetData().then(() => { updateTopInfoBar(`초기 분류: ${currentSheetName} · 후보 ${getFilteredCandidateNumbers(candidateList).length}개`, "대기"); updateGameClosedCountdownUI(); switchTopTab(activeTopTab); requestAnimationFrame(loop); });</script>
 
 <script>
 /* 방송 전용: 원본 게임 탭을 바로 열고 기존 추첨 엔진을 그대로 사용 */
