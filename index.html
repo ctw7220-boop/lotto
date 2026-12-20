@@ -2665,6 +2665,15 @@ body.live-mode .live-results-heading span {
   }
 }
 
+/* Independent lookup range in the fruit information dialog. */
+#fruitInfoRankPicker{display:flex;flex:0 0 auto;align-items:center;flex-wrap:wrap;gap:6px;padding:5px 0;min-width:0;}
+#fruitInfoRankPicker[hidden]{display:none!important;}
+#fruitInfoRankPicker .lookup-rank-label{font-size:.78rem;font-weight:750;color:var(--lt-text,#ddd);white-space:nowrap;}
+#fruitInfoRankPicker .lookup-rank-buttons{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;flex:1 1 360px;max-width:620px;}
+#fruitInfoRankPicker .lookup-rank-btn{min-width:0;min-height:32px;padding:4px;border:1px solid var(--lt-border,#666);border-radius:5px;background:#181818;color:#c9c9c9;font-size:.78rem;font-weight:750;white-space:nowrap;cursor:pointer;}
+#fruitInfoRankPicker .lookup-rank-btn[aria-pressed="true"]{background:var(--lt-accent,#c6a36f)!important;color:#111!important;border-color:#dfc48d!important;box-shadow:inset 0 0 0 1px #dfc48d!important;}
+#fruitInfoRankPicker .lookup-rank-btn:disabled{opacity:.45;cursor:not-allowed;}
+@media(max-width:720px){#fruitInfoRankPicker{gap:4px;padding:0;}#fruitInfoRankPicker .lookup-rank-buttons{flex-basis:100%;max-width:none;gap:3px;}#fruitInfoRankPicker .lookup-rank-btn{min-height:34px;font-size:.75rem;padding:3px 1px;}}
 </style>
 
 <style>
@@ -2712,7 +2721,7 @@ body.live-mode #liveAirControls #hideGameScreenLabel { flex:1 1 190px; min-heigh
 body.live-mode #liveAirControls #instantModeBadge { font-size:.7rem; color:#94a3b8; }
 body.live-mode #liveAirControls > button { min-height:36px; }
 body.live-mode #liveAirControls .live-control-fold { margin-left:auto; padding:7px 11px; border:1px solid rgba(125,211,252,.4); border-radius:8px; color:#e0f2fe; background:#17324d; font-weight:850; cursor:pointer; }
-body.live-mode #liveAirControls.is-collapsed > :not(#liveControlFold):not(#liveFoldSummary):not(#startSelectedSeriesBtn):not(#startBtn):not(#stopGameBtn):not(#resetGameBtn) { display:none !important; }
+body.live-mode #liveAirControls.is-collapsed > :not(#liveControlFold):not(#liveFoldSummary):not(#hideGameScreenLabel):not(#startSelectedSeriesBtn):not(#startBtn):not(#stopGameBtn):not(#resetGameBtn) { display:none !important; }
 body.live-mode #gameWorkspace.live-three-column > .board-wrap { display:flex; flex-direction:column; align-items:stretch; }
 body.live-mode #gameWorkspace.live-three-column > .board-wrap #liveControlBar { order:0; }
 body.live-mode #gameWorkspace.live-three-column > .board-wrap #hiddenScreenNotice { order:1; }
@@ -3253,11 +3262,11 @@ html[data-live-theme] body.live-mode #gameWorkspace #liveOptionsColumn .exclude-
  background:var(--lt-remove-fill)!important;color:var(--lt-remove-ink)!important;border-color:var(--lt-remove-ink)!important;border-style:solid!important;
  box-shadow:inset 0 0 0 2px var(--lt-remove-ink)!important;font-weight:850!important;opacity:1!important;
 }
-html[data-live-theme] body.live-mode #gameWorkspace #liveOptionsColumn .sheet-btn.active::before{content:"✓ ";font-weight:900;}
+html[data-live-theme] body.live-mode #gameWorkspace #liveOptionsColumn .sheet-btn.active::before{content:none;}
 html[data-live-theme] body.live-mode #gameWorkspace #liveOptionsColumn .rec-cand-item.selected :is(.rec-cand-title,.rec-cand-meta,.rec-cand-nums),
 html[data-live-theme] body.live-mode #fruitInfoDialog #fruitInfoItems .fruit-info-item.selected :is(strong,span,p){color:var(--lt-include-ink)!important;}
 html[data-live-theme] body.live-mode #gameWorkspace #liveOptionsColumn .rec-cand-item.selected .rec-cand-title::after,
-html[data-live-theme] body.live-mode #fruitInfoDialog #fruitInfoItems .fruit-info-item.selected strong::after{content:" · ✓ 선택";font-weight:900;}
+html[data-live-theme] body.live-mode #fruitInfoDialog #fruitInfoItems .fruit-info-item.selected strong::after{content:none;}
 html[data-live-theme] body.live-mode #gameWorkspace #liveOptionsColumn .pattern-filter-item.active-row{
  border-color:var(--lt-include-fill)!important;box-shadow:inset 3px 0 0 var(--lt-include-fill)!important;opacity:1!important;
 }
@@ -3735,6 +3744,62 @@ body.personal-maintenance-locked #goInfoFromClosedBtn{display:none!important;}
 body.personal-maintenance-locked #gameClosedNotice > div:last-child{display:none!important;}
 @media(max-width:600px){body.personal-maintenance-locked #gameClosedNotice{padding:32px 14px;}}
 </style>
+<style>
+#fruitRankSettings select{background:#171717;color:#ddd;border:1px solid #6b6b6b;border-radius:5px;padding:5px;font:inherit;font-size:.78rem;}
+#fruitRankSettings select:disabled{opacity:.62;}
+#fruitInfoDialog .with-ranks table{width:max-content;min-width:100%;}
+#fruitInfoDialog .with-ranks th,#fruitInfoDialog .with-ranks td{white-space:nowrap;min-width:30px;}
+</style>
+<style>
+#fruitRankSettings{display:grid;gap:5px;margin:7px 0 9px;padding:7px;border:1px solid var(--lt-border,#555);border-radius:7px;background:rgba(255,255,255,.025)}
+#fruitRankSettings .rank-range-heading{display:flex;align-items:center;justify-content:space-between;gap:5px;font-size:.77rem;color:var(--lt-text,#ddd)}
+#fruitRankCurrent{font-weight:800;color:var(--lt-accent,#dbc08a);white-space:nowrap}
+#fruitRankSettings .rank-range-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+#fruitRankSettings .rank-range-btn{display:block;width:100%;min-width:0;min-height:30px;border:1px solid #666;border-radius:5px;padding:4px 2px;background:#181818;color:#c9c9c9;font-size:.74rem;font-weight:700;white-space:nowrap;cursor:pointer}
+#fruitRankSettings .rank-range-btn[data-rank="45"]{grid-column:span 2}
+#fruitRankSettings .rank-range-btn.active,#fruitRankSettings .rank-range-btn[aria-pressed="true"]{background:var(--lt-accent,#c6a36f)!important;color:#111!important;border-color:#dfc48d!important;box-shadow:inset 0 0 0 1px #dfc48d!important}
+#fruitRankSettings .rank-range-btn:disabled:not(.active){opacity:.45;cursor:not-allowed}
+#fruitRankHint{line-height:1.2;font-size:.68rem;color:var(--lt-muted,#a4aab0)}
+</style>
+<style>
+table.round-table td.rank-info-ex-good,#fruitInfoDialog #fruitInfoTable td.rank-info-ex-good{color:#b4e1bc!important;background:#183523!important;font-weight:700}
+table.round-table td.rank-info-ex-warn,#fruitInfoDialog #fruitInfoTable td.rank-info-ex-warn{color:#f1c5a5!important;background:#482b23!important;font-weight:700}
+</style>
+<style>
+body.live-mode #recSheetPanel.is-collapsed .fruit-rank-note{display:none}
+body.live-mode #recCandidatesList{max-height:340px!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain}
+body.live-mode #recCandidatesList .rec-cand-item:nth-child(n+6){display:flex!important}
+body.live-mode #recCandidatesList .rec-cand-item{min-height:54px!important;padding:8px!important;text-align:left;font-family:inherit;color:inherit;cursor:pointer}
+#recCandidatesList .rec-cand-meta{font-size:.78rem!important}
+#multiSheetCheck[hidden]{display:none!important}
+.fruit-record-toggles{display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-end}
+#fruitInfoDialog #fruitInfoTableWrap.with-fruit-patterns #fruitInfoTable{width:max-content!important;min-width:1120px!important}
+#fruitInfoDialog #fruitInfoTable .fruit-pattern-cell{white-space:nowrap;min-width:90px}
+#fruitPatternToggle[aria-pressed="true"]{background:var(--lt-choice-fill,#344b40)!important;color:var(--lt-choice-ink,#ddd)!important;border-color:var(--lt-choice-ink,#ddd)!important}
+</style>
+<style>
+#fruitOptionsBody .exclude-reference{font-size:.73rem;line-height:1.35;padding:5px 7px;margin:4px 0 5px;border:1px solid var(--lt-border,#666);border-radius:5px;color:var(--lt-text,#ddd);background:rgba(128,128,128,.09);overflow-wrap:anywhere}
+</style>
+<style>
+#fruitExcludeModePicker[hidden]{display:none!important}
+#fruitExcludeModePicker{display:flex;flex-wrap:wrap;align-items:center;gap:6px;flex-shrink:0}
+#fruitExcludeModePicker button{flex:1 1 130px;min-height:34px;white-space:nowrap}
+#fruitExcludeModePicker button[aria-pressed="true"]{background:var(--lt-choice-fill,#344b40)!important;color:var(--lt-choice-ink,#ddd)!important;border-color:var(--lt-choice-ink,#ddd)!important;font-weight:800}
+</style>
+<style>
+/* Keep the original visibility checkbox available in both control states. */
+body.live-mode #liveAirControls.is-collapsed > #hideGameScreenLabel{
+ display:inline-flex!important;grid-column:1/-1!important;grid-row:3!important;
+ min-height:34px;min-width:0;width:100%;box-sizing:border-box;align-items:center;justify-content:flex-start;
+}
+body.live-mode #liveAirControls > :is(#startSelectedSeriesBtn,#startBtn){white-space:normal!important;overflow-wrap:anywhere;min-height:34px; height:auto;}
+@media(max-width:760px){
+ body.live-mode #liveAirControls.is-collapsed{grid-template-columns:repeat(2,minmax(0,1fr))!important;}
+ body.live-mode #liveAirControls.is-collapsed > :is(#startSelectedSeriesBtn,#startBtn){grid-row:2!important;}
+ body.live-mode #liveAirControls.is-collapsed > :is(#stopGameBtn,#resetGameBtn){grid-row:3!important;}
+ body.live-mode #liveAirControls.is-collapsed > #hideGameScreenLabel{grid-row:4!important;min-height:40px;}
+}
+</style>
 </head>
 
 <body>
@@ -3816,21 +3881,23 @@ body.personal-maintenance-locked #gameClosedNotice > div:last-child{display:none
         <button type="button" id="includeFruitInfoBtn" class="btn btn-secondary" aria-haspopup="dialog" title="포함수 과일 정보" aria-label="포함수 과일 정보">포함수 정보</button>
         <button type="button" id="excludeFruitInfoBtn" class="btn btn-secondary" aria-haspopup="dialog" title="제외수 과일 정보" aria-label="제외수 과일 정보">제외수 정보</button>
         <button type="button" id="autoFruitInfoBtn" hidden class="btn btn-secondary" aria-haspopup="dialog" title="포함수부터 제외수까지 순서대로 자동 보기" aria-label="과일정보 자동 보기">자동 보기</button>
-        <button type="button" id="fruitComboInfoBtn" class="btn btn-secondary" aria-haspopup="dialog" title="회차별 과거 당첨번호 6개 포함 조합" aria-label="회차별 과거 당첨번호 6개 포함 조합">과일 조합</button>
+      </div>
+      <div id="fruitRankSettings" class="rank-range-settings">
+        <div class="rank-range-heading"><strong>포함수 순위 범위</strong><span id="fruitRankCurrent">TOP 25</span></div>
+        <div class="rank-range-grid" role="group" aria-label="모든 포함수 과일에 적용할 순위 범위"><button type="button" class="rank-range-btn" data-rank="15" aria-pressed="false">15개</button><button type="button" class="rank-range-btn" data-rank="20" aria-pressed="false" disabled>20개</button><button type="button" class="rank-range-btn active" data-rank="25" aria-pressed="true" disabled>25개</button><button type="button" class="rank-range-btn" data-rank="30" aria-pressed="false" disabled>30개</button><button type="button" class="rank-range-btn" data-rank="35" aria-pressed="false" disabled>35개</button><button type="button" class="rank-range-btn" data-rank="40" aria-pressed="false" disabled>40개</button><button type="button" class="rank-range-btn" data-rank="45" aria-pressed="false" disabled>전체 45</button></div>
+        <small id="fruitRankHint" aria-live="polite">순위 데이터 확인 중</small>
       </div>
       <div class="rec-sheet-panel" id="recSheetPanel">
         <div class="rec-panel-heading">
-          <strong class="combo-choice-heading">조합 선택</strong>
-          <button type="button" class="rec-fold-toggle" id="recFoldToggle" aria-expanded="true" title="조합 목록 접기" aria-label="조합 목록 접기">접기</button>
+          <strong class="combo-choice-heading">과일 선택</strong>
+          <button type="button" class="rec-fold-toggle" id="recFoldToggle" aria-expanded="true" title="과일 목록 접기" aria-label="과일 목록 접기">접기</button>
         </div>
           <div class="rec-sheet-controls">
             <select id="recRecentRoundsSel" class="rec-select-input" title="적중 평균을 계산할 최근 회차 수" aria-label="최근 회차 수">
-              <option value="5">최근 5회</option><option value="10" selected>최근 10회</option><option value="20">최근 20회</option><option value="30">최근 30회</option>
-            </select>
-            <select id="recLegacyComboCountSel" class="rec-select-input" title="합칠 과일 조합 개수" aria-label="기존 조합 과일 수">
-              <option value="2" selected>2개 조합</option><option value="3">3개 조합</option><option value="4">4개 조합</option>
+              <option value="1">최근 1회</option><option value="3">최근 3회</option><option value="5">최근 5회</option><option value="10" selected>최근 10회</option><option value="20">최근 20회</option><option value="30">최근 30회</option><option value="50">최근 50회</option><option value="100">최근 100회</option><option value="all">전체</option>
             </select>
           </div>
+        <small class="fruit-rank-note">과거 당첨번호 포함률 · 제외수 적용 전 기준</small>
         <div class="rec-candidates-list" id="recCandidatesList"></div>
         <div class="rec-folded-summary" id="recFoldedSummary" hidden></div>
       </div>
@@ -3839,17 +3906,18 @@ body.personal-maintenance-locked #gameClosedNotice > div:last-child{display:none
       </div>
       <div id="fruitOptionsSummary" class="fruit-options-summary" hidden aria-live="off"></div>
       <div id="fruitOptionsBody">
-      <div class="section-title"><span>과일 선택</span><label class="multi-toggle" title="체크하면 여러 과일을 동시에 선택하고 중복 번호를 제거해 합칩니다."><input type="checkbox" id="multiSheetCheck" /><span>여러 과일 선택</span></label></div>
+      <div class="section-title"><span>포함수 과일</span><input type="checkbox" id="multiSheetCheck" hidden disabled></div>
       <div class="sheet-grid" id="sheetGrid"></div>
-      <div class="section-title" style="margin-top:12px;"><span>제외수 낙하 순서 지연 (선택 과일 포함 번호 뒤로)</span><span
+
+      <div class="section-title" style="margin-top:12px;"><span>낙하 순서 지연 · TOP 10</span><span
           style="font-size:0.69rem; color:#fde047;" id="excludeDeferBadge">선택 0개</span></div>
-      <div class="exclude-sheet-grid" id="excludeSheetGrid"></div>
+      <div id="excludeDeferReference" class="exclude-reference" aria-live="polite"></div><div class="exclude-sheet-grid" id="excludeSheetGrid"></div>
       <div class="exclude-hint" id="excludeDeferSummary">
         제외수 과일을 선택하면 해당 과일에 포함된 번호일수록 낙하 순서가 뒤로 밀립니다.
       </div>
-      <div class="section-title" style="margin-top:12px;"><span>제외수 번호 실제 제거 (선택 과일 포함 번호 제외)</span><span
+      <div class="section-title" style="margin-top:12px;"><span>번호 실제 제외 · TOP 3</span><span
           style="font-size:0.69rem; color:#fca5a5;" id="excludeRemoveBadge">선택 0개</span></div>
-      <div class="exclude-sheet-grid" id="excludeRemoveSheetGrid"></div>
+      <div id="excludeRemoveReference" class="exclude-reference" aria-live="polite"></div><div class="exclude-sheet-grid" id="excludeRemoveSheetGrid"></div>
       <div class="exclude-hint" style="color:#fca5a5;" id="excludeRemoveSummary">
         제외수 과일을 선택하면 해당 과일에 포함된 번호를 후보에서 완전히 제거합니다.
       </div>
@@ -3932,11 +4000,10 @@ body.personal-maintenance-locked #gameClosedNotice > div:last-child{display:none
           </div><span id="gameSpeedHint" style="font-size:0.7rem; color:#94a3b8;">기본 속도</span>
         </div>
         <div class="row-actions" style="margin-top:6px; align-items:center; justify-content:space-between;"><label
-            id="hideGameScreenLabel"
+            id="hideGameScreenLabel" title="게임 화면을 숨기면 최대 속도로 진행됩니다."
             style="font-size:0.76rem; color:#fde047; display:inline-flex; align-items:center; gap:6px; cursor:pointer; user-select:none;"><input
               type="checkbox" id="hideGameScreenChk"
-              style="accent-color:#facc15; width:15px; height:15px; cursor:pointer;" /><span>게임 화면 숨기기 (최대 속도로 실제
-              진행)</span></label><span id="instantModeBadge" style="font-size:0.69rem; color:#94a3b8;">화면 표시 중</span>
+              style="accent-color:#facc15; width:15px; height:15px; cursor:pointer;" /><span>게임 화면 숨기기</span></label><span id="instantModeBadge" style="font-size:0.69rem; color:#94a3b8;">화면 표시 중</span>
         </div>
         <div class="section-title" style="margin-top:12px;"><span>선택 연속게임 설정</span><span
             style="font-size:0.69rem; color:#86efac;">현재 과일/번호로 원하는 횟수 연속 추첨</span></div>
@@ -3947,10 +4014,10 @@ body.personal-maintenance-locked #gameClosedNotice > div:last-child{display:none
                 id="stepDownBtn" title="5회 감소 (최소 5회)">−</button><span class="stepper-val"
                 id="customCountVal">5회</span><button type="button" class="stepper-btn" id="stepUpBtn"
                 title="5회 증가">+</button></div>
-          </div><button class="btn btn-warn" id="startSelectedSeriesBtn" title="연속 시작" aria-label="연속 시작">연속 시작</button>
+          </div><button class="btn btn-warn" id="startSelectedSeriesBtn" title="연속 시작 (5회)" aria-label="연속 시작 (5회)">연속 시작 (5회)</button>
         </div>
         <div class="row-actions" style="margin-top:8px; margin-bottom:10px;"><button class="btn btn-xmas"
-            id="startBtn" title="시작 (1회)" aria-label="시작 (1회)">시작</button><button type="button" class="btn btn-stop" id="stopGameBtn"
+            id="startBtn" title="시작 (1회)" aria-label="시작 (1회)">시작 (1회)</button><button type="button" class="btn btn-stop" id="stopGameBtn"
             disabled title="게임 종료" aria-label="게임 종료">게임 종료</button><button type="button" class="btn btn-secondary" id="resetGameBtn" title="초기화" aria-label="초기화">초기화</button>
         </div>
       </div>
@@ -4082,6 +4149,14 @@ body.personal-maintenance-locked #gameClosedNotice > div:last-child{display:none
       <div class="fruit-info-header-actions"><button type="button" id="fruitAutoFold" class="btn btn-secondary" hidden title="자동 보기 설정 펼치기" aria-label="자동 보기 설정 펼치기" aria-expanded="false" aria-controls="fruitAutoControls">펼치기</button><button type="button" id="closeFruitInfoBtn" class="btn btn-secondary" autofocus>닫기</button></div>
     </div>
     <p id="fruitInfoIntro"></p>
+    <div id="fruitInfoRankPicker" role="group" aria-label="과일정보 조회 전용 포함수 순위 범위" hidden>
+      <span class="lookup-rank-label">조회 범위 (게임 설정 유지)</span>
+      <div class="lookup-rank-buttons"><button type="button" class="lookup-rank-btn" data-rank="15" aria-pressed="false">15개</button><button type="button" class="lookup-rank-btn" data-rank="20" aria-pressed="false">20개</button><button type="button" class="lookup-rank-btn" data-rank="25" aria-pressed="false">25개</button><button type="button" class="lookup-rank-btn" data-rank="30" aria-pressed="false">30개</button><button type="button" class="lookup-rank-btn" data-rank="35" aria-pressed="false">35개</button><button type="button" class="lookup-rank-btn" data-rank="40" aria-pressed="false">40개</button><button type="button" class="lookup-rank-btn" data-rank="45" aria-pressed="false">45개</button></div>
+    </div>
+    <div id="fruitExcludeModePicker" class="fruit-exclude-mode-picker" role="group" aria-label="제외수 적용 기준" hidden>
+      <button type="button" id="fruitModeDefer" class="btn btn-secondary" aria-pressed="true">낙하 지연 TOP 10</button>
+      <button type="button" id="fruitModeRemove" class="btn btn-secondary" aria-pressed="false">실제 제외 TOP 3</button>
+    </div>
     <div id="fruitAutoControls" hidden>
       <span id="fruitAutoProgress" aria-live="off"></span>
       <label>과일당 <select id="fruitAutoSeconds" aria-label="과일별 표시 시간"><option value="5">5초</option><option value="10" selected>10초</option><option value="15">15초</option><option value="20">20초</option><option value="30">30초</option><option value="60">60초</option></select></label>
@@ -4097,7 +4172,7 @@ body.personal-maintenance-locked #gameClosedNotice > div:last-child{display:none
       <section id="fruitInfoDetail" aria-label="선택한 과일의 회차별 기록">
         <div class="fruit-info-table-toolbar">
           <div class="fruit-info-detail-label"><strong id="fruitInfoDetailTitle"></strong><span id="fruitInfoDescription" class="fruit-info-description"></span><span id="fruitInfoRange"></span></div>
-          <button type="button" id="fruitRankToggle" class="btn btn-secondary" aria-pressed="false">1~15위 보기</button>
+          <div class="fruit-record-toggles"><button type="button" id="fruitRankToggle" class="btn btn-secondary" aria-pressed="false">1~15위 보기</button><button type="button" id="fruitPatternToggle" class="btn btn-secondary" aria-pressed="false">패턴정보 보기</button></div>
         </div>
         <div id="fruitInfoTableWrap" class="round-table-wrap">
           <table class="round-table" id="fruitInfoTable"><thead id="fruitInfoTableHead"></thead><tbody id="fruitInfoTableBody"></tbody></table>
@@ -4105,19 +4180,9 @@ body.personal-maintenance-locked #gameClosedNotice > div:last-child{display:none
         <div class="pagination-controls" id="fruitInfoPager"></div>
       </section>
     </div>
-    <p class="fruit-info-note">과거 통계의 분류 기준이며 실제 추첨 확률이나 당첨을 보장하지 않습니다.</p>
+    <p class="fruit-info-note">패턴 비율은 해당 회차 이전 기록만 기준으로 합니다. 과거 통계이며 실제 당첨 확률을 보장하지 않습니다.</p>
   </dialog>
 
-  <dialog id="fruitComboDialog" aria-labelledby="fruitComboTitle">
-    <div class="fruit-info-dialog-header"><strong id="fruitComboTitle">회차별 최소 과일 수 조합</strong>
-      <div class="fruit-info-header-actions"><button type="button" id="closeFruitCombo" class="btn btn-secondary">닫기</button></div>
-    </div>
-    <div class="inline-combo-head"><strong>회차별 당첨번호 · 최적 조합</strong><span id="fruitComboRoundCount" role="status"></span></div>
-    <div class="inline-combo-scroll" id="fruitComboRoundList">
-      <table class="inline-combo-table"><thead><tr><th>회차</th><th>당첨번호</th><th>1순위 과일 조합</th><th>후보 번호 수</th></tr></thead><tbody id="fruitComboRows"></tbody></table>
-    </div>
-    <p class="fruit-info-note">당첨번호 6개를 포함하는 최소 과일 수 조합 1개를 표시합니다. 같은 과일 수라면 중복을 제거한 후보 번호 수가 가장 적은 조합을 선택합니다. 제외·낙차 과일은 과일 수를 늘리므로 이 기준에서는 사용하지 않습니다. 과거 기록 분석이며 미래 당첨 확률을 보장하지 않습니다.</p>
-  </dialog>
   <dialog id="slipGalleryDialog" aria-labelledby="slipGalleryTitle">
     <div class="fruit-info-dialog-header"><strong id="slipGalleryTitle">5게임 용지 이미지</strong><button type="button" class="btn btn-secondary" id="closeSlipGallery">닫기</button></div>
     <div id="slipGalleryStatus" role="status"></div>
@@ -4230,7 +4295,7 @@ body.personal-maintenance-locked #gameClosedNotice > div:last-child{display:none
     function clearPendingDropTimer() {
       if (pendingDropTimerId !== null) { clearTimeout(pendingDropTimerId); pendingDropTimerId = null; }
     }
-    let releaseQueue = []; let releaseCooldown = 0; const TUNNEL_LEFT = TRACK_LEFT + 28; const TUNNEL_RIGHT = TRACK_RIGHT - 28; const TUNNEL_TOP = 24; const TUNNEL_BOT = 104; const DROP_CHUTE_X = TRACK_CX; const DROP_CHUTE_HALF_W = 26; const DROP_CHUTE_BOT = 148; let historyRecords = []; let excludedHistoryRecords = []; let consecutiveRejectCount = 0; const MAX_CONSECUTIVE_REJECTS = 80; let simTime = 0; let cameraY = 0; let manualCameraOverride = false; let isDragging = false; let dragStartY = 0; let dragStartCamY = 0; let infoGroupMode = "include"; let infoSelectedSheetName = SHEET_NAMES[0]; function initSnowflakes() {
+    let releaseQueue = []; let releaseCooldown = 0; let rightReleaseCooldown = 0; const TUNNEL_LEFT = TRACK_LEFT + 28; const TUNNEL_RIGHT = TRACK_RIGHT - 28; const TUNNEL_TOP = -80; const TUNNEL_BOT = 0; const DROP_CHUTE_XS = [TRACK_CX-85,TRACK_CX+85]; const LEFT_RELEASE_INTERVAL=26; const RIGHT_RELEASE_INTERVAL=39; const DROP_CHUTE_HALF_W = 26; const DROP_CHUTE_BOT = 44; let historyRecords = []; let excludedHistoryRecords = []; let consecutiveRejectCount = 0; const MAX_CONSECUTIVE_REJECTS = 80; let simTime = 0; let cameraY = 0; let manualCameraOverride = false; let isDragging = false; let dragStartY = 0; let dragStartCamY = 0; let infoGroupMode = "include"; let infoSelectedSheetName = SHEET_NAMES[0]; function initSnowflakes() {
       snowflakes = []; for (let i = 0; i < 280; i++) {
         snowflakes.push({
           x: TRACK_LEFT + Math.random() * TRACK_W, y: Math.random() * WORLD_H, r: 1.6 + Math.random() * 3.1, vx: -0.9 - Math.random() * 1.1, vy: 1.3 + Math.random() * 2.1, swayPhase: Math.random() * Math.PI * 2, alpha: 0.45 + Math.random() * 0.5
@@ -4261,7 +4326,7 @@ body.personal-maintenance-locked #gameClosedNotice > div:last-child{display:none
       );
     }
     function getGateClosedWidth(g) { const osc = 0.5 * (1 - Math.cos((simTime / g.period) * Math.PI * 2 + g.phase)); const closeRatio = osc * (g.maxCloseRatio ?? 0.54); return g.width * closeRatio; }
-    function isMultiSheetMode() { return document.getElementById("multiSheetCheck").checked; }
+    function isMultiSheetMode() { return false; }
     let PARSED_INCLUDE_CACHE = new Map(); let PARSED_EXCLUDE_CACHE = new Map(); let EXCLUDE_NUM_SET_CACHE = new Map(); let WINNING_ROUND_MAP_CACHE = null; let HIST_PATTERN_INDEX_CACHE = null; let WINNING_WORKSPACE_CACHE = null; let infoVisibleCount = 30; let infoPaginationKey = ""; let winningVisibleCount = 30; const INFO_TABLE_HTML_CACHE = new Map(); function clearDataCaches() { PARSED_INCLUDE_CACHE.clear(); PARSED_EXCLUDE_CACHE.clear(); EXCLUDE_NUM_SET_CACHE.clear(); WINNING_ROUND_MAP_CACHE = null; HIST_PATTERN_INDEX_CACHE = null; WINNING_WORKSPACE_CACHE = null; INFO_TABLE_HTML_CACHE.clear(); }
     function getCachedParsedSheet(sourceObj, sheetName, isExcludeStore = false) {
       const cacheMap = isExcludeStore ? PARSED_EXCLUDE_CACHE : PARSED_INCLUDE_CACHE; if (cacheMap.has(sheetName)) { return cacheMap.get(sheetName); }
@@ -4279,16 +4344,20 @@ body.personal-maintenance-locked #gameClosedNotice > div:last-child{display:none
       }
       WINNING_ROUND_MAP_CACHE = map; return map;
     }
-    function getExcludeSheetSetCached(sheetName) {
-      if (EXCLUDE_NUM_SET_CACHE.has(sheetName)) { return EXCLUDE_NUM_SET_CACHE.get(sheetName); }
-      const parsed = getCachedParsedSheet(EXCLUDE_STORE, sheetName, true); const numSet = new Set(); const srcNums = (parsed.predRow && Array.isArray(parsed.predRow.ranks15) && parsed.predRow.ranks15.filter(Boolean).length >= 6)
-        ? parsed.predRow.ranks15
-        : (parsed.drawRows && parsed.drawRows.length > 0 ? parsed.drawRows[0].ranks15 : []); srcNums.forEach((n) => {
-          const val = Number(n); if (Number.isInteger(val) && val >= 1 && val <= 45) { numSet.add(val); }
-        }); EXCLUDE_NUM_SET_CACHE.set(sheetName, numSet); return numSet;
+    const FIXED_EXCLUDE_RANKS=Object.freeze({defer:10,remove:3});
+    function excludeRankLimit(mode){return mode==="remove"?FIXED_EXCLUDE_RANKS.remove:FIXED_EXCLUDE_RANKS.defer;}
+    function excludeModeLabel(mode){return mode==="remove"?"실제 제외":"낙하 지연";}
+    function getExcludeSheetSetCached(sheetName,mode){
+      const width=excludeRankLimit(mode),key=sheetName+"::"+width;
+      if(EXCLUDE_NUM_SET_CACHE.has(key))return EXCLUDE_NUM_SET_CACHE.get(key);
+      const parsed=getCachedParsedSheet(EXCLUDE_STORE,sheetName,true);
+      const nums=fullOrLegacy(selectedRankRow(parsed)).slice(0,width);
+      const numSet=new Set(nums.length===width?nums:[]);
+      EXCLUDE_NUM_SET_CACHE.set(key,numSet);
+      return numSet;
     }
     function buildActiveHardExcludeSet() {
-      const hardSet = new Set(); for (const sheetName of selectedExcludeRemoveSheetNames) { const s = getExcludeSheetSetCached(sheetName); s.forEach(n => hardSet.add(n)); }
+      const hardSet = new Set(); for (const sheetName of selectedExcludeRemoveSheetNames) { const s = getExcludeSheetSetCached(sheetName,"remove"); s.forEach(n => hardSet.add(n)); }
       return hardSet;
     }
     function isHardExcludedNumber(num, prebuiltHardSet = null) { if (!selectedExcludeRemoveSheetNames.length) return false; const hardSet = prebuiltHardSet || buildActiveHardExcludeSet(); return hardSet.has(num); }
@@ -4311,15 +4380,15 @@ body.personal-maintenance-locked #gameClosedNotice > div:last-child{display:none
       selectedSheetIndices = []; selectedRecommendedComboIdx = -1; currentSheetName = "선택 없음"; candidateList = []; syncSheetButtonStates(); const slipLbl = document.getElementById("slipSheetLabel"); if (slipLbl) slipLbl.textContent = currentSheetName; const numInp = document.getElementById("numInput"); if (numInp) numInp.value = ""; renderExcludeSheetSelector(); renderSlipPreview([]); if (!isRunning) { setupBalls(false); renderEmptySlots(); }
       const statusEl = document.getElementById("statusText"); if (statusEl) { statusEl.textContent = reasonText; }
     }
-    function resetSelectedSheetsOnRecChange() { clearCurrentSheetAndNumbers("조합 조건이 변경되어 선택된 과일과 번호가 초기화되었습니다. 원하는 조합을 선택해 주세요."); updateRecommendedSheetPreview(); }
+    function resetSelectedSheetsOnRecChange() { updateRecommendedSheetPreview(); }
     function applySelectedSheets() {
-      const presets = getEffectiveSheetPresets(); const indices = [...selectedSheetIndices].filter(i => i >= 0 && i < presets.length).sort((a, b) => a - b); if (!indices.length) { clearCurrentSheetAndNumbers("선택된 통계 과일가 없습니다."); return; }
+      const presets = getEffectiveSheetPresets(); const indices = [...selectedSheetIndices].filter(i => i >= 0 && i < presets.length).slice(0,1); selectedSheetIndices=[...indices]; if (!indices.length) { clearCurrentSheetAndNumbers("선택된 통계 과일가 없습니다."); return; }
       const merged = []; for (const idx of indices) {
         const preset = presets[idx]; if (!preset) continue; for (const n of preset.nums) { if (!merged.includes(n)) merged.push(n); }
       }
       currentSheetName = indices.length === 1
-        ? getFruitLabel(presets[indices[0]].name)
-        : indices.map(i => getFruitLabel(presets[i].name)).join(" + ") + ` (${indices.length}종)`; document.getElementById("slipSheetLabel").textContent = currentSheetName; candidateList = merged; renderExcludeSheetSelector(); const activeNums = getFilteredCandidateNumbers(candidateList); const removedCnt = Math.max(0, candidateList.length - activeNums.length); document.getElementById("numInput").value = activeNums.join(", "); renderSlipPreview([]); if (!isRunning) { setupBalls(false); renderEmptySlots(); }
+        ? getFruitLabel(presets[indices[0]].name)+(presets[indices[0]].nums.length>15?" TOP"+presets[indices[0]].nums.length:"")
+        : indices.map(i => getFruitLabel(presets[i].name)+(presets[i].nums.length>15?" TOP"+presets[i].nums.length:"")).join(" + ") + ` (${indices.length}종)`; document.getElementById("slipSheetLabel").textContent = currentSheetName; candidateList = merged; renderExcludeSheetSelector(); const activeNums = getFilteredCandidateNumbers(candidateList); const removedCnt = Math.max(0, candidateList.length - activeNums.length); document.getElementById("numInput").value = activeNums.join(", "); renderSlipPreview([]); if (!isRunning) { setupBalls(false); renderEmptySlots(); }
       document.getElementById("statusText").textContent = activeNums.length > 6
         ? (removedCnt > 0
           ? `제외수 ${removedCnt}개 제거 · 총 ${activeNums.length}개 번호 장전됨`
@@ -4335,9 +4404,10 @@ body.personal-maintenance-locked #gameClosedNotice > div:last-child{display:none
               if (selectedSheetIndices.length > 1) { selectedSheetIndices = selectedSheetIndices.filter(i => i !== idx); }
             } else { selectedSheetIndices.push(idx); }
           } else { selectedSheetIndices = [idx]; }
-          syncSheetButtonStates(); applySelectedSheets(); updateRecommendedSheetPreview(); const activeNums = getFilteredCandidateNumbers(candidateList); updateTopInfoBar(`분류 선택: ${currentSheetName} · 후보 ${activeNums.length}개 [${activeNums.map(n => String(n).padStart(2, "0")).join(", ")}]`, "분류선택");
+          refreshFruitRankUI(); syncSheetButtonStates(); applySelectedSheets(); updateRecommendedSheetPreview(); const activeNums = getFilteredCandidateNumbers(candidateList); updateTopInfoBar(`분류 선택: ${currentSheetName} · 후보 ${activeNums.length}개 [${activeNums.map(n => String(n).padStart(2, "0")).join(", ")}]`, "분류선택");
         }; grid.appendChild(btn);
       });
+      refreshFruitRankUI();
     }
     function renderSlipPreview(winNums) {
       const grid = document.getElementById("slipGrid"); grid.innerHTML = ""; for (let n = 1; n <= 45; n++) {
@@ -4372,7 +4442,7 @@ body.personal-maintenance-locked #gameClosedNotice > div:last-child{display:none
       const activeNums = getFilteredCandidateNumbers(candidateList); numInp.value = activeNums.join(", "); renderSlipPreview([]); if (!isRunning) { setupBalls(false); renderEmptySlots(); }
       return true;
     }
-    function buildDeferSetsForSelectedSheets() { return selectedExcludeSheetNames.map(sheetName => getExcludeSheetSetCached(sheetName)); }
+    function buildDeferSetsForSelectedSheets() { return selectedExcludeSheetNames.map(sheetName => getExcludeSheetSetCached(sheetName,"defer")); }
     function getExcludeDeferScore(num, prebuiltSets = null) {
       if (!selectedExcludeSheetNames.length) return 0; const sets = prebuiltSets || buildDeferSetsForSelectedSheets(); let score = 0; for (const numSet of sets) {
         if (numSet.has(num)) { score += 1; }
@@ -4384,6 +4454,60 @@ body.personal-maintenance-locked #gameClosedNotice > div:last-child{display:none
         num, rank: idx + 1, deferScore: deferSets.length ? getExcludeDeferScore(num, deferSets) : 0
       })); if (!deferSets.length) { return baseItems; }
       return [...baseItems].sort((a, b) => { if (a.deferScore !== b.deferScore) return a.deferScore - b.deferScore; return a.rank - b.rank; });
+    }
+    // Historical comparison only: separate fixed ranks; never auto-apply fruit options.
+    function computeExcludeReferences(includeName,baseNums,activeNums,excludeNames,recentN,limit){
+      if(!includeName||!baseNums.length||!activeNums.length)return {defer:null,remove:null};
+      const inc=getCachedParsedSheet(INCLUDE_STORE,includeName,false);
+      if(String(inc.metaText||"").includes("임시 기본값"))return {defer:null,remove:null};
+      const incRows=inc.drawRows.slice(0,recentN);
+      const validActual=row=>[...new Set(extractNumbersFromTextOrVal(row.winText).slice(0,6))].sort((a,b)=>a-b);
+      const candidates={defer:[],remove:[]};
+      for(const name of excludeNames){
+        const exc=getCachedParsedSheet(EXCLUDE_STORE,name,true);
+        if(String(exc.metaText||"").includes("임시 기본값"))continue;
+        const exRows=new Map(exc.drawRows.map(row=>[row.roundNum,row]));
+        for(const mode of ["defer","remove"]){
+          const width=excludeRankLimit(mode);
+          let count=0,hitSum=0,overlapSum=0;
+          for(const row of incRows){
+            const other=exRows.get(row.roundNum),actual=validActual(row);
+            if(!other||actual.length!==6||actual.join(",")!==validActual(other).join(","))continue;
+            const incl=fullOrLegacy(row).slice(0,limit),excl=new Set(fullOrLegacy(other).slice(0,width));
+            if(incl.length!==limit||excl.size!==width)continue;
+            const common=incl.filter(n=>excl.has(n));count++;overlapSum+=common.length;hitSum+=common.filter(n=>actual.includes(n)).length;
+          }
+          if(!count)continue;
+          const set=getExcludeSheetSetCached(name,mode);
+          const currentOverlap=activeNums.filter(n=>set.has(n)).length;
+          if(!currentOverlap)continue;
+          candidates[mode].push({name,count,avgHits:hitSum/count,avgOverlap:overlapSum/count,currentOverlap,remaining:activeNums.length-currentOverlap});
+        }
+      }
+      for(const mode of ["defer","remove"])candidates[mode].sort((a,b)=>b.count-a.count||a.avgHits-b.avgHits||b.avgOverlap-a.avgOverlap||a.name.localeCompare(b.name,"ko"));
+      const alreadyDeferred=new Set();
+      for(const name of selectedExcludeSheetNames)for(const n of getExcludeSheetSetCached(name,"defer"))alreadyDeferred.add(n);
+      const defer=candidates.defer.find(r=>{
+        // Like actual removal, recommend only fruits that are not already selected.
+        if(selectedExcludeSheetNames.includes(r.name))return false;
+        const set=getExcludeSheetSetCached(r.name,"defer");
+        return activeNums.filter(n=>alreadyDeferred.has(n)||set.has(n)).length<=Math.floor(activeNums.length/2);
+      })||null;
+      const remove=candidates.remove.find(r=>!selectedExcludeRemoveSheetNames.includes(r.name)&&r.remaining>=7&&baseNums.length-r.remaining<=Math.floor(baseNums.length/3))||null;
+      return {defer,remove};
+    }
+    function refreshExcludeReferences(){
+      const deferEl=document.getElementById("excludeDeferReference"),removeEl=document.getElementById("excludeRemoveReference");
+      if(!deferEl||!removeEl)return;
+      const presets=getEffectiveSheetPresets(),chosen=selectedSheetIndices.length===1?presets[selectedSheetIndices[0]]:null;
+      const recentN=getRecentRoundLimit();
+      const refs=computeExcludeReferences(chosen?.name,candidateList,getFilteredCandidateNumbers(candidateList),classifyIncludeExcludeSheets().excludeSheets,recentN,rankLimitFor());
+      for(const [el,r,mode] of [[deferEl,refs.defer,"defer"],[removeEl,refs.remove,"remove"]]){
+        const hasSelection=(mode==="defer"?selectedExcludeSheetNames:selectedExcludeRemoveSheetNames).length>0;
+        const title="TOP "+excludeRankLimit(mode)+(hasSelection?" 다음 참고 · ":" 과거 비교 · ");
+        el.textContent=r?title+getFruitLabel(r.name)+" · 대상 "+r.currentOverlap+"개 · 당첨번호 겹침 평균 "+r.avgHits.toFixed(2)+"개 ("+r.count+"회)":title+(hasSelection?"추가 조건에 맞는 과일 없음":"조건에 맞는 자료 없음");
+        el.title="최근 회차의 포함수·제외수 공통 번호 중 실제 당첨번호가 겹친 개수를 비교한 기록입니다. 미래 당첨을 예측하거나 보장하지 않습니다. 자동 선택하지 않습니다.";
+      }
     }
     function renderExcludeSheetSelector() {
       const grid = document.getElementById("excludeSheetGrid"); const badge = document.getElementById("excludeDeferBadge"); const summary = document.getElementById("excludeDeferSummary"); const removeGrid = document.getElementById("excludeRemoveSheetGrid"); const removeBadge = document.getElementById("excludeRemoveBadge"); const removeSummary = document.getElementById("excludeRemoveSummary"); const { excludeSheets } = classifyIncludeExcludeSheets(); selectedExcludeSheetNames = selectedExcludeSheetNames.filter(name => excludeSheets.includes(name)); selectedExcludeRemoveSheetNames = selectedExcludeRemoveSheetNames.filter(name => excludeSheets.includes(name)); if (grid) {
@@ -4414,14 +4538,14 @@ body.personal-maintenance-locked #gameClosedNotice > div:last-child{display:none
             : `제거 적용 중 (${selectedExcludeRemoveSheetNames.length}개 과일) · 제거 대상 번호 없음`;
         }
       }
+      refreshExcludeReferences();
     }
     function setupBalls(release) {
-      resetLiveGustProgress();
-      finishedBalls = []; releaseQueue = []; releaseCooldown = 0; simTime = 0; cameraY = 0; manualCameraOverride = false; const orderedItems = getOrderedItemsForDrop(); const count = orderedItems.length; const radius = count > 24 ? 11.5 : 14; balls = orderedItems.map((it, i) => {
+      finishedBalls = []; releaseQueue = []; releaseCooldown = 0; rightReleaseCooldown = 0; simTime = 0; cameraY = 0; manualCameraOverride = false; const orderedItems = getOrderedItemsForDrop(); const count = orderedItems.length; resetLiveGustProgress(count); const radius = count > 24 ? 11.5 : 14; balls = orderedItems.map((it, i) => {
         const frac = count > 1 ? i / (count - 1) : 0.5; const laneX = TUNNEL_LEFT + 34 + (TUNNEL_RIGHT - TUNNEL_LEFT - 68) * frac; const laneY = (TUNNEL_TOP + TUNNEL_BOT) * 0.5 + 4; return {
           num: it.num, rank: it.rank, deferScore: it.deferScore, x: laneX, y: laneY, vx: 0, vy: 0, r: radius, queued: release, released: !release, finished: false, finishOrder: null, stuckFrames: 0
         };
-      }); if (release) { releaseQueue = [...balls]; releaseCooldown = 10; }
+      }); if (release) { releaseQueue = [...balls]; releaseCooldown = 10; rightReleaseCooldown = 10; }
     }
     function isGameScreenHidden() { return Boolean(document.getElementById("hideGameScreenChk")?.checked); }
     const HIDDEN_MAX_SPEED_MULT = 24.0; function getEffectiveSpeedMult() { return isGameScreenHidden() ? HIDDEN_MAX_SPEED_MULT : SLOW_SPEED_MULT; }
@@ -4444,6 +4568,7 @@ body.personal-maintenance-locked #gameClosedNotice > div:last-child{display:none
       const startBtn = document.getElementById("startBtn"); if (startBtn) { startBtn.disabled = locked; }
       const seriesBtn = document.getElementById("startSelectedSeriesBtn"); if (seriesBtn) { seriesBtn.disabled = locked; }
       syncResetButtonState();
+      refreshFruitRankUI();
       updateAutoPlanUI();
     }
     function syncResetButtonState() { const resetBtn = document.getElementById("resetGameBtn"); if (!resetBtn) return; resetBtn.disabled = Boolean(isRunning || autoQueue > 0 || broadcastPreviewActive || autoPlanRunning); }
@@ -4453,7 +4578,7 @@ body.personal-maintenance-locked #gameClosedNotice > div:last-child{display:none
         return;
       }
       if (excelSaveMode === "file") requestExcelFileWrite();
-      clearPendingDropTimer(); isRunning = false; autoQueue = 0; consecutiveRejectCount = 0; inspectedRecordKey = null; releaseQueue = []; releaseCooldown = 0; historyRecords = []; excludedHistoryRecords = []; broadcastSlipBatch = []; manualCameraOverride = false; isDragging = false; cameraY = 0; simTime = 0; selectedSeriesCount = MIN_SERIES_COUNT; if (typeof updateSeriesCountDisplay === "function") { updateSeriesCountDisplay(); }
+      clearPendingDropTimer(); isRunning = false; autoQueue = 0; consecutiveRejectCount = 0; inspectedRecordKey = null; releaseQueue = []; releaseCooldown = 0; rightReleaseCooldown = 0; historyRecords = []; excludedHistoryRecords = []; broadcastSlipBatch = []; manualCameraOverride = false; isDragging = false; cameraY = 0; simTime = 0; selectedSeriesCount = MIN_SERIES_COUNT; if (typeof updateSeriesCountDisplay === "function") { updateSeriesCountDisplay(); }
       gameSpeedIndex = 2; if (typeof updateGameSpeedDisplay === "function") { updateGameSpeedDisplay(); }
       const previewSecondsInput = document.getElementById("broadcastPreviewSeconds");
       if (previewSecondsInput) {
@@ -4474,7 +4599,7 @@ body.personal-maintenance-locked #gameClosedNotice > div:last-child{display:none
       if (excelSaveMode === "file") requestExcelFileWrite();
       clearPendingDropTimer();
       if (wasPreview) closeBroadcastSlipPreview(false);
-      if (!isRunning && autoQueue <= 0 && !wasPreview && !wasPlan) return; isRunning = false; autoQueue = 0; consecutiveRejectCount = 0; releaseQueue = []; releaseCooldown = 0; setupBalls(false); balls = []; renderEmptySlots(); renderSlipPreview([]); renderResultAnalysis([]); syncGameControlsLockState(); const statusEl = document.getElementById("statusText"); if (statusEl) { statusEl.textContent = "⏹ 게임이 종료되었습니다. 조건을 변경하거나 다시 시작할 수 있습니다."; }
+      if (!isRunning && autoQueue <= 0 && !wasPreview && !wasPlan) return; isRunning = false; autoQueue = 0; consecutiveRejectCount = 0; releaseQueue = []; releaseCooldown = 0; rightReleaseCooldown = 0; setupBalls(false); balls = []; renderEmptySlots(); renderSlipPreview([]); renderResultAnalysis([]); syncGameControlsLockState(); const statusEl = document.getElementById("statusText"); if (statusEl) { statusEl.textContent = "⏹ 게임이 종료되었습니다. 조건을 변경하거나 다시 시작할 수 있습니다."; }
     }
     function ensureMinimumCandidatePool(minAboveSix = 7) {
       const activeNums = getFilteredCandidateNumbers(candidateList); if (activeNums.length < minAboveSix) {
@@ -4502,11 +4627,8 @@ body.personal-maintenance-locked #gameClosedNotice > div:last-child{display:none
       const job=(name,include)=>({name,include,defer:[...selectedExcludeSheetNames],
         remove:[...selectedExcludeRemoveSheetNames],games:0,speed:SLOW_SPEED_MULT,
         previewSeconds,hideScreen:isGameScreenHidden(),filters:{...filters}});
-      // Match the five selectable recommendation cards in the broadcast layout.
-      const recommended=currentRecommendedCombos.filter(c=>c.kind==="legacy").slice(0,5).map((combo,i)=>
-        job("최근 "+combo.recentN+"회 추천 "+(i+1)+" · "+combo.label,combo.items.map(item=>item.name)));
       const individual=presets.map(p=>job("개별 과일 · "+getFruitLabel(p.name),[p.name]));
-      return {version:1,jobs:[...recommended,...individual]};
+      return {version:1,jobs:individual};
     }
     function getEffectiveBroadcastPreviewSeconds(){
       return autoPlanRunning&&autoPlanJobs[autoPlanIndex]?.previewSeconds===0?0:getBroadcastPreviewSeconds();
@@ -4537,6 +4659,7 @@ body.personal-maintenance-locked #gameClosedNotice > div:last-child{display:none
           if(!Number.isSafeInteger(job.games)||job.games<0||job.games>100000||job.games%5!==0)throw new Error("games는 0(건너뛰기) 또는 5~100000 사이의 5회 단위 정수");
           if(job.games===0)return null;
           const include=resolveAutoFruitList(job.include,includeNames,"포함수",true);
+          if(include.length!==1)throw new Error("포함수 과일은 한 개만 선택해야 합니다. 기존 조합 대신 개별 과일 설정으로 변경하세요.");
           const defer=resolveAutoFruitList(job.defer??[],excludeNames,"낙하 지연");
           const remove=resolveAutoFruitList(job.remove??[],excludeNames,"실제 제거");
           const speed=job.speed??1.5, previewSeconds=job.previewSeconds??10, hideScreen=job.hideScreen??false;
@@ -4550,7 +4673,7 @@ body.personal-maintenance-locked #gameClosedNotice > div:last-child{display:none
             if(!allowedFilters.includes(key))throw new Error("필터 이름 오류: "+key);
             const n=filters[key];if(n!==null&&(!Number.isFinite(n)||n<0||n>100))throw new Error("필터 값은 null 또는 0~100");
           }
-          const hard=new Set();for(const n of remove)getExcludeSheetSetCached(n).forEach(v=>hard.add(v));
+          const hard=new Set();for(const n of remove)getExcludeSheetSetCached(n,"remove").forEach(v=>hard.add(v));
           const pool=new Set();for(const name of include)for(const n of presets.find(p=>p.name===name).nums)if(Number.isInteger(n)&&n>=1&&n<=45&&!hard.has(n))pool.add(n);
           if(pool.size<7)throw new Error("실제 제거 후 후보 번호가 7개 미만입니다.");
           const temporary=include.some(n=>String(getCachedParsedSheet(INCLUDE_STORE,n,false).metaText||"").includes("임시 기본값")) || [...defer,...remove].some(n=>String(getCachedParsedSheet(EXCLUDE_STORE,n,true).metaText||"").includes("임시 기본값"));
@@ -4690,50 +4813,59 @@ body.personal-maintenance-locked #gameClosedNotice > div:last-child{display:none
         if (sf.x < TRACK_LEFT + 6) sf.x = TRACK_RIGHT - 6; if (sf.x > TRACK_RIGHT - 6) sf.x = TRACK_LEFT + 6;
       }
     }
-    // Four upward gusts. Each zone strikes at most three distinct balls once.
-    // The outcome is independent of the ball's number/rank.
+    // Four gust zones: freeze up to 40% of the entering balls (minimum 5).
+    // Hits are independent of number/rank, and each ball can be hit once per zone.
     let liveGustEnabled = true;
-    const LIVE_GUST_HIT_LIMIT=3;
+    const LIVE_GUST_MIN_HITS=5;
+    const LIVE_GUST_HIT_RATIO=.40;
+    const LIVE_GUST_FREEZE_SECONDS=2;
+    const LIVE_GUST_TICKS_PER_SECOND=90; // 60 frames/sec at the default 1.5x speed
+    function getLiveGustHitLimit(ballCount){
+      return Math.min(ballCount,Math.max(LIVE_GUST_MIN_HITS,Math.ceil(ballCount*LIVE_GUST_HIT_RATIO)));
+    }
     const LIVE_GUST_FADE_TICKS=18;
     const LIVE_GUST_ZONES=[
-      {start:1150,end:1850,impulse:10.5,lift:6.2,maxRiseSpeed:7.4},
-      {start:2650,end:3450,impulse:11.5,lift:7.2,maxRiseSpeed:8.4},
-      {start:4220,end:5050,impulse:12.5,lift:8.2,maxRiseSpeed:9.4},
-      {start:5840,end:6700,impulse:13.5,lift:9.2,maxRiseSpeed:10.4}
+      {start:1150,direction:1,end:1850,impulse:10.5,freezeSeconds:LIVE_GUST_FREEZE_SECONDS},
+      {start:2650,direction:-1,end:3450,impulse:11.5,freezeSeconds:LIVE_GUST_FREEZE_SECONDS},
+      {start:4220,direction:1,end:5050,impulse:12.5,freezeSeconds:LIVE_GUST_FREEZE_SECONDS},
+      {start:5840,direction:-1,end:6700,impulse:13.5,freezeSeconds:LIVE_GUST_FREEZE_SECONDS}
     ];
-    let liveGustStates=new Map(),liveGustRiseLimits=new WeakMap();
-    function resetLiveGustProgress(){
-      liveGustStates=new Map(LIVE_GUST_ZONES.map(zone=>[zone,{hits:new Set(),startedAt:null,endedAt:null}]));
-      liveGustRiseLimits=new WeakMap();
+    let liveGustStates=new Map(),liveGustFrozen=new WeakMap();
+    function resetLiveGustProgress(ballCount){
+      const hitLimit=getLiveGustHitLimit(ballCount);
+      liveGustStates=new Map(LIVE_GUST_ZONES.map(zone=>[zone,{hitLimit,hits:new Set(),startedAt:null,endedAt:null}]));
+      liveGustFrozen=new WeakMap();
     }
-    // Permit extra momentum only while a struck ball is moving upwards.
-    // The normal speed limit resumes as soon as it starts falling again.
-    function liveUpdraftSpeedLimit(ball,normalLimit){
-      if(!liveGustEnabled||ball.vy>=0){
-        liveGustRiseLimits.delete(ball);
-        return normalLimit;
-      }
-      return Math.max(normalLimit,liveGustRiseLimits.get(ball)||normalLimit);
+    function isLiveBallFrozen(ball,time){
+      const frozen=liveGustFrozen.get(ball);
+      return !!frozen&&time<frozen.until;
     }
-    function applyLiveUpdraft(ball,time){
+    function updateLiveFrozenBall(ball,time){
+      const frozen=liveGustFrozen.get(ball);
+      if(!frozen)return false;
+      if(time<frozen.until){ball.vx=0;ball.vy=0;return true;}
+      liveGustFrozen.delete(ball);
+      ball.vx=0;ball.vy=1.5;ball.stuckFrames=0;
+      return false;
+    }
+    function applyLiveFreeze(ball,time){
       if(!liveGustEnabled||!ball.released||ball.finished)return false;
       for(const zone of LIVE_GUST_ZONES){
         if(ball.y<zone.start||ball.y>=zone.end)continue;
         const state=liveGustStates.get(zone);
         if(!state||state.endedAt!==null||state.hits.has(ball))return false;
-        // Apply a single upward velocity impulse, not a permanent opposing force.
-        // Canvas Y increases downward, so a negative vertical velocity moves up.
-        ball.vy=Math.max(-zone.maxRiseSpeed,Math.min(ball.vy-zone.impulse,-zone.lift));
-        liveGustRiseLimits.set(ball,zone.maxRiseSpeed);
+        const duration=zone.freezeSeconds*LIVE_GUST_TICKS_PER_SECOND;
+        liveGustFrozen.set(ball,{start:time,until:time+duration,duration});
+        ball.vx=0;ball.vy=0;ball.stuckFrames=0;
         state.hits.add(ball);
         if(state.startedAt===null)state.startedAt=time;
-        if(state.hits.size>=LIVE_GUST_HIT_LIMIT)state.endedAt=time;
+        if(state.hits.size>=state.hitLimit)state.endedAt=time;
         return true;
       }
       return false;
     }
-    // Upward ribbons and eddies, synchronized with hit state; no text or arrows.
-    // Only a short visual afterglow remains after the third hit; force stops immediately.
+    // Horizontal cold gusts: alternate across the track, without moving the balls.
+    // The freeze trigger, number of hits and thaw timing remain unchanged.
     function drawLiveGustZones(){
       if(!liveGustEnabled||!isRunning)return;
       const visibleTop=cameraY,visibleBottom=cameraY+VIEW_H;
@@ -4747,34 +4879,37 @@ body.personal-maintenance-locked #gameClosedNotice > div:last-child{display:none
         if(fade<=0||bottom<=visibleTop||top>=visibleBottom)continue;
         const elapsed=Math.max(0,simTime-state.startedAt);
         const power=.68+.32*(zone.impulse/13.5),phase=elapsed*.065;
+        const dir=zone.direction,origin=dir===1?TRACK_LEFT:TRACK_LEFT+TRACK_W;
         ctx.save();ctx.beginPath();ctx.rect(TRACK_LEFT,top,TRACK_W,height);ctx.clip();
         ctx.lineCap="round";ctx.lineJoin="round";
-        // Air flows upward: the ribbon tail is below its luminous head.
+        // Long icy-blue streams flow from the entry side to the opposite edge.
         for(let j=0;j<23;j++){
           const len=(135+(j%5)*30)*power;
-          const x=TRACK_LEFT+30+(TRACK_W-60)*wrap(j*.61803398875,1)+Math.sin(phase+j*1.5)*23;
-          const y=top+wrap(j*91-elapsed*(7+j%4)*power,height+len)+len*.20;
-          const end=y-len;
-          if(y<visibleTop-30||end>visibleBottom+30)continue;
-          const wave=(18+(j%4)*7)*Math.sin(phase+j*1.31);
-          const gradient=ctx.createLinearGradient(x,y,x+wave*.2,end);
+          const travel=wrap(j*139+elapsed*(7+j%4)*power,TRACK_W+len);
+          const x=origin+dir*(travel-len);
+          const end=x+dir*len;
+          const y=top+25+(height-50)*wrap(j*.61803398875,1)+Math.sin(phase+j*1.5)*15;
+          if(y<visibleTop-60||y>visibleBottom+60)continue;
+          const wave=(15+(j%4)*6)*Math.sin(phase+j*1.31);
+          const gradient=ctx.createLinearGradient(x,y,end,y+wave*.2);
           gradient.addColorStop(0,"rgba(164,217,236,0)");
           gradient.addColorStop(.30,"rgba(164,217,236,.48)");
           gradient.addColorStop(.72,"rgba(237,247,255,.92)");
           gradient.addColorStop(1,"rgba(231,246,255,0)");
-          const trace=()=>{ctx.beginPath();ctx.moveTo(x,y);ctx.bezierCurveTo(x-wave*.85,y-len*.32,x+wave*1.3,y-len*.67,x+wave*.2,end);};
+          const trace=()=>{ctx.beginPath();ctx.moveTo(x,y);ctx.bezierCurveTo(x+dir*len*.32,y-wave*.85,x+dir*len*.67,y+wave*1.3,end,y+wave*.2);};
           ctx.strokeStyle=gradient;ctx.globalAlpha=fade*power*.22;
           ctx.lineWidth=12+(j%3)*5;trace();ctx.stroke();
           ctx.globalAlpha=fade*power*.69;ctx.lineWidth=2.2+(j%3)*.7;trace();ctx.stroke();
           ctx.globalAlpha=fade*.34;ctx.lineWidth=1.2;
-          ctx.beginPath();ctx.moveTo(x+9,y+30);ctx.quadraticCurveTo(x+wave+13,y-len*.46,x+7,end+12);ctx.stroke();
+          ctx.beginPath();ctx.moveTo(x-dir*30,y+9);ctx.quadraticCurveTo(x+dir*len*.46,y+wave+13,end-dir*12,y+7);ctx.stroke();
         }
-        // Swirling curls also travel upwards, matching the physical impulse.
+        // Sideways curls mirror in the opposite direction for alternating zones.
         for(let j=0;j<5;j++){
-          const y=top+wrap(j*173-elapsed*(3.4+j*.25),height);
+          const radius=(30+j*6)*power;
+          const x=origin+dir*(wrap(j*153+elapsed*(3.4+j*.25),TRACK_W+radius*5)-radius*2.5);
+          const y=top+45+wrap(j*173,height-90);
           if(y<visibleTop-120||y>visibleBottom+120)continue;
-          const x=TRACK_LEFT+70+wrap(j*153,TRACK_W-140),radius=(30+j*6)*power;
-          ctx.save();ctx.translate(x,y);ctx.rotate(-Math.PI/2);
+          ctx.save();ctx.translate(x,y);ctx.scale(dir,1);
           ctx.strokeStyle="#CBE8F4";ctx.globalAlpha=fade*.36;ctx.lineWidth=3;
           ctx.beginPath();ctx.moveTo(-radius*2.6,radius*.38);
           ctx.bezierCurveTo(-radius*1.4,-radius*.4,-radius*.2,-radius*1.1,radius*.65,-radius*.55);
@@ -4786,18 +4921,42 @@ body.personal-maintenance-locked #gameClosedNotice > div:last-child{display:none
       }
       ctx.restore();
     }
+    // One shared queue avoids duplicates. The left chute draws from the front;
+    // the right chute draws from the back of the currently eligible defer group.
+    function releaseLiveChuteBall(fromBack,x){
+      if(!releaseQueue.length)return false;
+      let index=0;
+      if(fromBack){
+        const priority=releaseQueue[0].deferScore;
+        // Preserve selected delayed-drop rules; reverse only within equal priority.
+        while(index+1<releaseQueue.length&&releaseQueue[index+1].deferScore===priority)index++;
+      }
+      const nextBall=releaseQueue.splice(index,1)[0];
+      if(!nextBall||nextBall.finished)return false;
+      nextBall.x=x+(Math.random()-.5)*8;nextBall.y=TUNNEL_BOT-6;
+      nextBall.vx=(Math.random()-.5)*.45;nextBall.vy=1.5;
+      nextBall.queued=false;nextBall.released=true;
+      return true;
+    }
+    function advanceLiveChuteRelease(dt){
+      releaseCooldown=Math.max(0,releaseCooldown-dt);
+      rightReleaseCooldown=Math.max(0,rightReleaseCooldown-dt);
+      if(releaseCooldown<=0&&releaseLiveChuteBall(false,DROP_CHUTE_XS[0]))releaseCooldown=LEFT_RELEASE_INTERVAL;
+      if(rightReleaseCooldown<=0&&releaseLiveChuteBall(true,DROP_CHUTE_XS[1]))rightReleaseCooldown=RIGHT_RELEASE_INTERVAL;
+    }
     function updatePhysics() {
       const hidden = isGameScreenHidden(); const speedMult = getEffectiveSpeedMult(); const subSteps = hidden
         ? Math.min(24, Math.max(12, Math.ceil(speedMult * 0.8)))
         : Math.max(4, Math.ceil(speedMult * 4)); const dt = speedMult / subSteps; simTime += speedMult; if (!hidden) { updateSnow(speedMult); }
       spinners.forEach(sp => { sp.angle += sp.speed * speedMult; }); if (!isRunning) { if (!hidden) updateCameraAndHud(true); return; }
       for (let s = 0; s < subSteps; s++) {
-        if (releaseCooldown > 0) { releaseCooldown -= dt; } else if (releaseQueue.length > 0) {
-          const nextBall = releaseQueue.shift(); if (nextBall && !nextBall.finished) { nextBall.x = DROP_CHUTE_X + (Math.random() - 0.5) * 8; nextBall.y = TUNNEL_BOT - 6; nextBall.vx = (Math.random() - 0.5) * 0.45; nextBall.vy = 1.5; nextBall.queued = false; nextBall.released = true; releaseCooldown = 26; }
-        }
+        const stepTime=simTime-speedMult+(s+1)*dt;
+        advanceLiveChuteRelease(dt);
         for (const b of balls) {
-          if (b.finished) continue; if (b.queued && !b.released) continue; const inFinalChamber = (b.y >= FINAL_TOP_Y && b.y <= FINAL_BOT_Y); b.vy += (inFinalChamber ? 0.10 : 0.13) * dt; if(liveGustEnabled) applyLiveUpdraft(b,simTime-speedMult+(s+1)*dt); b.vx *= Math.pow(0.995, dt); b.vy *= Math.pow(0.996, dt); if (inFinalChamber) { const swirlDir = Math.sin(simTime * 0.015) >= 0 ? 1 : -1; b.vx += swirlDir * 0.12 * dt; }
-          const speed = Math.hypot(b.vx, b.vy); const maxSpeed = liveUpdraftSpeedLimit(b,inFinalChamber ? 5.4 : 6.6); if (speed > maxSpeed) { b.vx = (b.vx / speed) * maxSpeed; b.vy = (b.vy / speed) * maxSpeed; }
+          if (b.finished) continue; if (b.queued && !b.released) continue;
+          if(updateLiveFrozenBall(b,stepTime)||(liveGustEnabled&&applyLiveFreeze(b,stepTime)))continue;
+          const inFinalChamber = (b.y >= FINAL_TOP_Y && b.y <= FINAL_BOT_Y); b.vy += (inFinalChamber ? 0.10 : 0.13) * dt; b.vx *= Math.pow(0.995, dt); b.vy *= Math.pow(0.996, dt); if (inFinalChamber) { const swirlDir = Math.sin(simTime * 0.015) >= 0 ? 1 : -1; b.vx += swirlDir * 0.12 * dt; }
+          const speed = Math.hypot(b.vx, b.vy); const maxSpeed = inFinalChamber ? 5.4 : 6.6; if (speed > maxSpeed) { b.vx = (b.vx / speed) * maxSpeed; b.vy = (b.vy / speed) * maxSpeed; }
           b.x += b.vx * dt; b.y += b.vy * dt; if (speed < 0.55) {
             b.stuckFrames += dt; if (b.stuckFrames > 14) { b.vx += (Math.random() < 0.5 ? -2.6 : 2.6); b.vy += 1.8; b.stuckFrames = 0; }
           } else { b.stuckFrames = 0; }
@@ -4824,8 +4983,20 @@ body.personal-maintenance-locked #gameClosedNotice > div:last-child{display:none
         }
         for (let i = 0; i < balls.length; i++) {
           for (let j = i + 1; j < balls.length; j++) {
-            const a = balls[i]; const b = balls[j]; if (a.finished || b.finished) continue; const dx = b.x - a.x; const dy = b.y - a.y; const dist = Math.hypot(dx, dy); const minDist = a.r + b.r; if (dist < minDist && dist > 0.001) {
-              const nx = dx / dist; const ny = dy / dist; const overlap = (minDist - dist) * 0.5; a.x -= nx * overlap; a.y -= ny * overlap; b.x += nx * overlap; b.y += ny * overlap; const dvx = b.vx - a.vx; const dvy = b.vy - a.vy; const relVel = dvx * nx + dvy * ny; if (relVel < 0) { const imp = relVel * 0.85; a.vx += imp * nx; a.vy += imp * ny; b.vx -= imp * nx; b.vy -= imp * ny; }
+            const a = balls[i]; const b = balls[j]; if (a.finished || b.finished || (a.queued&&!a.released) || (b.queued&&!b.released)) continue; const dx = b.x - a.x; const dy = b.y - a.y; const dist = Math.hypot(dx, dy); const minDist = a.r + b.r; if (dist < minDist && dist > 0.001) {
+              const nx = dx / dist; const ny = dy / dist;
+              // Frozen balls remain fixed; moving balls bounce off them normally.
+              const af=isLiveBallFrozen(a,stepTime),bf=isLiveBallFrozen(b,stepTime);
+              if(af||bf){
+                if(af&&bf)continue;
+                const mover=af?b:a,sign=af?1:-1,mx=nx*sign,my=ny*sign;
+                const separation=minDist-dist+.02;
+                mover.x+=mx*separation;mover.y+=my*separation;
+                const vn=mover.vx*mx+mover.vy*my;
+                if(vn<0){mover.vx-=1.45*vn*mx;mover.vy-=1.45*vn*my;}
+                continue;
+              }
+              const overlap = (minDist - dist) * 0.5; a.x -= nx * overlap; a.y -= ny * overlap; b.x += nx * overlap; b.y += ny * overlap; const dvx = b.vx - a.vx; const dvy = b.vy - a.vy; const relVel = dvx * nx + dvy * ny; if (relVel < 0) { const imp = relVel * 0.85; a.vx += imp * nx; a.vy += imp * ny; b.vx -= imp * nx; b.vy -= imp * ny; }
             }
           }
         }
@@ -4906,7 +5077,7 @@ body.personal-maintenance-locked #gameClosedNotice > div:last-child{display:none
           const rows = store[sheetName]; if (!Array.isArray(rows)) continue; for (const r of rows) {
             if (!r || typeof r !== "object") continue; const vals = Object.values(r); const firstStr = String(vals[0] ?? "").trim(); if (!firstStr || firstStr.startsWith("기준 데이터:") || firstStr === "회차" || firstStr.includes("예측")) continue; const roundNum = parseRoundNumber(firstStr); if (roundNum <= 0 || roundMap.has(roundNum)) continue; const drawNums = extractNumbersFromTextOrVal(vals[1]); if (drawNums.length >= 6) {
               const main6 = [...new Set(drawNums.slice(0, 6))].sort((a, b) => a - b); if (main6.length === 6) {
-                roundMap.set(rNum, {
+                roundMap.set(roundNum, {
                   roundNum, roundText: firstStr.endsWith("회") ? firstStr : `${roundNum}회`, nums: main6
                 });
               }
@@ -4931,8 +5102,8 @@ body.personal-maintenance-locked #gameClosedNotice > div:last-child{display:none
         }, oddEvenMap, lowHighMap, consecMap, acMap, endDigitMap
       }; return HIST_PATTERN_INDEX_CACHE;
     }
-    function evaluatePatternProbability(nums, stats) {
-      const idx = getHistoricalPatternIndexCache(); const histSum = idx.histSum; const totalRounds = idx.totalRounds; const oddEvenHits = idx.oddEvenMap.get(stats.oddCount) || 0; const lowHighHits = idx.lowHighMap.get(stats.lowCount) || 0; const consecHits = idx.consecMap.get(stats.consec.patternKey) || 0; const acHits = idx.acMap.get(stats.ac) || 0; const endDigitHits = idx.endDigitMap.get(stats.endDigitSum) || 0; const exactSumHits = histSum.sumFreqMap.get(stats.sum) || 0; const exactSumHistPct = totalRounds > 0 ? (exactSumHits / totalRounds) * 100 : 0; const isSumInRange = stats.sum >= histSum.minSum && stats.sum <= histSum.maxSum; const sumPassPct = isSumInRange ? 100 : 0; const oddEvenIncluded = totalRounds > 0 ? oddEvenHits > 0 : (stats.oddCount >= 1 && stats.oddCount <= 5); const oddEvenScorePct = !oddEvenIncluded
+    function evaluatePatternProbability(nums, stats, priorIndex = null) {
+      const idx = priorIndex ?? getHistoricalPatternIndexCache(); const histSum = idx.histSum; const totalRounds = idx.totalRounds; const oddEvenHits = idx.oddEvenMap.get(stats.oddCount) || 0; const lowHighHits = idx.lowHighMap.get(stats.lowCount) || 0; const consecHits = idx.consecMap.get(stats.consec.patternKey) || 0; const acHits = idx.acMap.get(stats.ac) || 0; const endDigitHits = idx.endDigitMap.get(stats.endDigitSum) || 0; const exactSumHits = histSum.sumFreqMap.get(stats.sum) || 0; const exactSumHistPct = totalRounds > 0 ? (exactSumHits / totalRounds) * 100 : 0; const isSumInRange = stats.sum >= histSum.minSum && stats.sum <= histSum.maxSum; const sumPassPct = isSumInRange ? 100 : 0; const oddEvenIncluded = totalRounds > 0 ? oddEvenHits > 0 : (stats.oddCount >= 1 && stats.oddCount <= 5); const oddEvenScorePct = !oddEvenIncluded
         ? 0
         : (totalRounds > 0 ? (oddEvenHits / totalRounds) * 100 : stats.oddEvenTheoryPct); const oddEvenNorm = !oddEvenIncluded ? 0 : Math.min(100, (oddEvenScorePct / 33.3) * 100); const lowHighIncluded = totalRounds > 0 ? lowHighHits > 0 : (stats.lowCount >= 1 && stats.lowCount <= 5); const lowHighScorePct = !lowHighIncluded
           ? 0
@@ -5125,7 +5296,7 @@ ${pastHtml}
       const gameFinishedWallMs=Date.now(), gameFinishedMonoMs=performance.now();
       const drawTiming={startedAt:gameStartedWallMs===null?"":formatDrawTimestamp(new Date(gameStartedWallMs)),finishedAt:formatDrawTimestamp(new Date(gameFinishedWallMs)),elapsedSeconds:gameStartedMonoMs===null?"":Math.round(Math.max(0,gameFinishedMonoMs-gameStartedMonoMs))/1000};
       gameStartedWallMs=gameStartedMonoMs=null;
-      isRunning = false; syncGameControlsLockState(); cameraY = WORLD_H - VIEW_H; const top6 = finishedBalls.slice(0, 6); balls = [...top6]; releaseQueue = []; releaseCooldown = 0; const sortedNums = top6.map(b => b.num).sort((a, b) => a - b); const row = document.getElementById("pickedRow"); row.innerHTML = ""; sortedNums.forEach(num => { const found = top6.find(x => x.num === num); row.appendChild(createBroadcastBall(num, found)); }); renderSlipPreview(sortedNums); renderResultAnalysis(sortedNums); updateBroadcastCurrentFruit(currentSheetName); const nowObj = new Date(gameFinishedWallMs); const drawnTimeStr = `${nowObj.getFullYear()}.${String(nowObj.getMonth() + 1).padStart(2, "0")}.${String(nowObj.getDate()).padStart(2, "0")} ${String(nowObj.getHours()).padStart(2, "0")}:${String(nowObj.getMinutes()).padStart(2, "0")}:${String(nowObj.getSeconds()).padStart(2, "0")}`; const qual = evaluateDrawQualification(sortedNums); if (!qual.passed) {
+      isRunning = false; syncGameControlsLockState(); cameraY = WORLD_H - VIEW_H; const top6 = finishedBalls.slice(0, 6); balls = [...top6]; releaseQueue = []; releaseCooldown = 0; rightReleaseCooldown = 0; const sortedNums = top6.map(b => b.num).sort((a, b) => a - b); const row = document.getElementById("pickedRow"); row.innerHTML = ""; sortedNums.forEach(num => { const found = top6.find(x => x.num === num); row.appendChild(createBroadcastBall(num, found)); }); renderSlipPreview(sortedNums); renderResultAnalysis(sortedNums); updateBroadcastCurrentFruit(currentSheetName); const nowObj = new Date(gameFinishedWallMs); const drawnTimeStr = `${nowObj.getFullYear()}.${String(nowObj.getMonth() + 1).padStart(2, "0")}.${String(nowObj.getDate()).padStart(2, "0")} ${String(nowObj.getHours()).padStart(2, "0")}:${String(nowObj.getMinutes()).padStart(2, "0")}:${String(nowObj.getSeconds()).padStart(2, "0")}`; const qual = evaluateDrawQualification(sortedNums); if (!qual.passed) {
         consecutiveRejectCount++; excludedHistoryRecords.unshift({
           sheet: currentSheetName, nums: sortedNums, ballDetails: snapshotBroadcastBallDetails(top6), sec: (simTime / 60).toFixed(1), drawnAt: drawnTimeStr, ...drawTiming, reasons: qual.reasons, stats: qual.stats, pat: qual.pat
         }); recordExcelDraw(excludedHistoryRecords[0], qual, true); renderExcludedHistory(); if (consecutiveRejectCount >= MAX_CONSECUTIVE_REJECTS) { autoQueue = 0; consecutiveRejectCount = 0; endAutoPlan("자동 실행 중단 · 연속 제외 제한 도달"); syncGameControlsLockState(); document.getElementById("statusText").textContent = `⚠ 연속 ${MAX_CONSECUTIVE_REJECTS}회 기준 % 미달로 자동 재추첨 중단 (기준 %를 낮춰주세요)`; return; }
@@ -5269,17 +5440,77 @@ ${pastHtml}
       }
       ctx.restore();
     }
+    // Presentation-only sizing: preserve the existing collision radius and draw engine.
+    const LIVE_BALL_VISUAL_SCALE=1.20;
+    function isVisibleLiveBall(b){
+      return Boolean(b.finished||(isRunning&&b.released&&!b.queued));
+    }
+    // Translucent faceted ice shell, with gradual melting in the final quarter.
+    function drawLiveFrozenBallIce(b,r){
+      const f=liveGustFrozen.get(b);
+      if(!isRunning||!f||simTime>=f.until)return;
+      const remaining=(f.until-simTime)/f.duration;
+      const melt=Math.min(1,Math.max(0,remaining/.27));
+      const outer=r*(1.04+.26*melt);
+      ctx.save();ctx.globalAlpha*=melt;ctx.lineJoin="round";
+      const vertex=(i,scale=1)=>{
+        const angle=-Math.PI/2+i*Math.PI/5;
+        const radius=outer*(i%2===0?1:.90)*scale;
+        return [b.x+Math.cos(angle)*radius,b.y+Math.sin(angle)*radius];
+      };
+      ctx.beginPath();
+      for(let i=0;i<10;i++){const [x,y]=vertex(i);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}
+      ctx.closePath();
+      const ice=ctx.createLinearGradient(b.x-outer,b.y-outer,b.x+outer,b.y+outer);
+      ice.addColorStop(0,"rgba(220,250,255,.48)");
+      ice.addColorStop(.5,"rgba(97,192,232,.17)");
+      ice.addColorStop(1,"rgba(171,232,255,.42)");
+      ctx.fillStyle=ice;ctx.fill();
+      ctx.strokeStyle="rgba(191,240,255,.98)";ctx.lineWidth=Math.max(1.4,r*.13);ctx.stroke();
+      // Facets and white frost stay around the edge so the ball number remains legible.
+      for(let i=0;i<10;i++){
+        const [x,y]=vertex(i),[x2,y2]=vertex((i+1)%10);
+        const a=-Math.PI/2+(i+.5)*Math.PI/5;
+        ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(b.x+Math.cos(a)*r*.73,b.y+Math.sin(a)*r*.73);ctx.lineTo(x2,y2);ctx.closePath();
+        ctx.fillStyle=i%2?"rgba(101,204,249,.24)":"rgba(231,252,255,.46)";ctx.fill();
+        ctx.strokeStyle="rgba(226,250,255,.68)";ctx.lineWidth=.75;ctx.stroke();
+      }
+      ctx.strokeStyle="#e9fbff";ctx.lineWidth=Math.max(1,r*.075);ctx.lineCap="round";
+      ctx.beginPath();ctx.arc(b.x,b.y,r*.91,Math.PI*1.04,Math.PI*1.66);ctx.stroke();
+      ctx.restore();
+      // A few blue droplets descend and fade as the shell thaws.
+      if(melt<1){
+        const progress=1-melt;
+        ctx.save();ctx.globalAlpha*=Math.sin(Math.PI*progress)*.85;ctx.fillStyle="#94dcfa";
+        for(let i=0;i<3;i++){
+          const x=b.x+(i-1)*r*.72,y=b.y+r*(.88+progress*(1+i*.2));
+          ctx.beginPath();ctx.ellipse(x,y,r*.085,r*.15,0,0,Math.PI*2);ctx.fill();
+        }
+        ctx.restore();
+      }
+    }
     function drawRealisticLottoBall(b) {
-      const st = getBallStyle(b.num); ctx.beginPath(); ctx.arc(b.x + 2, b.y + 3, b.r, 0, Math.PI * 2); ctx.fillStyle = "rgba(0, 0, 0, 0.42)"; ctx.fill(); const grad = ctx.createRadialGradient(b.x - b.r * 0.35, b.y - b.r * 0.35, b.r * 0.12, b.x, b.y, b.r
-      ); grad.addColorStop(0, st.light); grad.addColorStop(0.55, st.main); grad.addColorStop(1, st.dark); ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fillStyle = grad; ctx.fill(); ctx.strokeStyle = b.finished ? "#22c55e" : "#090d16"; ctx.lineWidth = b.finished ? 3 : 1.4; ctx.stroke(); ctx.beginPath(); ctx.arc(b.x, b.y, b.r * 0.62, 0, Math.PI * 2); ctx.fillStyle = "rgba(255, 255, 255, 0.92)"; ctx.fill(); ctx.fillStyle = "#090d16"; ctx.font = `900 ${b.r < 13 ? 10 : 12}px sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(String(b.num), b.x, b.y + 0.5);
+      const r=b.r*LIVE_BALL_VISUAL_SCALE,st=getBallStyle(b.num);
+      ctx.beginPath();ctx.arc(b.x+2,b.y+3,r,0,Math.PI*2);ctx.fillStyle="rgba(0,0,0,0.42)";ctx.fill();
+      const grad=ctx.createRadialGradient(b.x-r*.35,b.y-r*.35,r*.12,b.x,b.y,r);
+      grad.addColorStop(0,st.light);grad.addColorStop(.55,st.main);grad.addColorStop(1,st.dark);
+      ctx.beginPath();ctx.arc(b.x,b.y,r,0,Math.PI*2);ctx.fillStyle=grad;ctx.fill();
+      ctx.strokeStyle=b.finished?"#22c55e":"#090d16";ctx.lineWidth=b.finished?3:1.4;ctx.stroke();
+      ctx.beginPath();ctx.arc(b.x,b.y,r*.64,0,Math.PI*2);ctx.fillStyle="rgba(255,255,255,.94)";ctx.fill();
+      ctx.fillStyle="#090d16";ctx.font=`900 ${Math.round(r*.87)}px sans-serif`;ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(String(b.num),b.x,b.y+.5);
+      drawLiveFrozenBallIce(b,r);
     }
     function drawWorld() {
       const tc=window.liveThemeCanvas||{bg:"#000000",track:"#020202",rail:"#848F97",accent:"#C6A36F"};
       ctx.clearRect(0, 0, VIEW_W, VIEW_H); ctx.save(); ctx.translate(0, -cameraY); const bgGrad = ctx.createLinearGradient(0, 0, 0, WORLD_H); bgGrad.addColorStop(0, tc.track+"66"); bgGrad.addColorStop(0.65, tc.track+"44"); bgGrad.addColorStop(1, tc.bg+"88"); ctx.fillStyle = bgGrad; ctx.fillRect(TRACK_LEFT, 20, TRACK_W, WORLD_H - 40); drawSeasonalScenery(tc); drawSeasonalParticles(tc); drawLiveGustZones();
-      ctx.fillStyle = tc.rail+"22"; ctx.fillRect(FINAL_LEFT_X, FINAL_TOP_Y, FINAL_RIGHT_X - FINAL_LEFT_X, FINAL_BOT_Y - FINAL_TOP_Y); ctx.save(); ctx.fillStyle = tc.bg; ctx.strokeStyle = tc.rail; ctx.lineWidth = 3; ctx.beginPath(); ctx.roundRect(TUNNEL_LEFT, TUNNEL_TOP, TUNNEL_RIGHT - TUNNEL_LEFT, TUNNEL_BOT - TUNNEL_TOP, 12); ctx.fill(); ctx.stroke(); ctx.fillStyle = tc.track; ctx.fillRect(DROP_CHUTE_X - DROP_CHUTE_HALF_W, TUNNEL_BOT - 2, DROP_CHUTE_HALF_W * 2, DROP_CHUTE_BOT - TUNNEL_BOT + 4); ctx.strokeStyle = "#4ade80"; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.moveTo(DROP_CHUTE_X - DROP_CHUTE_HALF_W, TUNNEL_BOT); ctx.lineTo(DROP_CHUTE_X - DROP_CHUTE_HALF_W, DROP_CHUTE_BOT); ctx.moveTo(DROP_CHUTE_X + DROP_CHUTE_HALF_W, TUNNEL_BOT); ctx.lineTo(DROP_CHUTE_X + DROP_CHUTE_HALF_W, DROP_CHUTE_BOT); ctx.stroke(); const remainingCount = releaseQueue.length; const totalCount = balls.length; ctx.fillStyle = tc.accent; ctx.font = "bold 11px sans-serif"; ctx.textAlign = "center"; ctx.fillText(isRunning
-        ? `상단 통로 대기 ${remainingCount}/${totalCount} · 낙하 순서대로 중앙 낙하`
-        : `상단 통로 준비 완료 (${totalCount}개 · 낙하 순서 정렬)`, TRACK_CX, TUNNEL_TOP + 14
-      ); ctx.fillStyle = "#4ade80"; ctx.font = "bold 10px sans-serif"; ctx.fillText("▼ 중앙 낙하 ▼", DROP_CHUTE_X, DROP_CHUTE_BOT + 12); ctx.restore(); ctx.fillStyle = "rgba(34, 197, 94, 0.22)"; ctx.fillRect(TRACK_LEFT, FINISH_Y, TRACK_W, WORLD_H - 20 - FINISH_Y); ctx.strokeStyle = "#22c55e"; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.moveTo(TRACK_LEFT, FINISH_Y); ctx.lineTo(TRACK_RIGHT, FINISH_Y); ctx.stroke(); ctx.fillStyle = "#86efac"; ctx.font = "900 14px sans-serif"; ctx.textAlign = "center"; ctx.fillText("GOAL", TRACK_CX, FINISH_Y + 34); ctx.lineCap = "round"; for (const w of walls) { ctx.strokeStyle = w.color; ctx.lineWidth = w.thick; ctx.beginPath(); ctx.moveTo(w.x1, w.y1); ctx.lineTo(w.x2, w.y2); ctx.stroke(); }
+      ctx.fillStyle = tc.rail+"22"; ctx.fillRect(FINAL_LEFT_X, FINAL_TOP_Y, FINAL_RIGHT_X - FINAL_LEFT_X, FINAL_BOT_Y - FINAL_TOP_Y); ctx.save();
+      // Two open chutes; the shared loading queue remains hidden above the viewport.
+      ctx.strokeStyle="#4ade80";ctx.lineWidth=3.5;ctx.lineCap="butt";ctx.beginPath();
+      for(const chuteX of DROP_CHUTE_XS){
+        ctx.moveTo(chuteX-DROP_CHUTE_HALF_W,TUNNEL_BOT);ctx.lineTo(chuteX-DROP_CHUTE_HALF_W,DROP_CHUTE_BOT);
+        ctx.moveTo(chuteX+DROP_CHUTE_HALF_W,TUNNEL_BOT);ctx.lineTo(chuteX+DROP_CHUTE_HALF_W,DROP_CHUTE_BOT);
+      }
+      ctx.stroke(); ctx.restore(); ctx.fillStyle = "rgba(34, 197, 94, 0.22)"; ctx.fillRect(TRACK_LEFT, FINISH_Y, TRACK_W, WORLD_H - 20 - FINISH_Y); ctx.strokeStyle = "#22c55e"; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.moveTo(TRACK_LEFT, FINISH_Y); ctx.lineTo(TRACK_RIGHT, FINISH_Y); ctx.stroke(); ctx.fillStyle = "#86efac"; ctx.font = "900 14px sans-serif"; ctx.textAlign = "center"; ctx.fillText("GOAL", TRACK_CX, FINISH_Y + 34); ctx.lineCap = "round"; for (const w of walls) { ctx.strokeStyle = w.color; ctx.lineWidth = w.thick; ctx.beginPath(); ctx.moveTo(w.x1, w.y1); ctx.lineTo(w.x2, w.y2); ctx.stroke(); }
       for (const g of gates) {
         const maxClosed = g.width * (g.maxCloseRatio ?? 0.54); ctx.strokeStyle = tc.rail+"99"; ctx.setLineDash([4, 4]); ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(g.x1, g.y); ctx.lineTo(g.x1 + maxClosed, g.y); ctx.stroke(); ctx.setLineDash([]); const closedWidth = getGateClosedWidth(g); if (closedWidth > 2) { ctx.strokeStyle = tc.accent; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(g.x1, g.y); ctx.lineTo(g.x1 + closedWidth, g.y); ctx.stroke(); }
       }
@@ -5289,14 +5520,22 @@ ${pastHtml}
         const stepAng = (Math.PI * 2) / sp.blades; const bladeCount = sp.blades === 4 ? 2 : 1; for (let k = 0; k < bladeCount; k++) { const ang = sp.angle + k * stepAng; const cos = Math.cos(ang); const sin = Math.sin(ang); ctx.strokeStyle = sp.isFinalRotor ? "#4ade80" : tc.rail; ctx.lineWidth = sp.isFinalRotor ? 10 : 9; ctx.beginPath(); ctx.moveTo(sp.x - cos * sp.len, sp.y - sin * sp.len); ctx.lineTo(sp.x + cos * sp.len, sp.y + sin * sp.len); ctx.stroke(); }
         ctx.beginPath(); ctx.arc(sp.x, sp.y, 10, 0, Math.PI * 2); ctx.fillStyle = tc.accent; ctx.fill(); ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.6; ctx.stroke();
       }
-      for (const b of balls) { drawRealisticLottoBall(b); }
-      ctx.restore(); const mmX = 702; const mmY = 16; const mmW = 72; const mmH = VIEW_H - 32; ctx.fillStyle = tc.bg; ctx.fillRect(mmX, mmY, mmW, mmH); ctx.strokeStyle = tc.rail+"BB"; ctx.lineWidth = 1.5; ctx.strokeRect(mmX, mmY, mmW, mmH); const treePy = mmY + (5200 / WORLD_H) * mmH; ctx.fillStyle = "rgba(143, 166, 179, 0.28)"; ctx.fillRect(mmX + 4, treePy - 12, mmW - 8, 24); const finPy = mmY + (FINISH_Y / WORLD_H) * mmH; ctx.strokeStyle = "#22c55e"; ctx.beginPath(); ctx.moveTo(mmX + 2, finPy); ctx.lineTo(mmX + mmW - 2, finPy); ctx.stroke(); const camBoxY = mmY + (cameraY / WORLD_H) * mmH; const camBoxH = (VIEW_H / WORLD_H) * mmH; ctx.strokeStyle = tc.rail; ctx.lineWidth = 1.6; ctx.strokeRect(mmX + 2, camBoxY, mmW - 4, camBoxH); for (const b of balls) { const bx = mmX + 6 + ((b.x - TRACK_LEFT) / TRACK_W) * (mmW - 12); const by = mmY + (b.y / WORLD_H) * mmH; ctx.beginPath(); ctx.arc(bx, by, 3.3, 0, Math.PI * 2); ctx.fillStyle = getBallStyle(b.num).main; ctx.fill(); ctx.strokeStyle = "#090d16"; ctx.lineWidth = 0.8; ctx.stroke(); }
+      // The upper loading chamber stays opaque. Show a ball only as it exits the central chute.
+      ctx.save();ctx.beginPath();ctx.rect(TRACK_LEFT-40,TUNNEL_BOT,TRACK_W+80,WORLD_H-TUNNEL_BOT+40);ctx.clip();
+      for (const b of balls) { if(isVisibleLiveBall(b))drawRealisticLottoBall(b); }
+      ctx.restore();
+      ctx.restore(); const mmX = 702; const mmY = 16; const mmW = 72; const mmH = VIEW_H - 32; ctx.fillStyle = tc.bg; ctx.fillRect(mmX, mmY, mmW, mmH); ctx.strokeStyle = tc.rail+"BB"; ctx.lineWidth = 1.5; ctx.strokeRect(mmX, mmY, mmW, mmH); const treePy = mmY + (5200 / WORLD_H) * mmH; ctx.fillStyle = "rgba(143, 166, 179, 0.28)"; ctx.fillRect(mmX + 4, treePy - 12, mmW - 8, 24); const finPy = mmY + (FINISH_Y / WORLD_H) * mmH; ctx.strokeStyle = "#22c55e"; ctx.beginPath(); ctx.moveTo(mmX + 2, finPy); ctx.lineTo(mmX + mmW - 2, finPy); ctx.stroke(); const camBoxY = mmY + (cameraY / WORLD_H) * mmH; const camBoxH = (VIEW_H / WORLD_H) * mmH; ctx.strokeStyle = tc.rail; ctx.lineWidth = 1.6; ctx.strokeRect(mmX + 2, camBoxY, mmW - 4, camBoxH); for (const b of balls) { if(!isVisibleLiveBall(b)||b.y<TUNNEL_BOT)continue; const bx = mmX + 6 + ((b.x - TRACK_LEFT) / TRACK_W) * (mmW - 12); const by = mmY + (b.y / WORLD_H) * mmH; ctx.beginPath(); ctx.arc(bx, by, 3.3, 0, Math.PI * 2); ctx.fillStyle = getBallStyle(b.num).main; ctx.fill(); ctx.strokeStyle = "#090d16"; ctx.lineWidth = 0.8; ctx.stroke(); }
       ctx.fillStyle = tc.rail; ctx.font = "bold 9.5px sans-serif"; ctx.textAlign = "center"; ctx.fillStyle = "#86efac"; ctx.fillText("GOAL", mmX + mmW / 2, finPy - 3);
     }
     canvas.addEventListener("mousedown", (e) => { isDragging = true; manualCameraOverride = true; dragStartY = e.clientY; dragStartCamY = cameraY; }); window.addEventListener("mousemove", (e) => { if (!isDragging) return; const dy = (e.clientY - dragStartY) * 2.2; cameraY = Math.max(0, Math.min(WORLD_H - VIEW_H, dragStartCamY - dy)); }); window.addEventListener("mouseup", () => { isDragging = false; }); canvas.addEventListener("wheel", (e) => { e.preventDefault(); manualCameraOverride = true; cameraY = Math.max(0, Math.min(WORLD_H - VIEW_H, cameraY + e.deltaY * 0.9)); }, { passive: false }); canvas.addEventListener("touchstart", (e) => {
       if (e.touches.length === 1) { isDragging = true; manualCameraOverride = true; dragStartY = e.touches[0].clientY; dragStartCamY = cameraY; }
     }, { passive: true }); canvas.addEventListener("touchmove", (e) => { if (!isDragging || e.touches.length !== 1) return; const dy = (e.touches[0].clientY - dragStartY) * 2.2; cameraY = Math.max(0, Math.min(WORLD_H - VIEW_H, dragStartCamY - dy)); }, { passive: true }); canvas.addEventListener("touchend", () => { isDragging = false; }); const MIN_SERIES_COUNT = 5; let selectedSeriesCount = MIN_SERIES_COUNT; function updateSeriesCountDisplay() {
       const valEl = document.getElementById("customCountVal"); if (valEl) { valEl.textContent = `${selectedSeriesCount}회`; }
+      const seriesBtn=document.getElementById("startSelectedSeriesBtn");
+      if(seriesBtn){
+        const label=`연속 시작 (${selectedSeriesCount}회)`;
+        seriesBtn.textContent=label;seriesBtn.title=label;seriesBtn.setAttribute("aria-label",label);
+      }
     }
     function updateGameSpeedDisplay() {
       SLOW_SPEED_MULT = GAME_SPEED_OPTIONS[gameSpeedIndex]; const valEl = document.getElementById("gameSpeedVal"); const hintEl = document.getElementById("gameSpeedHint"); if (valEl) { const tag = gameSpeedIndex === 0 ? "최소" : (gameSpeedIndex === 2 ? "기본" : (gameSpeedIndex >= GAME_SPEED_OPTIONS.length - 1 ? "최고" : "")); valEl.textContent = tag ? `${SLOW_SPEED_MULT.toFixed(1)}x (${tag})` : `${SLOW_SPEED_MULT.toFixed(1)}x`; }
@@ -5306,6 +5545,7 @@ ${pastHtml}
       const hidden = isGameScreenHidden(); const notice = document.getElementById("hiddenScreenNotice"); const badge = document.getElementById("instantModeBadge"); if (canvas) { canvas.style.display = hidden ? "none" : "block"; }
       if (notice) { notice.style.display = hidden ? "flex" : "none"; }
       if (badge) { badge.textContent = hidden ? `숨김 · ${HIDDEN_MAX_SPEED_MULT.toFixed(0)}x 최대속도` : "화면 표시 중"; badge.style.color = hidden ? "#fde047" : "#94a3b8"; }
+      document.dispatchEvent(new Event("gamevisibilitychange"));
       if (isRunning) {
         document.getElementById("statusText").textContent = hidden
           ? `⚡ 화면 숨김 · 최대 속도(${HIDDEN_MAX_SPEED_MULT.toFixed(0)}x)로 실제 게임 진행 중...`
@@ -5837,316 +6077,191 @@ ${pastHtml}
           ? excKeys
           : SHEET_NAMES.filter(s => String(s).includes("제외")); return { includeSheets, excludeSheets };
     }
+    // Common range for every inclusion fruit; do not invent missing ranks.
+    const DEFAULT_FRUIT_RANK=25;
+    let fruitRankPreference=DEFAULT_FRUIT_RANK;
+    let fruitRankGlobal=DEFAULT_FRUIT_RANK;
+    let fruitRankRevision=0;
+    function fullOrLegacy(row){
+      if(!row)return [];
+      const legacy=(row.ranks15||[]).filter(n=>Number.isInteger(n)&&n>=1&&n<=45);
+      const full=row.rank45;
+      if(Array.isArray(full)&&full.length===45&&new Set(full).size===45&&full.every(n=>Number.isInteger(n)&&n>=1&&n<=45)&&legacy.every((n,i)=>full[i]===n))return full;
+      return [...new Set(legacy)];
+    }
+    function selectedRankRow(parsed){return parsed.predRow&&fullOrLegacy(parsed.predRow).length>=6?parsed.predRow:parsed.drawRows?.[0];}
+    function rankLimitFor(name){return fruitRankGlobal;}
+    // Historical views may specify an independent lookup range.
+    function infoRankWidth(parsed,excludeMode=null,requested=rankLimitFor()){
+      if(excludeMode)return excludeRankLimit(excludeMode);
+      const available=fullOrLegacy(selectedRankRow(parsed)).length;
+      return Math.min(requested,available>=45?45:15);
+    }
+    function infoRankCaption(parsed,excludeMode=null,requested=rankLimitFor()){
+      const width=infoRankWidth(parsed,excludeMode,requested);
+      if(excludeMode)return excludeModeLabel(excludeMode)+" TOP "+width+" 고정";
+      return "조회 TOP "+width+(width<requested?" (전체 순위 자료 부족)":"");
+    }
+    function infoRankStats(record,width){
+      const known=fullOrLegacy(record),numbers=known.slice(0,width);
+      const actual=[...new Set(extractNumbersFromTextOrVal(record.winText).slice(0,6))];
+      const complete=numbers.length===width&&actual.length===6;
+      const hits=actual.filter(n=>numbers.includes(n)).sort((a,b)=>a-b);
+      return {known,numbers,complete,hits,hitText:complete?hits.length+"개":"자료 부족",
+        hitNumsText:complete?(hits.map(n=>String(n).padStart(2,"0")).join(", ")||"-"):"-"};
+    }
+    function infoHitClass(stats,exclude){
+      if(!stats.complete)return "";
+      return exclude?(stats.hits.length===0?"rank-info-ex-good":stats.hits.length>=3?"rank-info-ex-warn":""):
+        stats.hits.length>=3?"hit3-strong":"";
+    }
+    function includeRankNumbers(row,name){return fullOrLegacy(row).slice(0,rankLimitFor(name));}
+    function rankSettingsLocked(){return Boolean(isRunning||autoQueue>0||broadcastPreviewActive||autoPlanRunning);}
+    function availableCommonRank(){
+      const keys=Object.keys(INCLUDE_STORE||{});
+      if(!keys.length)return 0;
+      return Math.min(...keys.map(name=>fullOrLegacy(selectedRankRow(getCachedParsedSheet(INCLUDE_STORE,name,false))).length));
+    }
+    function normalizeCommonRank(){
+      const available=availableCommonRank();
+      const effective=available>=fruitRankPreference?fruitRankPreference:15;
+      if(fruitRankGlobal!==effective){fruitRankGlobal=effective;fruitRankRevision++;}
+      return available;
+    }
+    function refreshFruitRankUI(){
+      const root=document.getElementById("fruitRankSettings"),hint=document.getElementById("fruitRankHint"),current=document.getElementById("fruitRankCurrent");
+      if(!root||!hint||!current)return;
+      const available=normalizeCommonRank(),locked=rankSettingsLocked();
+      root.querySelectorAll(".rank-range-btn").forEach(btn=>{
+        const n=Number(btn.dataset.rank),selected=n===fruitRankGlobal;
+        btn.classList.toggle("active",selected);
+        btn.setAttribute("aria-pressed",String(selected));
+        btn.disabled=locked||n>available;
+        btn.title=locked?"게임 진행 중 변경할 수 없습니다.":n>available?"V2.3의 전체 순위 JSON이 필요합니다.":"모든 포함수 과일에 "+n+"개 적용";
+      });
+      current.textContent=fruitRankGlobal===45?"전체 45개":"TOP "+fruitRankGlobal;
+      hint.textContent=available>=45?"포함수 공통 적용 · 낙하 TOP 10 / 실제 제외 TOP 3 고정":available>=15?"기존 JSON: 15개만 사용 가능 · V2.3 JSON 생성 필요":"포함수 JSON을 불러오는 중";
+    }
+    document.getElementById("fruitRankSettings").addEventListener("click",function(event){
+      const btn=event.target.closest(".rank-range-btn");
+      if(!btn||btn.disabled||rankSettingsLocked())return;
+      const v=Number(btn.dataset.rank);
+      if(![15,20,25,30,35,40,45].includes(v)||v>availableCommonRank()||v===fruitRankGlobal)return;
+      fruitRankPreference=v;fruitRankGlobal=v;fruitRankRevision++;selectedRecommendedComboIdx=-1;
+      renderSheetButtons();updateRecommendedSheetPreview(true);if(!currentRecommendedCombos[0]?.sampledRounds)applySelectedSheets();refreshFruitRankUI();
+      renderInfoWorkspace();
+      document.dispatchEvent(new Event("fruitrankchange"));
+      document.dispatchEvent(new Event("change"));
+    });
     function getEffectiveSheetPresets() {
+      normalizeCommonRank();
       const { includeSheets } = classifyIncludeExcludeSheets(); const targetNames = includeSheets.length ? includeSheets : SHEET_NAMES; return targetNames.map((name) => {
-        const parsed = getCachedParsedSheet(INCLUDE_STORE, name, false); const nums = (parsed.predRow && Array.isArray(parsed.predRow.ranks15) && parsed.predRow.ranks15.filter(Boolean).length >= 6)
-          ? parsed.predRow.ranks15
-          : (parsed.drawRows && parsed.drawRows.length > 0 ? parsed.drawRows[0].ranks15 : []); return {
+        const parsed = getCachedParsedSheet(INCLUDE_STORE, name, false); const sourceRow=selectedRankRow(parsed); const nums = includeRankNumbers(sourceRow,name); return {
             name, nums: nums.length ? nums : [1, 7, 12, 18, 24, 27, 33, 34, 39, 40, 45, 3, 13, 14, 20]
           };
       });
     }
-    const fruitComboAnalysis=(()=>{
-  function validNumbers(values){return [...new Set((values||[]).filter(n=>Number.isInteger(n)&&n>=1&&n<=45))];}
-  function mask(nums){let b=0n;for(const n of nums)b|=1n<<BigInt(n-1);return b;}
-  function count32(v){v=v-((v>>>1)&0x55555555);v=(v&0x33333333)+((v>>>2)&0x33333333);return (((v+(v>>>4))&0x0f0f0f0f)*0x01010101)>>>24;}
-  function popcount(bits){return count32(Number(bits&0xffffffffn))+count32(Number(bits>>32n));}
-  function unpack(bits){const nums=[];for(let n=1;n<=45;n++)if(bits&(1n<<BigInt(n-1)))nums.push(n);return nums;}
-  function choose(n,k){const list=[];function walk(start,path){if(path.length===k){list.push(path.slice());return;}for(let i=start;i<=n-(k-path.length);i++){path.push(i);walk(i+1,path);path.pop();}}walk(0,[]);return list;}
-  function buildData(){
-    const fruits=[],winningMap=new Map();
-    for(const row of normalizeWinningStoreFromData2(WINNING_STORE).rounds||[]){
-      const nums=validNumbers((row.nums||[]).slice(0,6)),r=Number(row.roundNum)||parseRoundNumber(row.roundText||"");
-      if(r>0&&nums.length===6)winningMap.set(r,nums);
-    }
-    let latest=Math.max(0,...winningMap.keys());
-    for(const name of Object.keys(INCLUDE_STORE||{})){
-      const parsed=getCachedParsedSheet(INCLUDE_STORE,name,false);
-      if(String(parsed.metaText||"").includes("임시 기본값"))continue;
-      const records=new Map();
-      for(const row of parsed.drawRows||[]){
-        const nums=validNumbers(row.ranks15),actual=validNumbers(extractNumbersFromTextOrVal(row.winText).slice(0,6));
-        if(row.roundNum>0&&actual.length===6)latest=Math.max(latest,row.roundNum);
-        if(row.roundNum>0&&nums.length===15&&!records.has(row.roundNum))records.set(row.roundNum,{bits:mask(nums),actual});
-      }
-      // Keep actual data sheets even when missing usable rows, so incomplete rounds are not silently treated as complete.
-      fruits.push({name,records});
-    }
-    if(fruits.length>12)return {fruits:[],rounds:[],latest,latestActual:winningMap.get(latest)||[],skipped:0,error:"과일 데이터가 12개를 초과합니다. 분석할 과일 JSON을 확인하세요."};
-    const rounds=[];let skipped=0;
-    const candidates=[...new Set(fruits.flatMap(f=>[...f.records.keys()]))].sort((a,b)=>b-a);
-    let latestActual=winningMap.get(latest)||[];
-    for(const r of candidates){
-      const records=fruits.map(f=>f.records.get(r));
-      const actual=winningMap.get(r)||records.find(x=>x?.actual.length===6)?.actual;
-      if(r===latest&&actual)latestActual=actual;
-      if(!actual||records.some(x=>!x)||records.some(x=>x.actual.length===6&&mask(x.actual)!==mask(actual))){skipped++;continue;}
-      rounds.push({r,actual:[...actual].sort((a,b)=>a-b),win:mask(actual),pools:records.map(x=>x.bits)});
-    }
-    return {fruits,rounds,latest,latestActual,skipped};
-  }
-  function hitPriorityDetails(rec,indices,fruits){
-    const ordered=[...indices].sort((a,b)=>popcount(rec.pools[b]&rec.win)-popcount(rec.pools[a]&rec.win)||a-b);
-    let covered=0n;
-    return ordered.map((i,j)=>{
-      const hits=rec.pools[i]&rec.win,added=hits&~covered;covered|=hits;
-      return {name:fruits[i].name,label:getFruitLabel(fruits[i].name),hits:popcount(hits),added:popcount(added),base:j===0};
-    });
-  }
-  function analyze(size,data,latestOnly=false,hitPriority=false){
-    const {fruits,rounds,latest}=data,minimumMode=size===0;
-    if(!fruits.length||size>fruits.length)return {rounds:[],summaries:[],minimumMode,compared:0,message:data.error||"실제 포함수 JSON의 과일 데이터가 부족합니다."};
-    const groupSizes=minimumMode?Array.from({length:fruits.length},(_,i)=>i+1):[size];
-    const combos=groupSizes.flatMap(k=>choose(fruits.length,k).map(indices=>({indices,hits:0,label:indices.map(i=>getFruitLabel(fruits[i].name)).join(" + ")})));
-    const checked=latestOnly?rounds.filter(r=>r.r===latest):rounds;
-    const output=[];
-    for(const rec of checked){
-      let best=Infinity,minSize=Infinity,selected=[],coverCount=0,minInclude=Infinity;
-      const hits=hitPriority?rec.pools.map(pool=>popcount(pool&rec.win)):[];
-      const maxHit=hitPriority?Math.max(0,...hits):0;
-      for(const combo of combos){
-        if(hitPriority&&(!combo.indices.some(i=>hits[i]===maxHit)||combo.indices.length>minInclude))continue;
-        let pool=0n;for(const i of combo.indices)pool|=rec.pools[i];
-        if((pool&rec.win)!==rec.win)continue;
-        if(hitPriority&&combo.indices.length<minInclude){minInclude=combo.indices.length;best=Infinity;minSize=Infinity;selected=[];}
-        coverCount++;
-        const count=popcount(pool),k=combo.indices.length;
-        // Primary key: smallest distinct candidate pool; secondary: fewer fruits only for an exact tie.
-        if(count<best||(count===best&&k<minSize)){best=count;minSize=k;selected=[];}
-        if(count===best&&k===minSize)selected.push({combo,pool,count});
-      }
-      const matches=selected.map(x=>{x.combo.hits++;return {label:x.combo.label,count:x.count,pool:x.pool,fruitCount:x.combo.indices.length,names:x.combo.indices.map(i=>fruits[i].name),duplicates:x.combo.indices.length*15-x.count,...(hitPriority?{hitDetails:hitPriorityDetails(rec,x.combo.indices,fruits)}:{})};}).sort((a,b)=>a.label.localeCompare(b.label,"ko"));
-      output.push({r:rec.r,actual:rec.actual,matches,minCount:Number.isFinite(best)?best:null,minSize:Number.isFinite(minSize)?minSize:null,coverCount});
-    }
-    // Never silently replace the latest historical draw with an earlier one.
-    if(latest&&!output.some(r=>r.r===latest))output.unshift({r:latest,actual:data.latestActual,matches:[],minCount:null,minSize:null,coverCount:0,incomplete:true});
-    const summaries=combos.filter(c=>c.hits>0).sort((a,b)=>b.hits-a.hits||a.label.localeCompare(b.label,"ko"));
-    return {rounds:output,summaries,minimumMode,compared:checked.length,message:(latestOnly?"마지막 회차 고정 · ":"비교 "+checked.length+"회 · ")+fruits.length+"개 과일 · "+combos.length+"개 조합"+(!latestOnly&&data.skipped?" · 미완성/불일치 "+data.skipped+"회 제외":"")};
-  }
-
-  // Historical include + hard-exclude analysis. Exclusion sheets use the same round's 15 ranked candidates.
-  function prepareExclusionData(data){
-    const excludeFruits=[];
-    for(const name of Object.keys(EXCLUDE_STORE||{})){
-      const parsed=getCachedParsedSheet(EXCLUDE_STORE,name,true);
-      if(String(parsed.metaText||"").includes("임시 기본값"))continue;
-      const records=new Map();
-      for(const row of parsed.drawRows||[]){
-        const nums=validNumbers(row.ranks15),actual=validNumbers(extractNumbersFromTextOrVal(row.winText).slice(0,6));
-        if(row.roundNum>0&&nums.length===15&&!records.has(row.roundNum))records.set(row.roundNum,{bits:mask(nums),actual});
-      }
-      excludeFruits.push({name,records});
-    }
-    if(!excludeFruits.length||excludeFruits.length>12)
-      return {...data,excludeFruits:[],excludeError:excludeFruits.length?"제외수 과일 12개 초과 · JSON 확인":"실제 제외수 data1.json을 연결하세요."};
-    return {...data,excludeFruits};
-  }
-  function analyzeWithExclude(size,data,latestOnly=false,hitPriority=false){
-    const {fruits,rounds,latest,excludeFruits=[]}=data,minimumMode=size===0;
-    if(!fruits.length||size>fruits.length||!excludeFruits.length){
-      const output=latest?[{r:latest,actual:data.latestActual||[],matches:[],minCount:null,minSize:null,incomplete:true}]:[];
-      return {rounds:output,summaries:[],minimumMode,compared:0,message:data.excludeError||data.error||"실제 포함수·제외수 JSON을 연결하세요."};
-    }
-    const groupSizes=minimumMode?Array.from({length:fruits.length},(_,i)=>i+1):[size];
-    const combos=groupSizes.flatMap(k=>choose(fruits.length,k).map(indices=>({indices,label:indices.map(i=>getFruitLabel(fruits[i].name)).join(" + ")})));
-    const checked=latestOnly?rounds.filter(r=>r.r===latest):rounds;
-    const output=[],summaryMap=new Map();let compared=0,missing=0;
-    for(const rec of checked){
-      const exRecords=excludeFruits.map(f=>f.records.get(rec.r));
-      if(exRecords.some(x=>!x||x.actual.length===6&&mask(x.actual)!==rec.win)){
-        missing++;output.push({r:rec.r,actual:rec.actual,matches:[],minCount:null,minSize:null,incomplete:true});continue;
-      }
-      compared++;
-      const safe=exRecords.flatMap((record,i)=>(record.bits&rec.win)===0n?[{i,bits:record.bits}]:[]);
-      const maxRemove=safe.reduce((all,x)=>all|x.bits,0n);
-      // All safe exclusions combined produce the smallest possible residual for each inclusion pool.
-      let best=Infinity,candidates=[],coverCount=0,minInclude=Infinity;
-      const hits=hitPriority?rec.pools.map(pool=>popcount(pool&rec.win)):[];
-      const maxHit=hitPriority?Math.max(0,...hits):0;
-      for(const combo of combos){
-        // A max-hit fruit is the anchor; only the fewest extra inclusion fruits that cover all six qualify.
-        if(hitPriority&&(!combo.indices.some(i=>hits[i]===maxHit)||combo.indices.length>minInclude))continue;
-        let pool=0n;for(const i of combo.indices)pool|=rec.pools[i];
-        if((pool&rec.win)!==rec.win)continue;
-        if(hitPriority&&combo.indices.length<minInclude){minInclude=combo.indices.length;best=Infinity;candidates=[];}
-        coverCount++;
-        const remaining=pool&~maxRemove,count=popcount(remaining);
-        if(count<best){best=count;candidates=[];}
-        if(count===best)candidates.push({combo,pool,remaining,count,needed:pool&maxRemove});
-      }
-      // Enumerate only safe exclusions, grouped by size. Find the minimum subset that removes
-      // all removable numbers in a candidate; avoid the full inclusion × exclusion cartesian scan.
-      const exGroups=new Map([[0,[{indices:[],bits:0n}]]]);
-      function exclusions(k){
-        if(!exGroups.has(k))exGroups.set(k,choose(safe.length,k).map(indices=>{
-          let bits=0n;const names=[];for(const j of indices){bits|=safe[j].bits;names.push(safe[j].i);}return {indices:names,bits};
-        }));
-        return exGroups.get(k);
-      }
-      let minSize=Infinity, matches=[];
-      for(const item of candidates){
-        const incSize=item.combo.indices.length;
-        if(incSize>minSize)continue;
-        for(let k=0;k<=safe.length&&incSize+k<=minSize;k++){
-          const minimal=exclusions(k).filter(ex=>(ex.bits&item.needed)===item.needed);
-          if(!minimal.length)continue;
-          const total=incSize+k;
-          if(total<minSize){minSize=total;matches=[];}
-          if(total===minSize)for(const ex of minimal){
-            const names=item.combo.indices.map(i=>fruits[i].name),excludeNames=ex.indices.map(i=>excludeFruits[i].name);
-            const excludeLabel=excludeNames.length?excludeNames.map(getFruitLabel).join(" + "):"없음";
-            const initialCount=popcount(item.pool);
-            const match={label:"포함 "+item.combo.label+" / 제외 "+excludeLabel,includeLabel:item.combo.label,excludeLabel,names,excludeNames,
-              count:item.count,pool:item.remaining,initialCount,removedCount:initialCount-item.count,
-              fruitCount:incSize,excludeCount:k,totalFruitCount:total,duplicates:incSize*15-initialCount,...(hitPriority?{hitDetails:hitPriorityDetails(rec,item.combo.indices,fruits)}:{})};
-            matches.push(match);
-          }
-          break;
-        }
-      }
-      matches.sort((a,b)=>a.label.localeCompare(b.label,"ko"));
-      for(const match of matches){
-        const key=JSON.stringify([match.names,match.excludeNames]);
-        if(!summaryMap.has(key))summaryMap.set(key,{label:match.label,hits:0});
-        summaryMap.get(key).hits++;
-      }
-      output.push({r:rec.r,actual:rec.actual,matches,minCount:Number.isFinite(best)?best:null,minSize:Number.isFinite(minSize)?minSize:null,coverCount});
-    }
-    if(latest&&!output.some(r=>r.r===latest))output.unshift({r:latest,actual:data.latestActual||[],matches:[],minCount:null,minSize:null,coverCount:0,incomplete:true});
-    const summaries=[...summaryMap.values()].sort((a,b)=>b.hits-a.hits||a.label.localeCompare(b.label,"ko"));
-    return {rounds:output,summaries,minimumMode,compared,
-      message:(latestOnly?"마지막 회차 고정":"비교 "+compared+"회")+" · 포함 "+fruits.length+"개 / 제외 "+excludeFruits.length+"개 과일 · 당첨번호 제거 없는 실제 제외 방식"+(missing?" · 제외수 자료 미완성/불일치 "+missing+"회":"")+(!latestOnly&&data.skipped?" · 포함수 미완성/불일치 "+data.skipped+"회":"")};
-  }
-  // Historical analysis only: fewest total fruits, then fewest distinct candidates.
-  // Hard exclusions and delayed-drop sheets cannot add a missing winning number.
-  // Therefore a minimum-fruit valid solution is always an inclusion-only solution.
-  function bestInlineCombo(rec,data){
-    if(!rec)return null;
-    const {fruits}=data;
-    for(let k=1;k<=fruits.length;k++){
-      let best=null;
-      for(const indices of choose(fruits.length,k)){
-        let pool=0n;for(const i of indices)pool|=rec.pools[i];
-        if((pool&rec.win)!==rec.win)continue;
-        const count=popcount(pool);
-        if(!best||count<best.count)best={includeNames:indices.map(i=>fruits[i].name),excludeNames:[],initialCount:count,count,total:k,pool,complete:true};
-      }
-      if(best)return best;
-    }
-    return {noCover:true};
-  }
-  let prepared=null,preparedInclude=null,preparedWinning=null;
-  function prepareData(){
-    if(!prepared||preparedInclude!==INCLUDE_STORE||preparedWinning!==WINNING_STORE){
-      prepared=buildData();preparedInclude=INCLUDE_STORE;preparedWinning=WINNING_STORE;
-    }
-    return prepared;
-  }
-  return {prepareData,analyze,unpack,prepareExclusionData,analyzeWithExclude,bestInlineCombo};
-})();
     let currentRecommendedCombos = []; let selectedRecommendedComboIdx = -1;
-    function sameRecommendedIndices(a, b) {
-      if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
-      const left = [...a].sort((x,y)=>x-y), right = [...b].sort((x,y)=>x-y);
-      return left.every((n,i)=>n === right[i]);
-    }
     function getSelectedRecommendedCombo() {
-      if (selectedRecommendedComboIdx < 0) return null;
-      const combo = currentRecommendedCombos[selectedRecommendedComboIdx];
-      return combo && sameRecommendedIndices(combo.indices, selectedSheetIndices) ? combo : null;
+      if(selectedSheetIndices.length!==1)return null;
+      return currentRecommendedCombos.find(c=>c.indices[0]===selectedSheetIndices[0])||null;
     }
-    function getSheetRecentHitAverage(sheetName, recentN=10){
+    function getSheetRecentHitAverage(sheetName,recentN=10){
       const parsed=getCachedParsedSheet(INCLUDE_STORE,sheetName,false);
       const rows=Array.isArray(parsed.drawRows)?parsed.drawRows:[];
-      if(!rows.length)return {avgHits:0,sampledRounds:0,totalHits:0};
-      let totalHits=0,count=0;
-      for(const r of rows.slice(0,Math.max(1,recentN))){
-        const h=parseInt(String(r.hitCount??"").replace(/[^0-9]/g,""),10);
-        if(Number.isFinite(h)){totalHits+=h;count++;}
-        else if(Array.isArray(r.hitNums)){totalHits+=r.hitNums.length;count++;}
+      if(String(parsed.metaText||"").includes("임시 기본값"))return {avgHits:0,hitRate:0,sampledRounds:0,totalHits:0,allSix:0};
+      let totalHits=0,count=0,allSix=0;
+      for(const row of rows.slice(0,Math.max(1,recentN))){
+        const stats=infoRankStats(row,rankLimitFor());
+        if(!stats.complete)continue;
+        totalHits+=stats.hits.length;count++;if(stats.hits.length===6)allSix++;
       }
-      return {avgHits:totalHits/Math.max(1,count),sampledRounds:count,totalHits};
+      return {avgHits:totalHits/Math.max(1,count),hitRate:100*totalHits/Math.max(1,count*6),sampledRounds:count,totalHits,allSix};
     }
-    function generateIndexCombinations(totalCount,comboSize,maxResults=30){
-      const results=[],current=[];
-      function dfs(startIdx){
-        if(results.length>=maxResults)return;
-        if(current.length===comboSize){results.push([...current]);return;}
-        for(let i=startIdx;i<=totalCount-(comboSize-current.length);i++){
-          current.push(i);dfs(i+1);current.pop();if(results.length>=maxResults)return;
-        }
-      }
-      if(comboSize>=1&&comboSize<=totalCount)dfs(0);
-      return results;
+    function computeIndividualFruitRanks(recentN=10){
+      return getEffectiveSheetPresets().map((p,idx)=>{
+        const st=getSheetRecentHitAverage(p.name,recentN),activeNums=getFilteredCandidateNumbers(p.nums);
+        return {kind:"individual",indices:[idx],name:p.name,label:getFruitLabel(p.name),recentN,mergedNums:activeNums,...st};
+      }).sort((a,b)=>Boolean(b.sampledRounds)-Boolean(a.sampledRounds)||b.avgHits-a.avgHits||b.sampledRounds-a.sampledRounds||a.indices[0]-b.indices[0]);
     }
-    function computeLegacySheetCombinations(recentN=10,comboSize=2){
-      const presets=getEffectiveSheetPresets();if(!presets.length)return [];
-      const statsMap=presets.map((p,idx)=>{
-        const st=getSheetRecentHitAverage(p.name,recentN);
-        return {idx,name:p.name,fruit:getFruitLabel(p.name),nums:p.nums,avgHits:st.avgHits,sampledRounds:st.sampledRounds};
-      });
-      const effectiveSize=Math.min(comboSize,statsMap.length);if(effectiveSize<1)return [];
-      const scored=generateIndexCombinations(statsMap.length,effectiveSize,80).map(idxs=>{
-        const items=idxs.map(i=>statsMap[i]),avgOfAvgs=items.reduce((acc,it)=>acc+it.avgHits,0)/items.length;
-        const mergedNums=[];for(const it of items)for(const n of it.nums)if(!mergedNums.includes(n))mergedNums.push(n);
-        const activeNums=getFilteredCandidateNumbers(mergedNums);
-        return {kind:"legacy",indices:idxs,items,avgHits:avgOfAvgs,sampledRounds:items[0]?.sampledRounds||recentN,recentN,mergedNums:activeNums,sortedNums:[...activeNums].sort((a,b)=>a-b),label:items.map(it=>it.fruit).join(" + ")};
-      });
-      scored.sort((a,b)=>Math.abs(b.avgHits-a.avgHits)>0.0001?b.avgHits-a.avgHits:a.mergedNums.length-b.mergedNums.length);
-      return scored;
+    function applySpecificRecommendedCombo(fruit,idx=0){
+      if(!fruit||fruit.indices.length!==1||rankSettingsLocked())return;
+      const chk=document.getElementById("multiSheetCheck");if(chk)chk.checked=false;
+      selectedRecommendedComboIdx=idx;selectedSheetIndices=[fruit.indices[0]];
+      syncSheetButtonStates();applySelectedSheets();renderRecommendedCandidatesList(currentRecommendedCombos);
     }
-    function applySpecificRecommendedCombo(comboObj, comboIdx = 0) {
-      if (!comboObj || !Array.isArray(comboObj.indices) || !comboObj.indices.length) return; const multiChk = document.getElementById("multiSheetCheck"); if (multiChk && comboObj.indices.length > 1) { multiChk.checked = true; }
-      selectedRecommendedComboIdx = comboIdx; selectedSheetIndices = [...comboObj.indices]; syncSheetButtonStates(); applySelectedSheets(); renderRecommendedCandidatesList(currentRecommendedCombos);
-      // applySelectedSheets keeps the generic game status; no duplicate recommendation text above the board.
+    function fruitRankMetric(fruit){
+      const historical=fruit.sampledRounds?"평균 적중 "+fruit.avgHits.toFixed(2)+"개 · 포함률 "+fruit.hitRate.toFixed(1)+"% · "+fruit.sampledRounds+"회":"과거 자료 없음";
+      return historical+" · 현재 후보 "+fruit.mergedNums.length+"개";
     }
-    function renderRecommendedCandidatesList(combos) {
-      const list=Array.isArray(combos)?combos:[];
-      const listEl=document.getElementById("recCandidatesList");
-      if(!listEl)return;
+    function renderRecommendedCandidatesList(fruits){
+      const listEl=document.getElementById("recCandidatesList");if(!listEl)return;
       listEl.replaceChildren();
-      const entries=list.map((c,idx)=>({c,idx})).filter(x=>x.c.kind==="legacy").slice(0,5);
-      if(!entries.length){
-        const empty=document.createElement("div");empty.className="rec-choice-empty";
-        empty.textContent="표시할 최근 회차 조합이 없습니다.";
-        listEl.append(empty);return;
-      }
-      entries.forEach(({c,idx},position)=>{
-        const item=document.createElement("div");item.className="rec-cand-item"+(idx===selectedRecommendedComboIdx?" selected":"");
+      if(!fruits?.length){const empty=document.createElement("div");empty.className="rec-choice-empty";empty.textContent="표시할 과일이 없습니다.";listEl.append(empty);return;}
+      let rank=0,previous=null;
+      fruits.forEach((fruit,idx)=>{
+        if(previous===null||Math.abs(previous.avgHits-fruit.avgHits)>1e-10||previous.sampledRounds!==fruit.sampledRounds)rank=idx+1;previous=fruit;
+        const selected=selectedSheetIndices.length===1&&selectedSheetIndices[0]===fruit.indices[0];
+        const item=document.createElement("button");item.type="button";item.className="rec-cand-item"+(selected?" selected":"");item.setAttribute("aria-pressed",String(selected));item.disabled=rankSettingsLocked();
         const top=document.createElement("div");top.className="rec-cand-top";
-        const title=document.createElement("span");title.className="rec-cand-title";title.textContent=(position+1)+"순위 · "+c.label;
-        const meta=document.createElement("span");meta.className="rec-cand-meta";
-        meta.textContent="평균 적중 "+c.avgHits.toFixed(2)+"개 · 번호 "+c.mergedNums.length+"개";
-        const nums=document.createElement("div");nums.className="rec-cand-nums";nums.textContent="포함 번호: "+(c.sortedNums.length?c.sortedNums.map(n=>String(n).padStart(2,"0")).join(", "):"번호 없음");
-        top.append(title,meta);item.append(top,nums);
-        item.addEventListener("click",()=>applySpecificRecommendedCombo(c,idx));listEl.append(item);
+        const title=document.createElement("span");title.className="rec-cand-title";title.textContent=(fruit.sampledRounds?rank+"순위 · ":"")+fruit.label;
+        const meta=document.createElement("span");meta.className="rec-cand-meta";meta.textContent=fruitRankMetric(fruit);
+        top.append(title,meta);item.append(top);item.addEventListener("click",()=>applySpecificRecommendedCombo(fruit,idx));listEl.append(item);
       });
     }
-    function updateRecommendedSheetPreview(selectFirst=false) {
-      const recentN=parseInt(document.getElementById("recRecentRoundsSel")?.value||"10",10);
-      const comboSize=parseInt(document.getElementById("recLegacyComboCountSel")?.value||"2",10);
-      const previousChoice=getSelectedRecommendedCombo();
-      const combos=computeLegacySheetCombinations(recentN,comboSize).slice(0,5);
-      currentRecommendedCombos=combos;
-      selectedRecommendedComboIdx=previousChoice?combos.findIndex(c=>sameRecommendedIndices(c.indices,previousChoice.indices)&&c.label===previousChoice.label):-1;
-      if(selectFirst&&combos.length){
-        applySpecificRecommendedCombo(combos[0],0);
-        return;
-      }
-      renderRecommendedCandidatesList(combos);
+    // The range follows the number of historical records loaded from data.json.
+    const RECENT_ROUND_BASE=[1,3,5,10,20,30,50,100];
+    function recentRoundChoices(maxRounds){
+      const choices=[...RECENT_ROUND_BASE];
+      for(let n=200;n<=maxRounds;n+=100)choices.push(n);
+      return choices.map(String).concat("all");
     }
-    function onComboSelectionSettingsChange(){resetSelectedSheetsOnRecChange();}
+    function getRecentRoundLimit(){
+      const value=document.getElementById("recRecentRoundsSel")?.value||"10";
+      if(value==="all")return Infinity;
+      const n=Number(value);
+      return Number.isSafeInteger(n)&&n>0?n:10;
+    }
+    function refreshRecentRoundChoices(){
+      const select=document.getElementById("recRecentRoundsSel");
+      if(!select)return;
+      let maxRounds=0;
+      for(const name of Object.keys(INCLUDE_STORE||{})){
+        const parsed=getCachedParsedSheet(INCLUDE_STORE,name,false);
+        if(String(parsed.metaText||"").includes("임시 기본값"))continue;
+        maxRounds=Math.max(maxRounds,(parsed.drawRows||[]).length);
+      }
+      const choices=recentRoundChoices(maxRounds);
+      const previous=select.value||"10";
+      if(Array.from(select.options,o=>o.value).join(",")===choices.join(","))return;
+      select.replaceChildren(...choices.map(value=>{
+        const option=document.createElement("option");
+        option.value=value;option.textContent=value==="all"?"전체":"최근 "+value+"회";
+        return option;
+      }));
+      select.value=choices.includes(previous)?previous:"all";
+    }
+    function updateRecommendedSheetPreview(selectFirst=false){
+      refreshRecentRoundChoices();
+      const recentN=getRecentRoundLimit();
+      const fruits=computeIndividualFruitRanks(recentN);currentRecommendedCombos=fruits;
+      selectedRecommendedComboIdx=fruits.findIndex(f=>selectedSheetIndices.length===1&&f.indices[0]===selectedSheetIndices[0]);
+      if(selectFirst&&fruits[0]?.sampledRounds){applySpecificRecommendedCombo(fruits[0],0);return;}
+      renderRecommendedCandidatesList(fruits);
+    }
+    function onComboSelectionSettingsChange(){if(rankSettingsLocked())return;updateRecommendedSheetPreview(true);if(!currentRecommendedCombos[0]?.sampledRounds)refreshExcludeReferences();}
     function parseSheetTableDataFromSource(sourceObj, sheetName) {
       const rows = Array.isArray(sourceObj?.[sheetName]) ? sourceObj[sheetName] : []; let metaText = ""; let predRow = null; const drawRows = []; for (const r of rows) {
         if (!r || typeof r !== "object") continue; const vals = Object.values(r); const firstStr = String(vals[0] ?? "").trim(); if (firstStr.startsWith("기준 데이터:")) { metaText = firstStr.replace(/^기준 데이터:\s*/, ""); continue; }
         if (!firstStr || firstStr === "회차") continue; const ranks15 = []; for (let c = 2; c <= 16; c++) { const nums = extractNumbersFromTextOrVal(vals[c]); ranks15.push(nums.length ? nums[0] : null); }
+        const rank45=Array.isArray(r.rank45)?r.rank45:null;
         if (firstStr.includes("예측")) {
           predRow = {
-            roundText: firstStr, winText: String(vals[1] ?? "-"), hitCount: String(vals[17] ?? "-"), hitNums: String(vals[18] ?? "-"), ranks15
+            roundText: firstStr, winText: String(vals[1] ?? "-"), hitCount: String(vals[17] ?? "-"), hitNums: String(vals[18] ?? "-"), ranks15, rank45
           };
         } else {
           const roundNum = parseRoundNumber(firstStr); drawRows.push({
-            roundNum, roundText: firstStr.endsWith("회") ? firstStr : `${roundNum}회`, winText: String(vals[1] ?? "-"), hitCount: String(vals[17] ?? "0개"), hitNums: String(vals[18] ?? "-"), ranks15
+            roundNum, roundText: firstStr.endsWith("회") ? firstStr : `${roundNum}회`, winText: String(vals[1] ?? "-"), hitCount: String(vals[17] ?? "0개"), hitNums: String(vals[18] ?? "-"), ranks15, rank45
           });
         }
       }
@@ -6200,8 +6315,12 @@ ${pastHtml}
       } else {
         rangeBadge.textContent = "데이터 없음";
       }
-      const cacheKey = `${infoGroupMode}::${infoSelectedSheetName}::${getGlobalDataSignature()}`;
+      const exclude=infoGroupMode==="exclude",mode=exclude?"defer":null,rankWidth=infoRankWidth(parsed,mode);
+      rangeBadge.textContent += " · "+infoRankCaption(parsed,mode);
+      const cacheKey = `${infoGroupMode}::${infoSelectedSheetName}::${getGlobalDataSignature()}::${rankWidth}`;
       const tbody = document.getElementById("infoFullHistoryBody");
+      const header=tbody.closest("table")?.querySelector("thead tr");
+      if(header)header.replaceChildren(...["회차","실제당첨번호",`TOP${rankWidth} ${exclude?"포함수":"적중수"}`,`TOP${rankWidth} ${exclude?"포함번호":"적중번호"}`,"보너스",...Array.from({length:rankWidth},(_,i)=>(i+1)+"위")].map(label=>{const th=document.createElement("th");th.textContent=label;return th;}));
       if (infoPaginationKey !== cacheKey) { infoPaginationKey = cacheKey; infoVisibleCount = 30; }
       let htmlChunks = INFO_TABLE_HTML_CACHE.get(cacheKey);
       if (!htmlChunks) {
@@ -6209,7 +6328,7 @@ ${pastHtml}
       htmlChunks = [];
       if (parsed.predRow) {
         const pr = parsed.predRow;
-        const rankCells = pr.ranks15.map(() => `<td>-</td>`).join("");
+        const rankCells = Array.from({length:rankWidth},() => `<td>-</td>`).join("");
         htmlChunks.push(`<tr class="pred-row"><td>${pr.roundText}</td><td>-</td><td>-</td><td>-</td><td>-</td>${rankCells}</tr>`);
       }
       for (let idx = 0; idx < parsed.drawRows.length; idx++) {
@@ -6219,10 +6338,11 @@ ${pastHtml}
         const bonusNum = bonusByRound.has(row.roundNum)
           ? bonusByRound.get(row.roundNum)
           : (winNums.length >= 7 ? winNums[6] : null);
-        const bonusCellText = bonusNum !== null ? String(bonusNum).padStart(2, "0") : "-";
-        const hitNum = parseInt(String(row.hitCount).replace(/[^0-9]/g, ""), 10) || 0;
-        const hitCellClass = hitNum >= 3 ? "hit3-strong" : "";
-        const rankCells = row.ranks15.map((n) => {
+        const stats=infoRankStats(row,rankWidth);
+        const bonusIncluded=bonusNum!=null&&stats.numbers.includes(bonusNum);
+        const bonusCellText = bonusNum !== null ? String(bonusNum).padStart(2, "0")+(bonusIncluded?" (포함)":stats.numbers.length<rankWidth?" (자료 부족)":"") : "-";
+        const hitCellClass = infoHitClass(stats,exclude);
+        const rankCells = Array.from({length:rankWidth},(_,i)=>stats.numbers[i]??null).map((n) => {
           if (n === null) return `<td>-</td>`;
           const numStr = String(n).padStart(2, "0");
           if (winSet.has(n)) return `<td class="hit-rank">${numStr}</td>`;
@@ -6231,15 +6351,15 @@ ${pastHtml}
           }
           return `<td>-</td>`;
         }).join("");
-        htmlChunks.push(`<tr><td>${row.roundText}</td><td>${row.winText}</td><td class="${hitCellClass}">${row.hitCount}</td><td class="${hitCellClass}">${row.hitNums}</td><td>${bonusCellText}</td>${rankCells}</tr>`);
+        htmlChunks.push(`<tr><td>${row.roundText}</td><td>${row.winText}</td><td class="${hitCellClass}">${stats.hitText}</td><td class="${hitCellClass}">${stats.hitNumsText}</td><td>${bonusCellText}</td>${rankCells}</tr>`);
       }
       if (!htmlChunks.length) {
-        htmlChunks.push(`<tr><td colspan="20" style="padding:20px; color:#94a3b8;">과일 데이터를 불러올 수 없습니다.</td></tr>`);
+        htmlChunks.push(`<tr><td colspan="${5+rankWidth}" style="padding:20px; color:#94a3b8;">과일 데이터를 불러올 수 없습니다.</td></tr>`);
       }
       INFO_TABLE_HTML_CACHE.set(cacheKey, htmlChunks);
       }
       const totalRows = htmlChunks.length;
-      tbody.innerHTML = htmlChunks.slice(0, infoVisibleCount).join("") || `<tr><td colspan="20" style="padding:20px; color:#94a3b8;">과일 데이터를 불러올 수 없습니다.</td></tr>`;
+      tbody.innerHTML = htmlChunks.slice(0, infoVisibleCount).join("") || `<tr><td colspan="${5+rankWidth}" style="padding:20px; color:#94a3b8;">과일 데이터를 불러올 수 없습니다.</td></tr>`;
       renderPaginationControls("infoPaginationControls", totalRows, infoVisibleCount, () => { infoVisibleCount = Math.min(totalRows, infoVisibleCount + 30); renderInfoWorkspace(); }, () => { infoVisibleCount = totalRows; renderInfoWorkspace(); }, () => { infoVisibleCount = 30; renderInfoWorkspace(); });
     }
     function normalizeWinningStoreFromData2(rawData) {
@@ -6475,7 +6595,7 @@ ${pastHtml}
     }
     document.getElementById("multiSheetCheck").addEventListener("change", (e) => {
       if (!e.target.checked && selectedSheetIndices.length > 1) { selectedRecommendedComboIdx = -1; selectedSheetIndices = [selectedSheetIndices[0]]; syncSheetButtonStates(); applySelectedSheets(); renderRecommendedCandidatesList(currentRecommendedCombos); }
-    }); ["recRecentRoundsSel","recLegacyComboCountSel"].forEach(id=>document.getElementById(id)?.addEventListener("change",onComboSelectionSettingsChange)); function loop() {
+    }); ["recRecentRoundsSel"].forEach(id=>document.getElementById(id)?.addEventListener("change",onComboSelectionSettingsChange)); function loop() {
       updatePhysics(); if (!isGameScreenHidden()) { drawWorld(); }
       requestAnimationFrame(loop);
     }
@@ -6565,7 +6685,7 @@ ${pastHtml}
         durationRow.hidden = true;
         durationRow.innerHTML = '<input id="broadcastPreviewSeconds" type="hidden" value="10">';
         const gustRow=document.createElement('div');gustRow.className='gust-setting-row';
-        const gustBtn=document.createElement('button');gustBtn.type='button';gustBtn.id='gustToggle';gustBtn.className='btn btn-secondary';gustBtn.title='4개 낙하 구간의 상승 돌풍 효과 (서로 다른 볼 3개 타격 후 종료) 켜기/끄기';
+        const gustBtn=document.createElement('button');gustBtn.type='button';gustBtn.id='gustToggle';gustBtn.className='btn btn-secondary';gustBtn.title='4개 구간 돌풍 · 공이 얼었다가 녹으면 다시 낙하 (기본 속도 모두 2초 · 투입 볼의 40%, 최소 5개) 켜기/끄기';
         const syncGust=()=>{gustBtn.textContent='돌풍 '+(liveGustEnabled?'켜짐':'꺼짐');gustBtn.setAttribute('aria-pressed',String(liveGustEnabled));};
         syncGust();
         gustBtn.addEventListener('click',()=>{if(isRunning||autoQueue>0||autoPlanRunning||broadcastPreviewActive||pendingDropTimerId!==null)return;liveGustEnabled=!liveGustEnabled;syncGust();refreshFoldedSummary();});
@@ -6610,18 +6730,19 @@ ${pastHtml}
       const hidden = document.getElementById('hideGameScreenChk')?.checked;
       foldedSummary.textContent = `속도 ${speed}${hidden ? ' (숨김: '+getEffectiveSpeedMult()+'x)' : ''} | 연속게임 ${count} | 용지 확인 후 진행 | 돌풍 ${liveGustEnabled?"켜짐":"꺼짐"}`;
     };
+    // Mount moved controls before querying their IDs or registering observers.
+    controlBar.appendChild(airControls);
+    boardCard.insertBefore(controlBar, boardCard.firstChild);
+    airControls.appendChild(foldedSummary);
+    airControls.appendChild(fold);
     refreshFoldedSummary();
     const summaryObserver = new MutationObserver(refreshFoldedSummary);
     ['gameSpeedVal','customCountVal'].forEach(id => {
       const el = document.getElementById(id);
       if (el) summaryObserver.observe(el,{childList:true,subtree:true,characterData:true});
     });
-    document.getElementById('hideGameScreenChk')?.addEventListener('change', refreshFoldedSummary);
-    // Mount controls before resolving their document IDs or reading the duration.
-    controlBar.appendChild(airControls);
-    boardCard.insertBefore(controlBar, boardCard.firstChild);
-    airControls.appendChild(foldedSummary);
-    airControls.appendChild(fold);
+    document.addEventListener('gamevisibilitychange', refreshFoldedSummary);
+    document.getElementById('showGameScreenBtn')?.addEventListener('click', refreshFoldedSummary);
     /* 조작부는 위에서 이미 게임 보드 바로 위에 배치했습니다. */
     if (inGame) inGame.style.display = 'none';
 
@@ -6673,15 +6794,15 @@ ${pastHtml}
    if(!panel.classList.contains('is-collapsed'))return;
    const selected = getSelectedRecommendedCombo();
    if (!selected) {
-     summary.textContent = '선택된 조합 없음';
+     summary.textContent = '선택된 과일 없음';
      return;
    }
-   const fruits=document.createElement('div'); fruits.className='rec-cand-title'; const rank=currentRecommendedCombos.filter(c=>c.kind===selected.kind).indexOf(selected)+1;
-   fruits.textContent='최근 '+selected.recentN+'회 추천 '+rank+'순위 · '+selected.label;
-   const meta=document.createElement('div'); meta.className='rec-cand-meta'; meta.textContent='평균 적중 '+selected.avgHits.toFixed(2)+'개 · 번호 '+selected.mergedNums.length+'개';
+   const fruits=document.createElement('div'); fruits.className='rec-cand-title';
+   fruits.textContent=selected.label+' · TOP '+rankLimitFor();
+   const meta=document.createElement('div'); meta.className='rec-cand-meta'; meta.textContent=fruitRankMetric(selected);
    summary.replaceChildren(fruits,meta);
  }
- toggle.addEventListener('click',()=>{const closed=panel.classList.toggle('is-collapsed');summary.hidden=!closed;toggle.textContent=closed?'펼치기':'접기';toggle.title=closed?'조합 목록 펼치기':'조합 목록 접기';toggle.setAttribute('aria-label',toggle.title);toggle.setAttribute('aria-expanded',String(!closed));refresh();});
+ toggle.addEventListener('click',()=>{const closed=panel.classList.toggle('is-collapsed');summary.hidden=!closed;toggle.textContent=closed?'펼치기':'접기';toggle.title=closed?'과일 목록 펼치기':'과일 목록 접기';toggle.setAttribute('aria-label',toggle.title);toggle.setAttribute('aria-expanded',String(!closed));refresh();});
  toggle.click();
  const observer=new MutationObserver(refresh);
  ['sheetGrid','recCandidatesList','statusText','slipSheetLabel'].forEach(id=>{const el=document.getElementById(id);if(el)observer.observe(el,{childList:true,subtree:true,characterData:true,attributes:true});});
@@ -6696,17 +6817,17 @@ ${pastHtml}
   if (!toggle || !body || !summary) return;
   function refresh(){
     if (!body.hidden) return;
-    const rows = [];
+    const rows = [["포함 범위",rankLimitFor()===45?"전체 45개":"TOP "+rankLimitFor()]];
     const presets = getEffectiveSheetPresets();
     const fruitNames = [...selectedSheetIndices].sort((a,b)=>a-b).map(i=>presets[i]).filter(Boolean).map(p=>getFruitLabel(p.name));
     if (fruitNames.length) {
       rows.push(["과일 선택", fruitNames.join(" + ")]);
     }
     if (selectedExcludeSheetNames.length) {
-      rows.push(["낙하 순서 지연", selectedExcludeSheetNames.map(getFruitLabel).join(" + ")]);
+      rows.push(["낙하 순서 지연 TOP 10", selectedExcludeSheetNames.map(getFruitLabel).join(" + ")]);
     }
     if (selectedExcludeRemoveSheetNames.length) {
-      rows.push(["번호 실제 제거", selectedExcludeRemoveSheetNames.map(getFruitLabel).join(" + ")]);
+      rows.push(["번호 실제 제외 TOP 3", selectedExcludeRemoveSheetNames.map(getFruitLabel).join(" + ")]);
     }
     const key = JSON.stringify(rows);
     if (summary.dataset.renderKey === key) return;
@@ -6762,7 +6883,37 @@ ${pastHtml}
     include: ["역대 누적 출현 횟수를 기준으로 분류한 후보 번호", "평균 출현 간격 대비 공백이 길어진 번호", "최근 회차의 출현에 더 큰 가중치를 둔 번호", "최근 미출현 기간이 긴 번호", "이전 당첨번호의 이웃수 및 연속번호 패턴", "끝자리 분포 균형을 기준으로 분류한 번호", "홀수와 짝수의 구성 비율을 기준으로 분류한 번호", "저번호와 고번호의 구성 비율을 기준으로 분류한 번호", "번호 구간별 분포를 기준으로 분류한 번호", "과거 동반 출현 기록을 기준으로 분류한 번호"],
     exclude: ["과거 출현 빈도를 기준으로 제외할 번호를 분류", "출현 간격과 공백을 기준으로 제외할 번호를 분류", "최근 출현 추세를 기준으로 제외할 번호를 분류", "미출현 기간을 기준으로 제외할 번호를 분류", "이웃수와 연속수 패턴을 기준으로 제외할 번호를 분류", "특정 끝자리 편향을 기준으로 제외할 번호를 분류", "홀수 또는 짝수 편향을 기준으로 제외할 번호를 분류", "저번호 또는 고번호 편향을 기준으로 제외할 번호를 분류", "특정 번호 구간의 집중도를 기준으로 제외할 번호를 분류", "과거 동반 출현 빈도를 기준으로 제외할 번호를 분류"]
   };
-  let kind = "include", selectedName = null, showRanks = false, visibleRows = 30;
+  let kind = "include", selectedName = null, showRanks = false, visibleRows = 30, excludeViewMode="defer";
+  let popupRank=DEFAULT_FRUIT_RANK;
+  const lookupRankPicker=document.getElementById("fruitInfoRankPicker");
+  function syncLookupRankPicker(parsed){
+    lookupRankPicker.hidden=kind!=="include";
+    if(kind!=="include")return;
+    const available=fullOrLegacy(selectedRankRow(parsed)).length;
+    const effective=infoRankWidth(parsed,null,popupRank);
+    lookupRankPicker.querySelectorAll(".lookup-rank-btn").forEach(btn=>{
+      const n=Number(btn.dataset.rank);
+      btn.disabled=n>available;
+      btn.setAttribute("aria-pressed",String(n===effective&&n<=available));
+      btn.title=btn.disabled?"전체 순위 JSON 자료가 필요합니다.":"이 팝업에서만 "+n+"개 조회";
+    });
+  }
+  lookupRankPicker.addEventListener("click",event=>{
+    const btn=event.target.closest(".lookup-rank-btn");
+    if(!btn||btn.disabled||kind!=="include")return;
+    const n=Number(btn.dataset.rank);
+    if(![15,20,25,30,35,40,45].includes(n))return;
+    popupRank=n;
+    tableWrap.scrollLeft=0;tableWrap.scrollTop=0;
+    renderDetail();
+  });
+  const excludeModePicker=document.getElementById("fruitExcludeModePicker");
+  const modeDeferButton=document.getElementById("fruitModeDefer"),modeRemoveButton=document.getElementById("fruitModeRemove");
+  function syncExcludeModePicker(){
+    excludeModePicker.hidden=kind!=="exclude";
+    modeDeferButton.setAttribute("aria-pressed",String(excludeViewMode==="defer"));
+    modeRemoveButton.setAttribute("aria-pressed",String(excludeViewMode==="remove"));
+  }
   const autoControls=document.getElementById("fruitAutoControls");
   const autoFold=document.getElementById("fruitAutoFold");
   const autoProgress=document.getElementById("fruitAutoProgress");
@@ -6792,7 +6943,7 @@ ${pastHtml}
     if(!fruitAutoRunning)return;
     const item=fruitAutoQueue[fruitAutoIndex];
     const remaining=Math.max(0,Math.ceil((fruitAutoDeadline-Date.now())/1000));
-    const groupName=item.kind==="include"?"포함수":"제외수";
+    const groupName=item.kind==="include"?"포함수":excludeModeLabel(item.mode)+" TOP "+excludeRankLimit(item.mode);
     autoProgress.textContent=groupName+" · "+getEntry(item.name).fruit+" · "+(fruitAutoIndex+1)+"/"+fruitAutoQueue.length+" · "+remaining+"초";
   }
   function resetFruitAutoDeadline(){
@@ -6802,6 +6953,7 @@ ${pastHtml}
   function showFruitAutoItem(){
     const item=fruitAutoQueue[fruitAutoIndex];
     if(!item){stopFruitAuto();if(dialog.open)dialog.close();return;}
+    if(item.kind==="exclude")excludeViewMode=item.mode;
     if(kind!==item.kind||!dialog.open)openFruitInfo(item.kind,true,item.name);
     else selectFruit(item.name);
     resetFruitAutoDeadline();
@@ -6810,7 +6962,7 @@ ${pastHtml}
     // Avoid a competing modal when a draw or five-game preview is in progress.
     if(isRunning||autoQueue>0||autoPlanRunning||broadcastPreviewActive||pendingDropTimerId!==null)return;
     stopFruitAuto();
-    fruitAutoQueue=["include","exclude"].flatMap(group=>fruitNamesFor(group).map(name=>({kind:group,name})));
+    fruitAutoQueue=[...fruitNamesFor("include").map(name=>({kind:"include",name})),...["defer","remove"].flatMap(mode=>fruitNamesFor("exclude").map(name=>({kind:"exclude",name,mode})))];
     if(!fruitAutoQueue.length)return;
     fruitAutoIndex=0;showRanks=false;fruitAutoRunning=true;autoFold.hidden=false;setFruitAutoFold(false);
     showFruitAutoItem();
@@ -6837,6 +6989,62 @@ ${pastHtml}
     const cell=document.createElement(tag);cell.textContent=String(value??"-");
     if(cls)cell.className=cls;row.appendChild(cell);return cell;
   }
+  let showFruitPatterns=false,priorPatternCache=null,priorPatternSources=null;
+  const fruitPatternToggle=document.getElementById("fruitPatternToggle");
+  function buildPriorRoundPatternResults(draws){
+    const idx={totalRounds:0,histSum:{hasHistData:false,roundCount:0,minSum:Infinity,maxSum:-Infinity,avgSum:0,sumFreqMap:new Map(),maxSumFreq:1},oddEvenMap:new Map(),lowHighMap:new Map(),consecMap:new Map(),acMap:new Map(),endDigitMap:new Map()};
+    const results=new Map();let sumTotal=0,firstRound=null,lastRound=null;
+    const bump=(map,key)=>{const n=(map.get(key)||0)+1;map.set(key,n);return n;};
+    for(const item of [...draws].sort((a,b)=>a.r-b.r)){
+      const stats=analyzeLottoNumbers(item.actual);if(!stats)continue;
+      const count=idx.totalRounds;
+      const pat=count>0?evaluatePatternProbability(item.actual,stats,idx):null;
+      results.set(item.r,{stats,pat,count,firstRound,lastRound});
+      // Only now does this draw become a reference for subsequent rounds.
+      if(firstRound===null)firstRound=item.r;lastRound=item.r;
+      const h=idx.histSum;idx.totalRounds++;h.roundCount=idx.totalRounds;h.hasHistData=true;
+      h.minSum=Math.min(h.minSum,stats.sum);h.maxSum=Math.max(h.maxSum,stats.sum);sumTotal+=stats.sum;h.avgSum=sumTotal/idx.totalRounds;
+      h.maxSumFreq=Math.max(h.maxSumFreq,bump(h.sumFreqMap,stats.sum));
+      bump(idx.oddEvenMap,stats.oddCount);bump(idx.lowHighMap,stats.lowCount);bump(idx.consecMap,stats.consec.patternKey);bump(idx.acMap,stats.ac);bump(idx.endDigitMap,stats.endDigitSum);
+    }
+    return results;
+  }
+  function getPriorFruitPatterns(){
+    const sources=[INCLUDE_STORE,EXCLUDE_STORE,WINNING_STORE];
+    if(priorPatternCache&&priorPatternSources?.every((v,i)=>v===sources[i]))return priorPatternCache;
+    const map=new Map(),conflicts=new Set(),authoritative=new Set();
+    function add(r,nums,official=false){
+      const actual=[...new Set(nums.slice(0,6))].sort((a,b)=>a-b);
+      if(!Number.isInteger(r)||r<=0||actual.length!==6||actual.some(n=>!Number.isInteger(n)||n<1||n>45))return;
+      if(official){map.set(r,{r,actual});authoritative.add(r);return;}
+      if(authoritative.has(r))return;
+      if(map.has(r)&&map.get(r).actual.join(",")!==actual.join(","))conflicts.add(r);
+      else if(!map.has(r))map.set(r,{r,actual});
+    }
+    for(const row of normalizeWinningStoreFromData2(WINNING_STORE).rounds||[])add(Number(row.roundNum),row.nums||[],true);
+    for(const [store,exclude] of [[INCLUDE_STORE,false],[EXCLUDE_STORE,true]]){
+      for(const name of Object.keys(store||{})){
+        const parsed=getCachedParsedSheet(store,name,exclude);
+        if(String(parsed.metaText||"").includes("임시 기본값"))continue;
+        for(const row of parsed.drawRows||[])add(row.roundNum,extractNumbersFromTextOrVal(row.winText));
+      }
+    }
+    priorPatternSources=sources;
+    priorPatternCache=buildPriorRoundPatternResults([...map.values()].filter(x=>authoritative.has(x.r)||!conflicts.has(x.r)));
+    return priorPatternCache;
+  }
+  function appendFruitPattern(row,record){
+    const entry=getPriorFruitPatterns().get(record.roundNum);
+    const stats=entry?.stats,pat=entry?.pat;
+    const pct=v=>Number.isFinite(v)?v.toFixed(1)+"%":"—";
+    const add=(value,rate)=>appendCell(row,value+" · "+rate,"fruit-pattern-cell");
+    if(!stats){for(let i=0;i<5;i++)appendCell(row,"—","fruit-pattern-cell");return;}
+    add(stats.sum+"점",pat?pct(pat.sumPassPct):"기준 없음");
+    add(stats.oddEvenText,pat?pct(pat.oddEvenScorePct):"—");
+    add(stats.lowHighText,pat?pct(pat.lowHighScorePct):"—");
+    add(stats.consec.runCount?stats.consec.runsText:"없음",pat?pct(pat.consecScorePct):"—");
+    add(pat?pct(pat.combinedPatternPct):"—",pat?pat.gradeLabel:"기준 없음");
+  }
   function renderDetail(){
     const store=getStore();
     const entry=selectedName?getEntry(selectedName):null;
@@ -6845,16 +7053,23 @@ ${pastHtml}
     const parsed=selectedName?getCachedParsedSheet(store,selectedName,kind==="exclude"):{drawRows:[],predRow:null,metaText:""};
     const rows=parsed.drawRows || [];
     const isTemporary=String(parsed.metaText||"").includes("임시 기본값");
-    range.textContent=(isTemporary?"임시 예시 데이터 · ":"")+(rows.length?rows[0].roundNum+"회 ~ "+rows[rows.length-1].roundNum+"회 · "+rows.length+"개 회차":"기록 없음");
-    const labels=["회차","실제당첨번호","적중수","적중번호","보너스"];
-    if(showRanks)for(let i=1;i<=15;i++)labels.push(i+"위");
+    const exclude=kind==="exclude",mode=exclude?excludeViewMode:null,rankWidth=infoRankWidth(parsed,mode,popupRank);
+    syncExcludeModePicker();syncLookupRankPicker(parsed);
+    range.textContent=(isTemporary?"임시 예시 데이터 · ":"")+(rows.length?rows[0].roundNum+"회 ~ "+rows[rows.length-1].roundNum+"회 · "+rows.length+"개 회차":"기록 없음")+" · "+infoRankCaption(parsed,mode,popupRank);
+    const labels=["회차","실제당첨번호",`TOP${rankWidth} ${exclude?"당첨번호 겹침수":"적중수"}`,`TOP${rankWidth} ${exclude?"겹친 번호":"적중번호"}`,"보너스"];
+    if(!exclude)labels.push("6개 포함 최소 순위(전체 기준)");
+    if(showFruitPatterns)labels.push("총합 조건","홀짝","고저","연속번호","종합패턴");
+    if(showRanks)for(let i=1;i<=rankWidth;i++)labels.push(i+"위");
     const hr=document.createElement("tr");
     labels.forEach(label=>appendCell(hr,label,"","th"));
     head.replaceChildren(hr);
     body.replaceChildren();
-    toggle.textContent=showRanks?"1~15위 숨기기":"1~15위 보기";
+    toggle.textContent="1~"+rankWidth+"위 "+(showRanks?"숨기기":"보기");
     toggle.setAttribute("aria-pressed",String(showRanks));
     tableWrap.classList.toggle("with-ranks",showRanks);
+    tableWrap.classList.toggle("with-fruit-patterns",showFruitPatterns);
+    fruitPatternToggle.textContent=showFruitPatterns?"패턴정보 숨기기":"패턴정보 보기";
+    fruitPatternToggle.setAttribute("aria-pressed",String(showFruitPatterns));
     const total=rows.length+(parsed.predRow?1:0);
     let left=visibleRows;
     // Exactly like index.html: prediction row and non-matching ranks are masked.
@@ -6869,16 +7084,18 @@ ${pastHtml}
       const row=document.createElement("tr");
       const winNums=extractNumbersFromTextOrVal(record.winText), winSet=new Set(winNums.slice(0,6));
       const bonus=bonusByRound.has(record.roundNum)?bonusByRound.get(record.roundNum):(winNums.length>=7?winNums[6]:null);
-      const hitNum=parseInt(String(record.hitCount).replace(/[^0-9]/g,""),10)||0;
-      const hitClass=hitNum>=3?"hit3-strong":"";
+      const stats=infoRankStats(record,rankWidth),hitClass=infoHitClass(stats,exclude);
       appendCell(row,record.roundText);
       appendCell(row,record.winText);
-      appendCell(row,record.hitCount,hitClass);
-      appendCell(row,record.hitNums,hitClass);
-      const bonusIncluded = bonus != null && Number.isInteger(bonus) && (record.ranks15 || []).includes(bonus);
-      appendCell(row,bonus!=null?String(bonus).padStart(2,"0")+(bonusIncluded?" (포함)":""):"-",bonusIncluded?"bonus-rank":"");
-      if(showRanks)for(let i=0;i<15;i++){
-        const n=record.ranks15?.[i];
+      appendCell(row,stats.hitText,hitClass);
+      appendCell(row,stats.hitNumsText,hitClass);
+      const bonusIncluded = bonus != null && Number.isInteger(bonus) && stats.numbers.includes(bonus);
+      appendCell(row,bonus!=null?String(bonus).padStart(2,"0")+(bonusIncluded?" (포함)":stats.numbers.length<rankWidth?" (자료 부족)":""):"-",bonusIncluded?"bonus-rank":"");
+      const known=stats.known,positions=[...winSet].map(n=>known.indexOf(n)+1);
+      if(!exclude)appendCell(row,positions.length!==6||!known.length?"자료 부족":positions.every(p=>p>0)?Math.max(...positions)+"위":known.length<45?">"+known.length+"위":"자료 부족");
+      if(showFruitPatterns)appendFruitPattern(row,record);
+      if(showRanks)for(let i=0;i<rankWidth;i++){
+        const n=stats.numbers[i];
         if(n==null)appendCell(row,"-");
         else if(winSet.has(n))appendCell(row,String(n).padStart(2,"0"),"hit-rank");
         else if(n===bonus)appendCell(row,String(n).padStart(2,"0"),"bonus-rank").title="보너스 적중";
@@ -6916,8 +7133,11 @@ ${pastHtml}
     renderDetail();
   }
   function openFruitInfo(nextKind,automatic=false,initialName=null){
+    if(!dialog.open)popupRank=rankLimitFor();
     if(!automatic)stopFruitAuto();
     kind=nextKind;
+    if(!automatic&&kind==="exclude")excludeViewMode="defer";
+    syncExcludeModePicker();
     title.textContent=kind==="exclude"?"제외수 과일 정보":"포함수 과일 정보";
     intro.textContent=kind==="exclude"?"제외 과일을 선택해 회차별 기록을 확인하세요.":"포함 과일을 선택해 회차별 기록을 확인하세요.";
     const names=fruitNamesFor(kind);
@@ -6930,12 +7150,17 @@ ${pastHtml}
       card.title=entry.detail;
       card.append(heading,category);card.addEventListener("click",()=>{stopFruitAuto();selectFruit(name);setFruitMobileView("records");});items.append(card);
     });
-    if(!automatic)showRanks=false;
+    if(!automatic){showRanks=false;showFruitPatterns=false;}
     setFruitMobileView("pick");
     selectFruit(initialName||names[0]||null);
     if(!dialog.open)dialog.showModal();
   }
+  for(const [btn,mode] of [[modeDeferButton,"defer"],[modeRemoveButton,"remove"]]){
+    btn.addEventListener("click",()=>{stopFruitAuto();excludeViewMode=mode;tableWrap.scrollLeft=0;tableWrap.scrollTop=0;renderDetail();});
+  }
   toggle.addEventListener("click",()=>{showRanks=!showRanks;tableWrap.scrollLeft=0;renderDetail();});
+  fruitPatternToggle.addEventListener("click",()=>{showFruitPatterns=!showFruitPatterns;tableWrap.scrollLeft=0;renderDetail();});
+  document.addEventListener("fruitrankchange",()=>{if(dialog.open)renderDetail();});
   document.getElementById("includeFruitInfoBtn").addEventListener("click",()=>openFruitInfo("include"));
   document.getElementById("excludeFruitInfoBtn").addEventListener("click",()=>openFruitInfo("exclude"));
   // Personal page: automatic fruit viewing is not bound.
@@ -6949,67 +7174,6 @@ ${pastHtml}
 })();
 </script>
 
-<script>
-(function bindFruitComboAnalysis(){
-  const $=id=>document.getElementById(id);
-  const dlg=$("fruitComboDialog"),roundList=$("fruitComboRoundList"),body=$("fruitComboRows");
-  const {prepareData,prepareExclusionData,bestInlineCombo}=fruitComboAnalysis;
-  let generation=0,previousSource=null,previousExclude=null,cache=new Map();
-  function buildRoundHistory(data,winningRows){
-    const map=new Map(),conflicts=new Set();
-    function add(r,nums,authoritative=false){
-      r=Number(r);const actual=[...new Set((nums||[]).filter(n=>Number.isInteger(n)&&n>=1&&n<=45))].sort((a,b)=>a-b);
-      if(!Number.isInteger(r)||r<=0||actual.length!==6)return;
-      const existing=map.get(r);
-      if(!existing)map.set(r,{r,actual,authoritative});
-      else if(existing.actual.join(",")!==actual.join(",")&&!existing.authoritative)conflicts.add(r);
-    }
-    for(const rec of winningRows||[])add(rec.roundNum,rec.nums?.slice(0,6),true);
-    for(const rec of data.rounds)add(rec.r,rec.actual);
-    for(const fruit of data.fruits)for(const [r,rec] of fruit.records||[])add(r,rec.actual);
-    add(data.latest,data.latestActual);
-    return [...map.values()].filter(x=>!conflicts.has(x.r)||x.authoritative).sort((a,b)=>b.r-a.r);
-  }
-  function cell(row,text){const td=document.createElement("td");td.textContent=text||"";row.append(td);return td;}
-  function numbers(parent,actual){
-    const list=document.createElement("div");list.className="combo-round-balls";
-    for(const n of actual){const chip=document.createElement("span");chip.textContent=String(n).padStart(2,"0");chip.style.background=getBallStyle(n).main;chip.className="combo-round-ball";list.append(chip);}
-    parent.append(list);
-  }
-  function line(parent,text,cls){const div=document.createElement("div");div.textContent=text;if(cls)div.className=cls;parent.append(div);}
-  function renderResult(tr,result){
-    const cells=tr.cells;
-    if(!result||result.noCover){cells[2].textContent=result?.noCover?"6개 포함 조합 없음":"자료 미완성";cells[3].textContent="—";return;}
-    cells[2].replaceChildren();
-    line(cells[2],result.includeNames.map(getFruitLabel).join(" + ")+" · 과일 "+result.total+"개","combo-fruit-line");
-    cells[3].textContent=result.count+"개";
-  }
-  $("fruitComboInfoBtn").addEventListener("click",()=>{
-    if(isRunning||autoQueue>0||autoPlanRunning||broadcastPreviewActive||pendingDropTimerId!==null)return;
-    const source=prepareData();
-    if(previousSource!==source||previousExclude!==EXCLUDE_STORE){cache=new Map();previousSource=source;previousExclude=EXCLUDE_STORE;}
-    const data=source,recMap=new Map(source.rounds.map(r=>[r.r,r]));
-    const history=buildRoundHistory(source,normalizeWinningStoreFromData2(WINNING_STORE).rounds||[]);
-    body.replaceChildren();const fragment=document.createDocumentFragment(),rows=[];
-    for(const item of history){const tr=document.createElement("tr");cell(tr,item.r+"회");const balls=cell(tr,"");numbers(balls,item.actual);cell(tr,"분석 대기");cell(tr,"");fragment.append(tr);rows.push(tr);}
-    body.append(fragment);dlg.showModal();roundList.scrollTop=0;
-    const token=++generation;let i=0;
-    function batch(){
-      if(token!==generation||!dlg.open)return;
-      const until=performance.now()+20;
-      do{if(i>=history.length)break;const item=history[i];
-        if(!cache.has(item.r))cache.set(item.r,bestInlineCombo(recMap.get(item.r),data));
-        renderResult(rows[i],cache.get(item.r));i++;
-      }while(performance.now()<until);
-      $("fruitComboRoundCount").textContent=i===history.length?history.length+"회":i+" / "+history.length+"회 분석 중";
-      if(i<history.length)requestAnimationFrame(batch);
-    }
-    batch();
-  });
-  $("closeFruitCombo").addEventListener("click",()=>dlg.close());
-  dlg.addEventListener("close",()=>{generation++;});
-})();
-</script>
 </body>
 
 </html>
