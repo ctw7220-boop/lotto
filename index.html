@@ -6351,8 +6351,11 @@ ${pastHtml}
       if(!scheduled)maintenanceRevealUntil=0;
       const brand=document.getElementById("xmasTreeTriggerSvg");
       if(brand){
-        brand.title=scheduled?"비밀번호 입력":"채널 메뉴";
-        brand.setAttribute("aria-haspopup","dialog");
+        // On a maintenance page already unlocked in this visit, the title is inert.
+        const revealed=scheduled&&!closed;
+        brand.title=closed?"비밀번호 입력":revealed?"넘버랩 1000":"채널 메뉴";
+        if(revealed){brand.removeAttribute("aria-haspopup");brand.setAttribute("aria-disabled","true");}
+        else{brand.setAttribute("aria-haspopup","dialog");brand.removeAttribute("aria-disabled");}
         brand.removeAttribute("aria-expanded");
       }
       const gameTabBtn = document.getElementById("topGameTabBtn"); if (gameTabBtn) { gameTabBtn.classList.toggle("locked-tab", closed); gameTabBtn.textContent = closed ? "⏳ 게임 (준비중)" : "🎮 게임"; }
@@ -6437,7 +6440,7 @@ ${pastHtml}
       const triggerSvg = document.getElementById("xmasTreeTriggerSvg"); const modal = document.getElementById("xmasPinModal"); const closeBtn = document.getElementById("closePinModalBtn"); const submitBtn = document.getElementById("submitPinBtn"); const feedbackEl = document.getElementById("pinFeedbackMsg"); const subEl = document.getElementById("pinModalSub"); const boxes = [document.getElementById("pinBox0"), document.getElementById("pinBox1"), document.getElementById("pinBox2"), document.getElementById("pinBox3")
       ]; if (!triggerSvg || !modal || boxes.some(b => !b)) return; const clearBoxes = (keepError = false) => {
         boxes.forEach(b => { b.value = ""; if (!keepError) b.classList.remove("error"); }); if (!keepError && feedbackEl) { feedbackEl.textContent = ""; feedbackEl.classList.remove("ok"); }
-      }; const openModal = () => { clearBoxes(false); if (subEl) subEl.textContent = "비밀번호 4자리를 입력하세요."; modal.classList.add("open"); setTimeout(() => boxes[0].focus(), 40); }; const closeModal = () => { modal.classList.remove("open"); clearBoxes(false); }; const verifyPin = () => {
+      }; const openModal = () => { const now=Date.now(); if(isScheduledGameClosedWindow(now)&&!isGameTabClosedWindow(now))return; clearBoxes(false); if (subEl) subEl.textContent = "비밀번호 4자리를 입력하세요."; modal.classList.add("open"); setTimeout(() => boxes[0].focus(), 40); }; const closeModal = () => { modal.classList.remove("open"); clearBoxes(false); }; const verifyPin = () => {
         const entered = boxes.map(b => b.value).join(""); if (entered.length < 4) {
           if (feedbackEl) { feedbackEl.textContent = "4자리 숫자를 모두 입력해 주세요."; feedbackEl.classList.remove("ok"); }
           const firstEmpty = boxes.find(b => !b.value); if (firstEmpty) firstEmpty.focus(); return;
