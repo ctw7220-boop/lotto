@@ -2666,14 +2666,6 @@ body.live-mode .live-results-heading span {
 }
 
 /* Independent lookup range in the fruit information dialog. */
-#fruitInfoRankPicker{display:flex;flex:0 0 auto;align-items:center;flex-wrap:wrap;gap:6px;padding:5px 0;min-width:0;}
-#fruitInfoRankPicker[hidden]{display:none!important;}
-#fruitInfoRankPicker .lookup-rank-label{font-size:.78rem;font-weight:750;color:var(--lt-text,#ddd);white-space:nowrap;}
-#fruitInfoRankPicker .lookup-rank-buttons{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;flex:1 1 360px;max-width:620px;}
-#fruitInfoRankPicker .lookup-rank-btn{min-width:0;min-height:32px;padding:4px;border:1px solid var(--lt-border,#666);border-radius:5px;background:#181818;color:#c9c9c9;font-size:.78rem;font-weight:750;white-space:nowrap;cursor:pointer;}
-#fruitInfoRankPicker .lookup-rank-btn[aria-pressed="true"]{background:var(--lt-accent,#c6a36f)!important;color:#111!important;border-color:#dfc48d!important;box-shadow:inset 0 0 0 1px #dfc48d!important;}
-#fruitInfoRankPicker .lookup-rank-btn:disabled{opacity:.45;cursor:not-allowed;}
-@media(max-width:720px){#fruitInfoRankPicker{gap:4px;padding:0;}#fruitInfoRankPicker .lookup-rank-buttons{flex-basis:100%;max-width:none;gap:3px;}#fruitInfoRankPicker .lookup-rank-btn{min-height:34px;font-size:.75rem;padding:3px 1px;}}
 </style>
 
 <style>
@@ -3494,10 +3486,6 @@ html[data-live-theme] body.live-mode :is(button,select,textarea,input[type=numbe
 }
 html[data-live-theme] body.live-mode :is(#startBtn,#startSelectedSeriesBtn,#stopGameBtn,#autoPlanStart){border-style:solid!important;border-width:1px!important;}
 html[data-live-theme] body.live-mode #liveResultsColumn .broadcast-history-card.active-inspect{border-color:var(--lt-accent)!important;}
-html[data-live-theme] body.live-mode #liveAirControls #gustToggle{min-height:29px;padding:4px 10px;font-size:.78rem;border:1px solid var(--lt-outline)!important;border-radius:7px;cursor:pointer;}
-html[data-live-theme] body.live-mode #liveAirControls #gustToggle[aria-pressed=true]{background:var(--lt-accent)!important;color:#14262c!important;border-color:var(--lt-accent)!important;font-weight:800;}
-html[data-live-theme] body.live-mode #liveAirControls #gustToggle:disabled{cursor:not-allowed;}
-.gust-setting-row{display:flex;justify-content:flex-start;align-items:center;gap:6px;padding:3px 0 0;}
 @media(max-width:760px){
  html[data-live-theme] body.live-mode #gameWorkspace.live-three-column[data-broadcast-view=all] > #liveResultsColumn{height:auto;}
  html[data-live-theme] body.live-mode #gameWorkspace.live-three-column[data-broadcast-view=all] #liveResultsColumn > .result-box{flex:0 0 auto;}
@@ -3745,20 +3733,10 @@ body.personal-maintenance-locked #gameClosedNotice > div:last-child{display:none
 @media(max-width:600px){body.personal-maintenance-locked #gameClosedNotice{padding:32px 14px;}}
 </style>
 <style>
-#fruitRankSettings select{background:#171717;color:#ddd;border:1px solid #6b6b6b;border-radius:5px;padding:5px;font:inherit;font-size:.78rem;}
-#fruitRankSettings select:disabled{opacity:.62;}
 #fruitInfoDialog .with-ranks table{width:max-content;min-width:100%;}
 #fruitInfoDialog .with-ranks th,#fruitInfoDialog .with-ranks td{white-space:nowrap;min-width:30px;}
 </style>
 <style>
-#fruitRankSettings{display:grid;gap:5px;margin:7px 0 9px;padding:7px;border:1px solid var(--lt-border,#555);border-radius:7px;background:rgba(255,255,255,.025)}
-#fruitRankSettings .rank-range-heading{display:flex;align-items:center;justify-content:space-between;gap:5px;font-size:.77rem;color:var(--lt-text,#ddd)}
-#fruitRankCurrent{font-weight:800;color:var(--lt-accent,#dbc08a);white-space:nowrap}
-#fruitRankSettings .rank-range-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
-#fruitRankSettings .rank-range-btn{display:block;width:100%;min-width:0;min-height:30px;border:1px solid #666;border-radius:5px;padding:4px 2px;background:#181818;color:#c9c9c9;font-size:.74rem;font-weight:700;white-space:nowrap;cursor:pointer}
-#fruitRankSettings .rank-range-btn[data-rank="45"]{grid-column:span 2}
-#fruitRankSettings .rank-range-btn.active,#fruitRankSettings .rank-range-btn[aria-pressed="true"]{background:var(--lt-accent,#c6a36f)!important;color:#111!important;border-color:#dfc48d!important;box-shadow:inset 0 0 0 1px #dfc48d!important}
-#fruitRankSettings .rank-range-btn:disabled:not(.active){opacity:.45;cursor:not-allowed}
 #fruitRankHint{line-height:1.2;font-size:.68rem;color:var(--lt-muted,#a4aab0)}
 </style>
 <style>
@@ -3766,7 +3744,6 @@ table.round-table td.rank-info-ex-good,#fruitInfoDialog #fruitInfoTable td.rank-
 table.round-table td.rank-info-ex-warn,#fruitInfoDialog #fruitInfoTable td.rank-info-ex-warn{color:#f1c5a5!important;background:#482b23!important;font-weight:700}
 </style>
 <style>
-body.live-mode #recSheetPanel.is-collapsed .fruit-rank-note{display:none}
 body.live-mode #recCandidatesList{max-height:340px!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain}
 body.live-mode #recCandidatesList .rec-cand-item:nth-child(n+6){display:flex!important}
 body.live-mode #recCandidatesList .rec-cand-item{min-height:54px!important;padding:8px!important;text-align:left;font-family:inherit;color:inherit;cursor:pointer}
@@ -3814,6 +3791,34 @@ body.live-mode #recSheetPanel > .rec-panel-heading #recFoldToggle{justify-self:e
 @media(max-width:480px){
  body.live-mode #recSheetPanel > .rec-panel-heading #recRecentRoundsSel{min-height:34px;}
 }
+</style>
+<style>
+/* Keep the latest result compact and legible in both fruit dialogs. */
+#fruitInfoDialog #fruitInfoItems .fruit-info-latest{display:block;font-size:clamp(.72rem,.9vw,.94rem);font-weight:800;line-height:1.2;color:var(--lt-accent,#c6a36f);white-space:normal;overflow-wrap:anywhere;}
+#fruitInfoDialog #fruitInfoItems .fruit-info-item.selected .fruit-info-latest{color:var(--lt-include-ink,#203a2d)!important;}
+#fruitInfoDialog #fruitInfoItems .fruit-info-item{gap:3px;}
+#recSheetPanel .rec-cand-balance{font-size:.78rem;font-weight:800;line-height:1.3;white-space:normal;}
+#recFoldedSummary .rec-cand-balance{margin-top:3px;}
+@media(max-width:760px){#fruitInfoDialog #fruitInfoItems .fruit-info-latest{font-size:.72rem;line-height:1.1;}#fruitInfoDialog #fruitInfoItems .fruit-info-item{gap:2px;}}
+</style>
+<style>
+body.live-mode #liveOptionsColumn .fruit-info-actions{grid-template-columns:minmax(0,1fr)!important;}
+#fruitInfoDialog .fruit-info-title-tabs{display:flex;align-items:center;gap:12px;min-width:0;flex-wrap:wrap;}
+#fruitInfoDialog .fruit-info-tabs{display:flex;align-items:center;gap:5px;}
+#fruitInfoDialog .fruit-info-tabs button{min-width:68px;min-height:40px;padding:0 10px;white-space:nowrap;font-size:.86rem;}
+html[data-live-theme] body.live-mode #fruitInfoDialog [role="tab"][aria-selected="true"]{background:var(--lt-choice-fill)!important;color:var(--lt-choice-ink)!important;border-color:var(--lt-choice-ink)!important;box-shadow:inset 0 0 0 1px var(--lt-choice-ink)!important;font-weight:850!important;}
+#fruitInfoDialog [role="tab"][aria-selected="true"]{background:#173b43;color:#b6efcd;border-color:#70d6a2;font-weight:800;}
+#fruitAutoFold[hidden],#fruitAutoControls[hidden]{display:none!important;}
+@media(max-width:760px){#fruitInfoDialog .fruit-info-dialog-header{flex-wrap:wrap;gap:6px;}#fruitInfoDialog .fruit-info-title-tabs{gap:7px;flex:1 1 auto;}#fruitInfoDialog .fruit-info-tabs button{min-width:60px;min-height:38px;padding:0 6px;font-size:.78rem;}}
+</style>
+<style>
+body.live-mode #liveAirControls .live-air-setting-group .series-step-heading,.series-step-heading{display:flex!important;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;white-space:normal}
+.series-step-label{margin-left:auto;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;font-size:.72rem;color:var(--lt-text,#ccc)}
+#seriesStepInput{width:84px;min-width:0;box-sizing:border-box;min-height:30px;border:1px solid var(--lt-border,#777);border-radius:5px;background:#171717;color:var(--lt-text,#ddd);text-align:center;font:inherit;font-weight:750;padding:3px 4px}
+#seriesStepInput[aria-invalid="true"]{border-color:#e28a78!important}
+@media(max-width:760px){#seriesStepInput{min-height:36px;font-size:1rem;}}
+</style>
+<style>
 </style>
 </head>
 
@@ -3893,15 +3898,9 @@ body.live-mode #recSheetPanel > .rec-panel-heading #recFoldToggle{justify-self:e
         <div id="autoPlanStatus" role="status">설정 파일을 선택하세요</div>
       </div>
       <div class="fruit-info-actions" aria-label="과일 정보">
-        <button type="button" id="includeFruitInfoBtn" class="btn btn-secondary" aria-haspopup="dialog" title="포함수 과일 정보" aria-label="포함수 과일 정보">포함수 정보</button>
-        <button type="button" id="excludeFruitInfoBtn" class="btn btn-secondary" aria-haspopup="dialog" title="제외수 과일 정보" aria-label="제외수 과일 정보">제외수 정보</button>
-        <button type="button" id="autoFruitInfoBtn" hidden class="btn btn-secondary" aria-haspopup="dialog" title="포함수부터 제외수까지 순서대로 자동 보기" aria-label="과일정보 자동 보기">자동 보기</button>
+        <button type="button" id="fruitInfoOpenBtn" class="btn btn-secondary" aria-haspopup="dialog" title="포함수·제외수 과일 정보" aria-label="과일정보">과일정보</button>
       </div>
-      <div id="fruitRankSettings" class="rank-range-settings">
-        <div class="rank-range-heading"><strong>포함수 순위 범위</strong><span id="fruitRankCurrent">TOP 25</span></div>
-        <div class="rank-range-grid" role="group" aria-label="모든 포함수 과일에 적용할 순위 범위"><button type="button" class="rank-range-btn" data-rank="15" aria-pressed="false">15개</button><button type="button" class="rank-range-btn" data-rank="20" aria-pressed="false" disabled>20개</button><button type="button" class="rank-range-btn active" data-rank="25" aria-pressed="true" disabled>25개</button><button type="button" class="rank-range-btn" data-rank="30" aria-pressed="false" disabled>30개</button><button type="button" class="rank-range-btn" data-rank="35" aria-pressed="false" disabled>35개</button><button type="button" class="rank-range-btn" data-rank="40" aria-pressed="false" disabled>40개</button><button type="button" class="rank-range-btn" data-rank="45" aria-pressed="false" disabled>전체 45</button></div>
-        <small id="fruitRankHint" aria-live="polite">순위 데이터 확인 중</small>
-      </div>
+      <small id="fruitRankHint" aria-live="polite" hidden></small>
       <div class="rec-sheet-panel" id="recSheetPanel">
         <div class="rec-panel-heading">
           <strong class="combo-choice-heading">과일 선택</strong>
@@ -3911,7 +3910,6 @@ body.live-mode #recSheetPanel > .rec-panel-heading #recFoldToggle{justify-self:e
           <button type="button" class="rec-fold-toggle" id="recFoldToggle" aria-expanded="true" title="과일 목록 접기" aria-label="과일 목록 접기">접기</button>
         </div>
 
-        <small class="fruit-rank-note">과거 당첨번호 포함률 · 제외수 적용 전 기준</small>
         <div class="rec-candidates-list" id="recCandidatesList"></div>
         <div class="rec-folded-summary" id="recFoldedSummary" hidden></div>
       </div>
@@ -3923,11 +3921,11 @@ body.live-mode #recSheetPanel > .rec-panel-heading #recFoldToggle{justify-self:e
       <div class="section-title"><span>포함수 과일</span><input type="checkbox" id="multiSheetCheck" hidden disabled></div>
       <div class="sheet-grid" id="sheetGrid"></div>
 
-      <div class="section-title" style="margin-top:12px;"><span>낙하 순서 지연 · TOP 10</span><span
+      <div class="section-title" style="margin-top:12px;"><span>혼합 지연 (연출) · TOP 10</span><span
           style="font-size:0.69rem; color:#fde047;" id="excludeDeferBadge">선택 0개</span></div>
       <div id="excludeDeferReference" class="exclude-reference" aria-live="polite"></div><div class="exclude-sheet-grid" id="excludeSheetGrid"></div>
       <div class="exclude-hint" id="excludeDeferSummary">
-        제외수 과일을 선택하면 해당 과일에 포함된 번호일수록 낙하 순서가 뒤로 밀립니다.
+        선택한 과일에 포함된 공의 혼합 연출만 느려집니다. 번호 선정에는 영향이 없습니다.
       </div>
       <div class="section-title" style="margin-top:12px;"><span>번호 실제 제외 · TOP 3</span><span
           style="font-size:0.69rem; color:#fca5a5;" id="excludeRemoveBadge">선택 0개</span></div>
@@ -3997,7 +3995,7 @@ body.live-mode #recSheetPanel > .rec-panel-heading #recFoldToggle{justify-self:e
     <div class="card board-wrap">
       <div id="hiddenScreenNotice"
         style="display:none; width:100%; padding:14px 16px; border-radius:12px; background:rgba(15,23,42,0.85); border:1px dashed rgba(250,204,21,0.45); color:#fef08a; font-size:0.82rem; align-items:center; justify-content:space-between; gap:10px;">
-        <span>⚡ <strong>게임 화면 숨김 모드</strong> — 화면 렌더링을 끄고 최대 속도(24x)로 실제 게임을 진행합니다.</span><button type="button"
+        <span>⚡ <strong>게임 화면 숨김 모드</strong> — <span id="hiddenScreenModeDescription">번호를 즉시 추첨합니다.</span></span><button type="button"
           class="btn btn-ghost" id="showGameScreenBtn" style="padding:5px 10px; font-size:0.74rem;">게임 화면 다시 보기</button>
       </div><canvas id="board" width="790" height="660"></canvas>
       <div id="inGameScreenControls"
@@ -4014,13 +4012,12 @@ body.live-mode #recSheetPanel > .rec-panel-heading #recFoldToggle{justify-self:e
           </div><span id="gameSpeedHint" style="font-size:0.7rem; color:#94a3b8;">기본 속도</span>
         </div>
         <div class="row-actions" style="margin-top:6px; align-items:center; justify-content:space-between;"><label
-            id="hideGameScreenLabel" title="게임 화면을 숨기면 최대 속도로 진행됩니다."
+            id="hideGameScreenLabel" title="게임 화면을 숨기면 즉시 추첨합니다."
             style="font-size:0.76rem; color:#fde047; display:inline-flex; align-items:center; gap:6px; cursor:pointer; user-select:none;"><input
               type="checkbox" id="hideGameScreenChk"
               style="accent-color:#facc15; width:15px; height:15px; cursor:pointer;" /><span>게임 화면 숨기기</span></label><span id="instantModeBadge" style="font-size:0.69rem; color:#94a3b8;">화면 표시 중</span>
         </div>
-        <div class="section-title" style="margin-top:12px;"><span>선택 연속게임 설정</span><span
-            style="font-size:0.69rem; color:#86efac;">현재 과일/번호로 원하는 횟수 연속 추첨</span></div>
+        <div class="section-title series-step-heading" style="margin-top:12px;"><span>선택 연속게임 설정</span><label class="series-step-label" for="seriesStepInput">증감 단위 <select id="seriesStepInput" aria-label="연속게임 증감 단위" title="한 번에 증가 또는 감소할 횟수"><option value="5" selected>5</option><option value="10">10</option><option value="50">50</option><option value="100">100</option><option value="500">500</option><option value="1000">1000</option></select>회</label></div>
         <div class="row-actions" style="margin-top:4px; align-items:center;">
           <div style="font-size:0.78rem; color:#e2e8f0; display:inline-flex; align-items:center; gap:6px;"><span>연속
               횟수:</span>
@@ -4159,16 +4156,17 @@ body.live-mode #recSheetPanel > .rec-panel-heading #recFoldToggle{justify-self:e
   </div>
 <dialog id="fruitInfoDialog" aria-labelledby="fruitInfoTitle">
     <div class="fruit-info-dialog-header">
-      <strong id="fruitInfoTitle"></strong>
+      <div class="fruit-info-title-tabs">
+        <strong id="fruitInfoTitle">과일정보</strong>
+        <div class="fruit-info-tabs" role="tablist" aria-label="과일정보 분류">
+          <button type="button" id="fruitInfoIncludeTab" class="btn btn-secondary" role="tab" aria-selected="true" aria-controls="fruitInfoPanel">포함수</button>
+          <button type="button" id="fruitInfoExcludeTab" class="btn btn-secondary" role="tab" aria-selected="false" aria-controls="fruitInfoPanel" tabindex="-1">제외수</button>
+        </div>
+      </div>
       <div class="fruit-info-header-actions"><button type="button" id="fruitAutoFold" class="btn btn-secondary" hidden title="자동 보기 설정 펼치기" aria-label="자동 보기 설정 펼치기" aria-expanded="false" aria-controls="fruitAutoControls">펼치기</button><button type="button" id="closeFruitInfoBtn" class="btn btn-secondary" autofocus>닫기</button></div>
     </div>
-    <p id="fruitInfoIntro"></p>
-    <div id="fruitInfoRankPicker" role="group" aria-label="과일정보 조회 전용 포함수 순위 범위" hidden>
-      <span class="lookup-rank-label">조회 범위 (게임 설정 유지)</span>
-      <div class="lookup-rank-buttons"><button type="button" class="lookup-rank-btn" data-rank="15" aria-pressed="false">15개</button><button type="button" class="lookup-rank-btn" data-rank="20" aria-pressed="false">20개</button><button type="button" class="lookup-rank-btn" data-rank="25" aria-pressed="false">25개</button><button type="button" class="lookup-rank-btn" data-rank="30" aria-pressed="false">30개</button><button type="button" class="lookup-rank-btn" data-rank="35" aria-pressed="false">35개</button><button type="button" class="lookup-rank-btn" data-rank="40" aria-pressed="false">40개</button><button type="button" class="lookup-rank-btn" data-rank="45" aria-pressed="false">45개</button></div>
-    </div>
     <div id="fruitExcludeModePicker" class="fruit-exclude-mode-picker" role="group" aria-label="제외수 적용 기준" hidden>
-      <button type="button" id="fruitModeDefer" class="btn btn-secondary" aria-pressed="true">낙하 지연 TOP 10</button>
+      <button type="button" id="fruitModeDefer" class="btn btn-secondary" aria-pressed="true">혼합 지연 (연출) TOP 10</button>
       <button type="button" id="fruitModeRemove" class="btn btn-secondary" aria-pressed="false">실제 제외 TOP 3</button>
     </div>
     <div id="fruitAutoControls" hidden>
@@ -4181,11 +4179,11 @@ body.live-mode #recSheetPanel > .rec-panel-heading #recFoldToggle{justify-self:e
       <button type="button" class="btn btn-secondary" id="fruitMobilePick" aria-pressed="true">과일 선택</button>
       <button type="button" class="btn btn-secondary" id="fruitMobileRecords" aria-pressed="false">회차별 기록</button>
     </nav>
-    <div class="fruit-info-layout">
+    <div class="fruit-info-layout" id="fruitInfoPanel" role="tabpanel" aria-labelledby="fruitInfoIncludeTab">
       <nav id="fruitInfoItems" aria-label="과일 선택"></nav>
       <section id="fruitInfoDetail" aria-label="선택한 과일의 회차별 기록">
         <div class="fruit-info-table-toolbar">
-          <div class="fruit-info-detail-label"><strong id="fruitInfoDetailTitle"></strong><span id="fruitInfoDescription" class="fruit-info-description"></span><span id="fruitInfoRange"></span></div>
+          <div class="fruit-info-detail-label"><strong id="fruitInfoDetailTitle"></strong><span id="fruitInfoDescription" class="fruit-info-description"></span><span id="fruitInfoRange" hidden></span></div>
           <div class="fruit-record-toggles"><button type="button" id="fruitRankToggle" class="btn btn-secondary" aria-pressed="false">1~15위 보기</button><button type="button" id="fruitPatternToggle" class="btn btn-secondary" aria-pressed="false">패턴정보 보기</button></div>
         </div>
         <div id="fruitInfoTableWrap" class="round-table-wrap">
@@ -4296,6 +4294,15 @@ body.live-mode #recSheetPanel > .rec-panel-heading #recFoldToggle{justify-self:e
     const GAME_SPEED_OPTIONS = [0.6, 1.0, 1.5, 2.0, 3.0, 4.0]; let gameSpeedIndex = 2; let SLOW_SPEED_MULT = GAME_SPEED_OPTIONS[gameSpeedIndex]; const AUTO_TRACK_LEAD = true; const HEAVY_BLIZZARD = true; function getBallStyle(n) { if (n <= 10) return { main: "#facc15", light: "#fef9c3", dark: "#ca8a04" }; if (n <= 20) return { main: "#38bdf8", light: "#e0f2fe", dark: "#0284c7" }; if (n <= 30) return { main: "#f87171", light: "#fee2e2", dark: "#dc2626" }; if (n <= 40) return { main: "#cbd5e1", light: "#f8fafc", dark: "#64748b" }; return { main: "#4ade80", light: "#dcfce7", dark: "#16a34a" }; }
     const canvas = document.getElementById("board"); const ctx = canvas.getContext("2d"); const VIEW_W = canvas.width; const VIEW_H = canvas.height; const TRACK_LEFT = 26; const TRACK_RIGHT = 684; const TRACK_W = TRACK_RIGHT - TRACK_LEFT; const TRACK_CX = (TRACK_LEFT + TRACK_RIGHT) / 2; const WORLD_H = 8450; const FINISH_Y = 8355; const FINAL_LEFT_X = 252; const FINAL_RIGHT_X = 458; const FINAL_TOP_Y = 7270; const FINAL_BOT_Y = 8320; let INCLUDE_STORE = {}; let EXCLUDE_STORE = {}; let WINNING_STORE = null; let winningSearchQuery = ""; let selectedSheetIndices = [0]; let selectedExcludeSheetNames = []; let selectedExcludeRemoveSheetNames = []; let currentSheetName = SHEET_NAMES[0]; let candidateList = []; let balls = []; let walls = []; let pegs = []; let spinners = []; let ornaments = []; let gates = []; let snowflakes = []; let finishedBalls = []; let isRunning = false; let autoQueue = 0; let pendingDropTimerId = null;
     let broadcastSlipBatch = [];
+    let personalSeriesProgress=null;
+    function beginPersonalSeries(target){
+      personalSeriesProgress={target,initialPending:broadcastSlipBatch.length,pages:0};
+    }
+    function nextPersonalSlipPage(currentTotal){
+      if(!personalSeriesProgress){const page=Math.max(0,Math.ceil(currentTotal/5)-1);return {page,totalPages:Math.max(1,page+1),totalGames:currentTotal};}
+      const page=personalSeriesProgress.pages++;
+      return {page,totalPages:Math.max(page+1,Math.floor((personalSeriesProgress.target+personalSeriesProgress.initialPending)/5)),totalGames:personalSeriesProgress.target};
+    }
     let broadcastPreviewActive = false;
     // Personal preview waits for a save decision; no countdown timer.
     const DEFAULT_BROADCAST_PREVIEW_SECONDS = 10;
@@ -4309,37 +4316,7 @@ body.live-mode #recSheetPanel > .rec-panel-heading #recFoldToggle{justify-self:e
     function clearPendingDropTimer() {
       if (pendingDropTimerId !== null) { clearTimeout(pendingDropTimerId); pendingDropTimerId = null; }
     }
-    let releaseQueue = []; let releaseCooldown = 0; let rightReleaseCooldown = 0; const TUNNEL_LEFT = TRACK_LEFT + 28; const TUNNEL_RIGHT = TRACK_RIGHT - 28; const TUNNEL_TOP = -80; const TUNNEL_BOT = 0; const DROP_CHUTE_XS = [TRACK_CX-85,TRACK_CX+85]; const LEFT_RELEASE_INTERVAL=26; const RIGHT_RELEASE_INTERVAL=39; const DROP_CHUTE_HALF_W = 26; const DROP_CHUTE_BOT = 44; let historyRecords = []; let excludedHistoryRecords = []; let consecutiveRejectCount = 0; const MAX_CONSECUTIVE_REJECTS = 80; let simTime = 0; let cameraY = 0; let manualCameraOverride = false; let isDragging = false; let dragStartY = 0; let dragStartCamY = 0; let infoGroupMode = "include"; let infoSelectedSheetName = SHEET_NAMES[0]; function initSnowflakes() {
-      snowflakes = []; for (let i = 0; i < 280; i++) {
-        snowflakes.push({
-          x: TRACK_LEFT + Math.random() * TRACK_W, y: Math.random() * WORLD_H, r: 1.6 + Math.random() * 3.1, vx: -0.9 - Math.random() * 1.1, vy: 1.3 + Math.random() * 2.1, swayPhase: Math.random() * Math.PI * 2, alpha: 0.45 + Math.random() * 0.5
-        });
-      }
-    }
-    function addWall(x1, y1, x2, y2, thick = 8, color = "#86efac") { walls.push({ x1, y1, x2, y2, thick, color }); }
-    function buildWinterXmasCourse() {
-      walls = []; pegs = []; spinners = []; ornaments = []; gates = []; addWall(TRACK_LEFT, 20, TRACK_LEFT, WORLD_H - 20, 9, "#7dd3fc"); addWall(TRACK_RIGHT, 20, TRACK_RIGHT, WORLD_H - 20, 9, "#7dd3fc"); spinners.push({ x: 205, y: 215, len: 112, blades: 4, angle: 0.1, speed: 0.042 }, { x: TRACK_CX, y: 340, len: 120, blades: 4, angle: 0.5, speed: -0.036 }, { x: 505, y: 215, len: 112, blades: 4, angle: 0.9, speed: -0.042 }
-      ); addWall(110, 470, 300, 560, 8, "#bae6fd"); addWall(600, 470, 410, 560, 8, "#bae6fd"); for (let i = 0; i < 6; i++) { pegs.push({ x: 130 + i * 86, y: 690, r: 6.5, color: "#bae6fd" }); }
-      addWall(TRACK_LEFT, 830, 265, 935, 8, "#86efac"); addWall(TRACK_RIGHT, 830, 445, 935, 8, "#86efac"); spinners.push({ x: 195, y: 1135, len: 116, blades: 4, angle: 0.2, speed: 0.038 }, { x: TRACK_CX, y: 1275, len: 114, blades: 4, angle: 0.7, speed: 0.035 }, { x: 515, y: 1135, len: 116, blades: 4, angle: 1.0, speed: -0.038 }
-      ); for (let r = 0; r < 6; r++) {
-        const count = r % 2 === 0 ? 8 : 7; const margin = r % 2 === 0 ? 80 : 118; const span = TRACK_W - margin * 2; const py = 1490 + r * 72; for (let c = 0; c < count; c++) { const px = TRACK_LEFT + margin + (span * c) / (count - 1); pegs.push({ x: px, y: py, r: 6.5, color: "#e0f2fe" }); }
-      }
-      addWall(TRACK_LEFT, 2170, 145, 2275, 8, "#7dd3fc"); addWall(TRACK_RIGHT, 2170, 565, 2275, 8, "#7dd3fc"); gates.push({ x1: 145, y: 2275, width: 225, maxCloseRatio: 0.92, phase: 0, period: 190 }, { x1: 340, y: 2275, width: 225, maxCloseRatio: 0.92, phase: Math.PI * 0.65, period: 190 }
-      ); spinners.push({ x: TRACK_CX, y: 2570, len: 132, blades: 4, angle: 0.4, speed: 0.034 }); addWall(105, 2950, 325, 3045, 8, "#86efac"); addWall(605, 2950, 395, 3045, 8, "#86efac"); spinners.push({ x: 185, y: 3260, len: 110, blades: 4, angle: 0.3, speed: -0.04 }, { x: 525, y: 3260, len: 110, blades: 4, angle: 1.1, speed: 0.04 }
-      ); addWall(TRACK_LEFT, 3530, 275, 3635, 8, "#bae6fd"); addWall(TRACK_RIGHT, 3530, 435, 3635, 8, "#bae6fd"); for (let r = 0; r < 5; r++) {
-        const count = r % 2 === 0 ? 7 : 8; const margin = r % 2 === 0 ? 114 : 78; const span = TRACK_W - margin * 2; const py = 3860 + r * 72; for (let c = 0; c < count; c++) { const px = TRACK_LEFT + margin + (span * c) / (count - 1); pegs.push({ x: px, y: py, r: 6.5, color: "#fef9c3" }); }
-      }
-      spinners.push({ x: 170, y: 4430, len: 104, blades: 4, angle: 0.2, speed: 0.038 }, { x: 355, y: 4530, len: 122, blades: 4, angle: 0.8, speed: -0.034 }, { x: 540, y: 4430, len: 104, blades: 4, angle: 1.2, speed: 0.038 }
-      ); addWall(140, 4965, 250, 5035, 8, "#22c55e"); addWall(570, 4965, 460, 5035, 8, "#22c55e"); addWall(115, 5155, 235, 5225, 8, "#16a34a"); addWall(595, 5155, 475, 5225, 8, "#16a34a"); addWall(95, 5350, 220, 5420, 8, "#15803d"); addWall(615, 5350, 490, 5420, 8, "#15803d"); const treePegs = [[295, 5010], [415, 5010], [285, 5195], [355, 5185], [425, 5195], [275, 5390], [355, 5380], [435, 5390]
-      ]; treePegs.forEach(([px, py]) => pegs.push({ x: px, y: py, r: 6.5, color: "#fde047" })); const leftAndRightSnowDots = [[42, 4950, 6], [42, 5150, 6], [42, 5350, 6], [668, 4950, 6], [668, 5150, 6], [668, 5350, 6]
-      ]; leftAndRightSnowDots.forEach(([sx, sy, sr]) => { pegs.push({ x: sx, y: sy, r: sr, color: "#ffffff", isSnowDot: true }); }); spinners.push({ x: 215, y: 5625, len: 84, blades: 4, angle: 0.3, speed: 0.036 }, { x: 495, y: 5625, len: 84, blades: 4, angle: 1.1, speed: -0.036 }
-      ); ornaments.push({ x: 355, y: 4965, r: 11, color: "#ef4444" }, { x: 205, y: 5110, r: 11, color: "#facc15" }, { x: 505, y: 5110, r: 11, color: "#ef4444" }, { x: 355, y: 5290, r: 11, color: "#38bdf8" }
-      ); addWall(TRACK_LEFT, 5760, 275, 5865, 8, "#7dd3fc"); addWall(TRACK_RIGHT, 5760, 435, 5865, 8, "#7dd3fc"); spinners.push({ x: 205, y: 6130, len: 112, blades: 4, angle: 0.3, speed: -0.042 }, { x: 505, y: 6130, len: 112, blades: 4, angle: 1.0, speed: 0.042 }
-      ); for (let i = 0; i < 6; i++) { pegs.push({ x: 145 + i * 83, y: 6520, r: 7, color: "#e0f2fe" }); }
-      addWall(TRACK_LEFT, 6830, 265, 6935, 8, "#86efac"); addWall(TRACK_RIGHT, 6830, 445, 6935, 8, "#86efac"); addWall(TRACK_LEFT, 7040, FINAL_LEFT_X, 7270, 9, "#4ade80"); addWall(TRACK_RIGHT, 7040, FINAL_RIGHT_X, 7270, 9, "#4ade80"); addWall(FINAL_LEFT_X, FINAL_TOP_Y, FINAL_LEFT_X, FINAL_BOT_Y, 9, "#7dd3fc"); addWall(FINAL_RIGHT_X, FINAL_TOP_Y, FINAL_RIGHT_X, FINAL_BOT_Y, 9, "#7dd3fc"); spinners.push({ x: TRACK_CX, y: 7415, len: 88, blades: 4, angle: 0.2, speed: 0.054, isFinalRotor: true }, { x: TRACK_CX, y: 7615, len: 86, blades: 2, angle: 1.1, speed: -0.060, isFinalRotor: true }, { x: TRACK_CX, y: 7815, len: 88, blades: 4, angle: 0.6, speed: 0.058, isFinalRotor: true }, { x: TRACK_CX, y: 8015, len: 86, blades: 2, angle: 2.0, speed: -0.064, isFinalRotor: true }, { x: TRACK_CX, y: 8205, len: 88, blades: 4, angle: 0.9, speed: 0.062, isFinalRotor: true }
-      );
-    }
-    function getGateClosedWidth(g) { const osc = 0.5 * (1 - Math.cos((simTime / g.period) * Math.PI * 2 + g.phase)); const closeRatio = osc * (g.maxCloseRatio ?? 0.54); return g.width * closeRatio; }
+    let releaseQueue = []; let chuteReleaseCooldowns = Array(5).fill(0); const TUNNEL_LEFT = TRACK_LEFT + 28; const TUNNEL_RIGHT = TRACK_RIGHT - 28; const TUNNEL_TOP = -80; const TUNNEL_BOT = 0; const DROP_CHUTE_XS = Array.from({length:5},(_,i)=>TRACK_LEFT+TRACK_W*(i+.5)/5); const CHUTE_RELEASE_INTERVAL=26; const DROP_CHUTE_HALF_W = 26; const DROP_CHUTE_BOT = 44; let historyRecords = []; let excludedHistoryRecords = []; let consecutiveRejectCount = 0; const MAX_CONSECUTIVE_REJECTS = 80; let simTime = 0; let cameraY = 0; let manualCameraOverride = false; let isDragging = false; let dragStartY = 0; let dragStartCamY = 0; let infoGroupMode = "include"; let infoSelectedSheetName = SHEET_NAMES[0]; 
     function isMultiSheetMode() { return false; }
     let PARSED_INCLUDE_CACHE = new Map(); let PARSED_EXCLUDE_CACHE = new Map(); let EXCLUDE_NUM_SET_CACHE = new Map(); let WINNING_ROUND_MAP_CACHE = null; let HIST_PATTERN_INDEX_CACHE = null; let WINNING_WORKSPACE_CACHE = null; let infoVisibleCount = 30; let infoPaginationKey = ""; let winningVisibleCount = 30; const INFO_TABLE_HTML_CACHE = new Map(); function clearDataCaches() { PARSED_INCLUDE_CACHE.clear(); PARSED_EXCLUDE_CACHE.clear(); EXCLUDE_NUM_SET_CACHE.clear(); WINNING_ROUND_MAP_CACHE = null; HIST_PATTERN_INDEX_CACHE = null; WINNING_WORKSPACE_CACHE = null; INFO_TABLE_HTML_CACHE.clear(); }
     function getCachedParsedSheet(sourceObj, sheetName, isExcludeStore = false) {
@@ -4437,7 +4414,7 @@ body.live-mode #recSheetPanel > .rec-panel-heading #recFoldToggle{justify-self:e
       const validInputCount = nums.filter(n => Number.isInteger(n) && n >= 1 && n <= 45).length; const clean = []; for (const n of nums) {
         if (Number.isInteger(n) && n >= 1 && n <= 45 && !clean.includes(n)) { clean.push(n); }
       }
-      if (clean.length <= 6) { alert("1~45 사이의 서로 다른 번호를 6개 초과(최소 7개 이상) 입력해 주세요."); return false; }
+      if (clean.length !== DEFAULT_FRUIT_RANK) { alert("1~45 사이의 서로 다른 후보 번호를 정확히 15개 입력해 주세요."); return false; }
       selectedRecommendedComboIdx = -1; renderRecommendedCandidatesList(currentRecommendedCombos);
       const removedCount = Math.max(0, validInputCount - clean.length); candidateList = clean; renderExcludeSheetSelector(); const activeNums = getFilteredCandidateNumbers(clean); const hardRemovedCnt = Math.max(0, clean.length - activeNums.length); document.getElementById("numInput").value = activeNums.join(", "); renderSlipPreview([]); if (!isRunning) { setupBalls(false); renderEmptySlots(); }
       const parts = []; if (removedCount > 0) parts.push(`중복 ${removedCount}개 제거`); if (hardRemovedCnt > 0) parts.push(`제외수 ${hardRemovedCnt}개 제외`); parts.push(`총 ${activeNums.length}개 번호 장전됨`); document.getElementById("statusText").textContent = parts.join(" · "); return true;
@@ -4447,8 +4424,8 @@ body.live-mode #recSheetPanel > .rec-panel-heading #recFoldToggle{justify-self:e
       const parsed = extractNumbersFromTextOrVal(rawText); const unique = []; for (const n of parsed) {
         if (Number.isInteger(n) && n >= 1 && n <= 45 && !unique.includes(n)) { unique.push(n); }
       }
-      if (unique.length <= 6) {
-        if (showAlertIfInvalid) { alert("1~45 사이의 서로 다른 번호를 6개 초과(최소 7개 이상) 입력해 주세요."); }
+      if (unique.length !== DEFAULT_FRUIT_RANK) {
+        if (showAlertIfInvalid) { alert("1~45 사이의 서로 다른 후보 번호를 정확히 15개 입력해 주세요."); }
         return false;
       }
       selectedRecommendedComboIdx = -1; renderRecommendedCandidatesList(currentRecommendedCombos);
@@ -4534,7 +4511,7 @@ body.live-mode #recSheetPanel > .rec-panel-heading #recFoldToggle{justify-self:e
       }
       const activeNums = getFilteredCandidateNumbers(candidateList); if (badge) { badge.textContent = `선택 ${selectedExcludeSheetNames.length}개`; }
       if (summary) {
-        if (!selectedExcludeSheetNames.length) { summary.textContent = "제외수 과일을 선택하면 해당 과일에 포함된 번호일수록 낙하 순서가 뒤로 밀립니다."; } else { const deferredNums = activeNums.filter(n => getExcludeDeferScore(n) > 0); summary.textContent = `지연 적용 중 (${selectedExcludeSheetNames.length}개 과일) · 대상 번호 ${deferredNums.length}개 뒤로 배치`; }
+        if (!selectedExcludeSheetNames.length) { summary.textContent = "선택한 과일에 포함된 공의 혼합 연출만 느려집니다. 번호 선정에는 영향이 없습니다."; } else { const deferredNums = activeNums.filter(n => getExcludeDeferScore(n) > 0); summary.textContent = `지연 적용 중 (${selectedExcludeSheetNames.length}개 과일) · 대상 번호 ${deferredNums.length}개 (화면 연출만)`; }
       }
       if (removeGrid) {
         removeGrid.innerHTML = ""; excludeSheets.forEach(sheetName => {
@@ -4554,15 +4531,233 @@ body.live-mode #recSheetPanel > .rec-panel-heading #recFoldToggle{justify-self:e
       }
       refreshExcludeReferences();
     }
+    // Game 2: weighted historical combination selection; chamber animation never decides a result.
+    const selectedGameMode=2; let drumState=null;
+    const DRUM_MIX_TICKS=150,DRUM_DRAW_TICKS=88;
+    function drumRandomIndex(max){
+      if(!Number.isInteger(max)||max<1)throw new RangeError("잘못된 후보 수");
+      if(globalThis.crypto?.getRandomValues){
+        const buf=new Uint32Array(1),limit=4294967296-(4294967296%max);
+        do{crypto.getRandomValues(buf);}while(buf[0]>=limit);
+        return buf[0]%max;
+      }
+      return Math.floor(Math.random()*max);
+    }
+    // Game 2: historical association + rank + pattern score, not a winning probability.
+    // The cache is intentionally bounded to the current configuration.
+    let drumComboCache=null;
+    const DRUM_SCORE_WEIGHTS=Object.freeze({rank:.25,pair:.25,triple:.15,pattern:.25,zone:.10});
+    function drumZoneScore(nums){
+      const counts=[0,0,0,0,0];
+      for(const n of nums)counts[Math.floor((n-1)/10)]++;
+      return counts.reduce((p,k,i)=>p*nCr(i===4?5:10,k),1)/225000;
+    }
+    function drumAssociationTables(draws){
+      const pair=new Map(),triple=new Map();
+      const add=(map,key)=>map.set(key,(map.get(key)||0)+1);
+      for(const draw of draws){
+        const a=[...new Set(draw.nums)].sort((x,y)=>x-y);
+        if(a.length!==6||a.some(n=>!Number.isInteger(n)||n<1||n>45))continue;
+        for(let i=0;i<6;i++)for(let j=i+1;j<6;j++){
+          add(pair,a[i]*46+a[j]);
+          for(let k=j+1;k<6;k++)add(triple,(a[i]*46+a[j])*46+a[k]);
+        }
+      }
+      return {pair,triple};
+    }
+    function drumSmoothedAssociation(hits,total,expected,priorRounds){
+      // Shrink rare observations toward neutral rather than treating zeros as impossible.
+      const ratio=(hits+priorRounds*expected)/((total+priorRounds)*expected);
+      return .5+.5*Math.tanh(Math.log(ratio));
+    }
+    function buildDrumComboTable(pool){
+      const idx=getHistoricalPatternIndexCache();
+      const ordered=[...pool].sort((a,b)=>a.num-b.num);
+      const rankMap=new Map(candidateList.map((n,i)=>[n,i+1]));
+      const key=ordered.map(b=>b.num+":"+rankMap.get(b.num)).join(",")+"|"+currentSheetName;
+      if(drumComboCache?.idx===idx&&drumComboCache.key===key)return drumComboCache;
+      const draws=idx.allDraws, total=draws.length;
+      const {pair,triple}=drumAssociationTables(draws);
+      const pairP=(6/45)*(5/44),tripleP=pairP*(4/43);
+      const rankScore=new Map(ordered.map(b=>[b.num,Math.max(0,Math.min(1,(15-(rankMap.get(b.num)||15))/14))]));
+      const combos=[],chosen=[];
+      function scoreCurrent(){
+        const nums=chosen.map(b=>b.num);
+        const stats=analyzeLottoNumbers(nums),pat=evaluatePatternProbability(nums,stats,idx);
+        let pairScore=0,tripleScore=0;
+        for(let i=0;i<6;i++)for(let j=i+1;j<6;j++){
+          pairScore+=drumSmoothedAssociation(pair.get(nums[i]*46+nums[j])||0,total,pairP,200);
+          for(let k=j+1;k<6;k++)tripleScore+=drumSmoothedAssociation(triple.get((nums[i]*46+nums[j])*46+nums[k])||0,total,tripleP,500);
+        }
+        const w=DRUM_SCORE_WEIGHTS;
+        const rank=nums.reduce((s,n)=>s+rankScore.get(n),0)/6;
+        const score=w.rank*rank+w.pair*(pairScore/15)+w.triple*(tripleScore/20)+w.pattern*(pat.combinedPatternPct/100)+w.zone*drumZoneScore(nums);
+        combos.push({nums,score});
+      }
+      function walk(start){
+        if(chosen.length===6){scoreCurrent();return;}
+        for(let i=start;i<=ordered.length-(6-chosen.length);i++){
+          chosen.push(ordered[i]);walk(i+1);chosen.pop();
+        }
+      }
+      walk(0);
+      if(!combos.length)throw new Error("추첨 후보 부족");
+      // All combinations retain nonzero weight; the upper scores are strongly favoured.
+      let min=Infinity,max=-Infinity;
+      for(const c of combos){min=Math.min(min,c.score);max=Math.max(max,c.score);}
+      let totalWeight=0;
+      for(const c of combos){
+        const relative=max-min>1e-12?(c.score-min)/(max-min):0;
+        c.weight=Math.exp(4*relative);totalWeight+=c.weight;c.cumulative=totalWeight;
+      }
+      return drumComboCache={idx,key,combos,totalWeight,historyRounds:total};
+    }
+    function sampleDrumBalls(pool,count=6){
+      if(count!==6||pool.length<6||pool.length>15||new Set(pool.map(b=>b.num)).size!==pool.length)throw new Error("추첨 후보 확인 필요");
+      const table=buildDrumComboTable(pool);
+      const target=(drumRandomIndex(16777216)/16777216)*table.totalWeight;
+      let lo=0,hi=table.combos.length-1;
+      while(lo<hi){const mid=(lo+hi)>>1;if(target<table.combos[mid].cumulative)hi=mid;else lo=mid+1;}
+      const selected=table.combos[lo],byNum=new Map(pool.map(b=>[b.num,b]));
+      const picked=selected.nums.map(n=>byNum.get(n));
+      // Reveal order is shuffled independently of statistical combination selection.
+      for(let i=picked.length-1;i>0;i--){const j=drumRandomIndex(i+1);[picked[i],picked[j]]=[picked[j],picked[i]];}
+      return picked;
+    }
+    function drumGeometry(){
+      return {cx:VIEW_W/2,cy:VIEW_H*.398,r:Math.min(VIEW_W*.31,VIEW_H*.333),ballR:Math.min(26,VIEW_H*.038),slotY:VIEW_H*.875,slotGap:Math.min(83,VIEW_W*.105)};
+    }
+    function drumSlotX(index,g){return g.cx+(index-2.5)*g.slotGap;}
+    function setupDrum(release,items){
+      const g=drumGeometry();
+      // Start packed in two rings, with independent initial velocities.
+      const count=items.length;
+      balls=items.map((it,i)=>{
+        const inner=i>=10, ring=inner?g.r*.33:g.r*.73;
+        const angle=2*Math.PI*(inner?(i-10)/Math.max(1,count-10):i/Math.max(1,Math.min(count,10)))+Math.random()*.17;
+        return {num:it.num,rank:it.rank,deferScore:it.deferScore,x:g.cx+Math.cos(angle)*ring,y:g.cy+Math.sin(angle)*ring,
+          vx:(Math.random()-.5)*7,vy:(Math.random()-.5)*7,r:g.ballR,queued:false,released:release,finished:false,finishOrder:null,stuckFrames:0};
+      });
+      // Evaluate six-number combinations from the active candidates. In historical
+      // replay, the existing history index excludes the selected target round.
+      drumState={g,order:release?sampleDrumBalls(balls):[],next:0,nextAt:DRUM_MIX_TICKS,exiting:null};
+    }
+    function animateDrumMix(dt,excludedBall){
+      const g=drumState.g,limit=g.r-g.ballR-5;
+      const active=balls.filter(b=>!b.finished&&b!==excludedBall);
+      for(const b of active){
+        const dx=b.x-g.cx,dy=b.y-g.cy,dist=Math.hypot(dx,dy);
+        // Cosmetic air circulation. A selected delay fruit slows visible motion only.
+        const visualRate=b.deferScore>0 ? .78 : 1;
+        b.vx+=(dy*.006+(Math.random()-.5)*.9)*dt*visualRate;
+        b.vy+=(-dx*.006+(Math.random()-.5)*.9)*dt*visualRate;
+        const speed=Math.hypot(b.vx,b.vy);
+        if(speed>7.5){b.vx*=7.5/speed;b.vy*=7.5/speed;}
+        b.x+=b.vx*dt;b.y+=b.vy*dt;
+        const ax=b.x-g.cx,ay=b.y-g.cy,d=Math.hypot(ax,ay);
+        if(d>limit){const nx=ax/d,ny=ay/d;b.x=g.cx+nx*limit;b.y=g.cy+ny*limit;const dot=b.vx*nx+b.vy*ny;if(dot>0){b.vx-=1.9*dot*nx;b.vy-=1.9*dot*ny;}}
+      }
+      for(let i=0;i<active.length;i++)for(let j=i+1;j<active.length;j++){
+        const a=active[i],b=active[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),min=a.r+b.r;
+        if(d>0.0001&&d<min){const nx=dx/d,ny=dy/d,push=(min-d)*.5;a.x-=nx*push;a.y-=ny*push;b.x+=nx*push;b.y+=ny*push;
+          const v=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(v<0){a.vx+=v*nx;a.vy+=v*ny;b.vx-=v*nx;b.vy-=v*ny;}}
+      }
+    }
+    function isInstantDrumMode(){return isGameScreenHidden();}
+    function finishInstantDrum(){
+      if(!isRunning||!drumState||!isInstantDrumMode())return;
+      const d=drumState,g=d.g;
+      // Preserve the exact preselected statistical combination and its reveal order,
+      // including any balls already revealed before the screen was hidden.
+      while(d.next<d.order.length){
+        const ball=d.order[d.next];
+        ball.x=drumSlotX(d.next,g);ball.y=g.slotY;ball.finished=true;
+        ball.finishOrder=finishedBalls.length+1;finishedBalls.push(ball);
+        d.next++;
+      }
+      d.exiting=null;
+      // Record real computation time, not fictitious 24x animation ticks.
+      simTime=gameStartedMonoMs===null?0:Math.max(0,performance.now()-gameStartedMonoMs)*.06;
+      finishRace();
+    }
+    function queueInstantDrumFinish(){
+      if(!isInstantDrumMode()||!isRunning)return;
+      const draw=drumState;
+      // Complete after the caller returns (auto-plan start checks isRunning).
+      // A cancelled or replaced draw cannot be completed by a stale microtask.
+      queueMicrotask(()=>{if(isRunning&&drumState===draw&&isInstantDrumMode())finishInstantDrum();});
+    }
+    function updateDrum(){
+      if(!isRunning||!drumState)return;
+      if(isInstantDrumMode()){finishInstantDrum();return;}
+      const hidden=isGameScreenHidden(),speed=getEffectiveSpeedMult(),d=drumState,g=d.g;
+      simTime+=speed;
+      // Visible mode keeps the original animation timeline.
+      if(!hidden){const steps=Math.max(1,Math.ceil(speed/1.4));for(let i=0;i<steps;i++)animateDrumMix(speed/steps,d.exiting?.ball);}
+      while(d.next<6&&simTime>=d.nextAt){
+        if(!d.exiting){
+          const ball=d.order[d.next];
+          d.exiting={ball,startX:ball.x,startY:ball.y,start:d.nextAt,end:d.nextAt+DRUM_DRAW_TICKS};
+        }
+        const e=d.exiting;
+        if(simTime<e.end)break;
+        e.ball.x=drumSlotX(d.next,g);e.ball.y=g.slotY;e.ball.finished=true;
+        e.ball.finishOrder=finishedBalls.length+1;finishedBalls.push(e.ball);
+        d.next++;d.exiting=null;d.nextAt=e.end;
+        if(!hidden)updateLivePicked();
+        if(finishedBalls.length===6){finishRace();return;}
+      }
+      if(!hidden&&d.exiting){
+        const e=d.exiting,t=Math.max(0,Math.min(1,(simTime-e.start)/(e.end-e.start))),outY=g.cy+g.r+g.ballR*1.25,targetX=drumSlotX(d.next,g);
+        if(t<.64){const u=t/.64,sm=u*u*(3-2*u);e.ball.x=e.startX+(g.cx-e.startX)*sm;e.ball.y=e.startY+(outY-e.startY)*sm;}
+        else{const u=(t-.64)/.36,sm=u*u*(3-2*u);e.ball.x=g.cx+(targetX-g.cx)*sm;e.ball.y=outY+(g.slotY-outY)*sm;}
+      }
+    }
+    function drawDrumBall(b,finished=false){
+      const r=b.r,st=getBallStyle(b.num);
+      ctx.beginPath();ctx.arc(b.x+2,b.y+4,r,0,Math.PI*2);ctx.fillStyle="rgba(0,0,0,.55)";ctx.fill();
+      const grad=ctx.createRadialGradient(b.x-r*.38,b.y-r*.42,1,b.x,b.y,r);
+      grad.addColorStop(0,st.light);grad.addColorStop(.56,st.main);grad.addColorStop(1,st.dark);
+      ctx.beginPath();ctx.arc(b.x,b.y,r,0,Math.PI*2);ctx.fillStyle=grad;ctx.fill();
+      ctx.strokeStyle=finished?"#e2c886":"#111820";ctx.lineWidth=finished?2.5:1.4;ctx.stroke();
+      ctx.beginPath();ctx.arc(b.x,b.y,r*.66,0,Math.PI*2);ctx.fillStyle="#f3f2eb";ctx.fill();
+      ctx.fillStyle="#151719";ctx.font="800 "+Math.round(r*1.0)+"px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(String(b.num),b.x,b.y+1);
+    }
+    function drawDrum(){
+      const g=drumGeometry(),{cx,cy,r,ballR,slotY}=g,tc=window.liveThemeCanvas||{bg:"#000",rail:"#81919c",accent:"#c6a36f"};
+      ctx.save();ctx.clearRect(0,0,VIEW_W,VIEW_H);
+      const bg=ctx.createRadialGradient(cx,cy,r*.16,cx,cy,r*1.7);bg.addColorStop(0,"#142027");bg.addColorStop(.65,"#080b0e");bg.addColorStop(1,"#030405");ctx.fillStyle=bg;ctx.fillRect(0,0,VIEW_W,VIEW_H);
+      // Spherical transparent chamber and steel frame.
+      const glass=ctx.createRadialGradient(cx-r*.35,cy-r*.42,r*.12,cx,cy,r);glass.addColorStop(0,"#25333a");glass.addColorStop(.76,"#10191e");glass.addColorStop(1,"#090c10");
+      ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fillStyle=glass;ctx.fill();ctx.lineWidth=12;ctx.strokeStyle="#35434a";ctx.stroke();
+      ctx.beginPath();ctx.arc(cx,cy,r-6,0,Math.PI*2);ctx.strokeStyle="#9aa6ad";ctx.lineWidth=2;ctx.stroke();
+      // A single transparent outlet and discharge tray.
+      const outletTop=cy+r-10,outletBottom=cy+r+ballR*1.45;
+      ctx.fillStyle="#172127";ctx.fillRect(cx-ballR*1.22,outletTop,ballR*2.44,outletBottom-outletTop);
+      ctx.strokeStyle="#758890";ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(cx-ballR*1.22,outletTop);ctx.lineTo(cx-ballR*1.22,outletBottom);ctx.moveTo(cx+ballR*1.22,outletTop);ctx.lineTo(cx+ballR*1.22,outletBottom);ctx.stroke();
+      const trayW=g.slotGap*6+20;ctx.fillStyle="#12171a";ctx.strokeStyle="#59636a";ctx.lineWidth=2;ctx.beginPath();if(typeof ctx.roundRect==="function")ctx.roundRect(cx-trayW/2,slotY-ballR-11,trayW,ballR*2+43,14);else ctx.rect(cx-trayW/2,slotY-ballR-11,trayW,ballR*2+43);ctx.fill();ctx.stroke();
+      for(let i=0;i<6;i++){const x=drumSlotX(i,g);ctx.beginPath();ctx.arc(x,slotY,ballR+4,0,Math.PI*2);ctx.fillStyle="#090c0f";ctx.fill();ctx.lineWidth=1.4;ctx.strokeStyle="#48555e";ctx.stroke();
+        ctx.fillStyle="#9aa6ad";ctx.font="600 13px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText((i+1)+"구",x,slotY+ballR+19);}
+      if(isRunning&&drumState){
+        ctx.save();ctx.beginPath();ctx.arc(cx,cy,r-8,0,Math.PI*2);ctx.clip();
+        for(const b of balls)if(!b.finished&&b!==drumState.exiting?.ball)drawDrumBall(b);
+        ctx.restore();if(drumState.exiting)drawDrumBall(drumState.exiting.ball);
+      }
+      for(let i=0;i<finishedBalls.length;i++)drawDrumBall({...finishedBalls[i],x:drumSlotX(i,g),y:slotY,r:ballR},true);
+      // Soft glass reflection, in front of the moving balls.
+      ctx.beginPath();ctx.arc(cx,cy,r-18,Math.PI*1.10,Math.PI*1.62);ctx.strokeStyle="rgba(220,239,249,.24)";ctx.lineWidth=7;ctx.lineCap="round";ctx.stroke();
+      ctx.beginPath();ctx.arc(cx,cy,r-15,.04*Math.PI,.27*Math.PI);ctx.strokeStyle="rgba(220,239,249,.12)";ctx.lineWidth=3;ctx.stroke();
+      ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle="#d1d5d5";ctx.font="700 18px sans-serif";
+      ctx.fillStyle=tc.accent||"#c6a36f";ctx.font="700 16px sans-serif";
+      ctx.fillText(isRunning?(finishedBalls.length?finishedBalls.length+" / 6구 추첨":"공 혼합 중"):finishedBalls.length===6?"추첨 완료":"추첨 대기",cx+r*.86,VIEW_H*.795);
+      ctx.restore();
+    }
     function setupBalls(release) {
-      finishedBalls = []; releaseQueue = []; releaseCooldown = 0; rightReleaseCooldown = 0; simTime = 0; cameraY = 0; manualCameraOverride = false; const orderedItems = getOrderedItemsForDrop(); const count = orderedItems.length; resetLiveGustProgress(count); const radius = count > 24 ? 11.5 : 14; balls = orderedItems.map((it, i) => {
-        const frac = count > 1 ? i / (count - 1) : 0.5; const laneX = TUNNEL_LEFT + 34 + (TUNNEL_RIGHT - TUNNEL_LEFT - 68) * frac; const laneY = (TUNNEL_TOP + TUNNEL_BOT) * 0.5 + 4; return {
-          num: it.num, rank: it.rank, deferScore: it.deferScore, x: laneX, y: laneY, vx: 0, vy: 0, r: radius, queued: release, released: !release, finished: false, finishOrder: null, stuckFrames: 0
-        };
-      }); if (release) { releaseQueue = [...balls]; releaseCooldown = 10; rightReleaseCooldown = 10; }
+      finishedBalls=[];releaseQueue=[];chuteReleaseCooldowns.fill(0);simTime=0;cameraY=0;manualCameraOverride=false;
+      setupDrum(release,getOrderedItemsForDrop());
     }
     function isGameScreenHidden() { return Boolean(document.getElementById("hideGameScreenChk")?.checked); }
-    const HIDDEN_MAX_SPEED_MULT = 24.0; function getEffectiveSpeedMult() { return isGameScreenHidden() ? HIDDEN_MAX_SPEED_MULT : SLOW_SPEED_MULT; }
+    function getEffectiveSpeedMult() { return SLOW_SPEED_MULT; }
     let inspectedRecordKey = null; let lastClickedInfoText = ""; let lastClickedInfoBadge = "분류"; function updateTopInfoBar(mainText, badgeText = null) {
       if (typeof mainText === "string" && mainText.trim()) { lastClickedInfoText = mainText.trim(); }
       if (typeof badgeText === "string" && badgeText.trim()) { lastClickedInfoBadge = badgeText.trim(); }
@@ -4577,8 +4772,8 @@ body.live-mode #recSheetPanel > .rec-panel-heading #recFoldToggle{justify-self:e
     }
     function selectHistoryRecordForInspect(rec, idx, kind = "normal") { if (isRunning || autoQueue > 0 || broadcastPreviewActive) return; if (!rec || !Array.isArray(rec.nums) || rec.nums.length !== 6) return; inspectedRecordKey = `${kind}:${idx}`; restoreDrawRecordToResultArea(rec, kind); renderHistory(); renderExcludedHistory(); }
     function syncGameControlsLockState() {
-      const locked = Boolean(isRunning || autoQueue > 0 || broadcastPreviewActive || autoPlanRunning); document.body.classList.toggle("game-stopped", !locked); if (locked) { inspectedRecordKey = null; }
-      const lockContainers = [document.querySelector("#gameWorkspace .card"), document.getElementById("inGameScreenControls"), document.getElementById("liveAirControls")].filter(Boolean); lockContainers.forEach(container => { container.classList.toggle("game-locked-controls", locked); container.querySelectorAll("input:not(#hideGameScreenChk), select, textarea, button:not(#stopGameBtn):not(#speedDownBtn):not(#speedUpBtn):not(#recFoldToggle):not(#liveControlFold):not(#fruitOptionsFold):not(#patternFilterFold):not(#includeFruitInfoBtn):not(#excludeFruitInfoBtn):not(#previewSecondsDown):not(#previewSecondsUp):not(#previewSecondsMin):not(#previewSecondsMax):not(#autoPlanStop):not(#autoPlanExample)").forEach(el => { el.disabled = locked; }); }); const stopBtn = document.getElementById("stopGameBtn"); if (stopBtn) { stopBtn.disabled = !locked; }
+      const locked = Boolean(isRunning || autoQueue > 0 || broadcastPreviewActive || autoPlanRunning || (isInstantDrumMode()&&pendingDropTimerId!==null)); document.body.classList.toggle("game-stopped", !locked); if (locked) { inspectedRecordKey = null; }
+      const lockContainers = [document.querySelector("#gameWorkspace .card"), document.getElementById("inGameScreenControls"), document.getElementById("liveAirControls")].filter(Boolean); lockContainers.forEach(container => { container.classList.toggle("game-locked-controls", locked); container.querySelectorAll("input:not(#hideGameScreenChk), select, textarea, button:not(#stopGameBtn):not(#speedDownBtn):not(#speedUpBtn):not(#recFoldToggle):not(#liveControlFold):not(#fruitOptionsFold):not(#patternFilterFold):not(#fruitInfoOpenBtn):not(#previewSecondsDown):not(#previewSecondsUp):not(#previewSecondsMin):not(#previewSecondsMax):not(#autoPlanStop):not(#autoPlanExample)").forEach(el => { el.disabled = locked; }); }); const stopBtn = document.getElementById("stopGameBtn"); if (stopBtn) { stopBtn.disabled = !locked; }
       const startBtn = document.getElementById("startBtn"); if (startBtn) { startBtn.disabled = locked; }
       const seriesBtn = document.getElementById("startSelectedSeriesBtn"); if (seriesBtn) { seriesBtn.disabled = locked; }
       syncResetButtonState();
@@ -4592,7 +4787,7 @@ body.live-mode #recSheetPanel > .rec-panel-heading #recFoldToggle{justify-self:e
         return;
       }
       if (excelSaveMode === "file") requestExcelFileWrite();
-      clearPendingDropTimer(); isRunning = false; autoQueue = 0; consecutiveRejectCount = 0; inspectedRecordKey = null; releaseQueue = []; releaseCooldown = 0; rightReleaseCooldown = 0; historyRecords = []; excludedHistoryRecords = []; broadcastSlipBatch = []; manualCameraOverride = false; isDragging = false; cameraY = 0; simTime = 0; selectedSeriesCount = MIN_SERIES_COUNT; if (typeof updateSeriesCountDisplay === "function") { updateSeriesCountDisplay(); }
+      clearPendingDropTimer(); isRunning = false; autoQueue = 0; consecutiveRejectCount = 0; inspectedRecordKey = null; releaseQueue = []; chuteReleaseCooldowns.fill(0); historyRecords = []; excludedHistoryRecords = []; broadcastSlipBatch = []; personalSeriesProgress=null; manualCameraOverride = false; isDragging = false; cameraY = 0; simTime = 0; selectedSeriesCount = MIN_SERIES_COUNT; selectedSeriesStep=DEFAULT_SERIES_STEP;updateSeriesStepDisplay(); if (typeof updateSeriesCountDisplay === "function") { updateSeriesCountDisplay(); }
       gameSpeedIndex = 2; if (typeof updateGameSpeedDisplay === "function") { updateGameSpeedDisplay(); }
       const previewSecondsInput = document.getElementById("broadcastPreviewSeconds");
       if (previewSecondsInput) {
@@ -4608,14 +4803,21 @@ body.live-mode #recSheetPanel > .rec-panel-heading #recFoldToggle{justify-self:e
     }
     function stopGame() {
       const wasPlan = autoPlanRunning;
+      const wasInstantPending=isInstantDrumMode()&&pendingDropTimerId!==null;
       if(wasPlan)endAutoPlan("자동 실행 중지 · 정상 "+autoPlanDone+"게임");
       const wasPreview = broadcastPreviewActive;
       if (excelSaveMode === "file") requestExcelFileWrite();
       clearPendingDropTimer();
       if (wasPreview) closeBroadcastSlipPreview(false);
-      if (!isRunning && autoQueue <= 0 && !wasPreview && !wasPlan) return; isRunning = false; autoQueue = 0; consecutiveRejectCount = 0; releaseQueue = []; releaseCooldown = 0; rightReleaseCooldown = 0; setupBalls(false); balls = []; renderEmptySlots(); renderSlipPreview([]); renderResultAnalysis([]); syncGameControlsLockState(); const statusEl = document.getElementById("statusText"); if (statusEl) { statusEl.textContent = "⏹ 게임이 종료되었습니다. 조건을 변경하거나 다시 시작할 수 있습니다."; }
+      if (!isRunning && autoQueue <= 0 && !wasPreview && !wasPlan && !wasInstantPending) return; isRunning = false; autoQueue = 0; consecutiveRejectCount = 0; releaseQueue = []; chuteReleaseCooldowns.fill(0); setupBalls(false); balls = []; renderEmptySlots(); renderSlipPreview([]); renderResultAnalysis([]); syncGameControlsLockState(); const statusEl = document.getElementById("statusText"); if (statusEl) { statusEl.textContent = "⏹ 게임이 종료되었습니다. 조건을 변경하거나 다시 시작할 수 있습니다."; }
     }
     function ensureMinimumCandidatePool(minAboveSix = 7) {
+      if(candidateList.length !== DEFAULT_FRUIT_RANK){
+        autoQueue=0;isRunning=false;syncGameControlsLockState();
+        const statusEl=document.getElementById("statusText");
+        if(statusEl)statusEl.textContent="포함수 TOP15 후보가 필요합니다. 과일을 다시 선택해 주세요.";
+        return false;
+      }
       const activeNums = getFilteredCandidateNumbers(candidateList); if (activeNums.length < minAboveSix) {
         autoQueue = 0; isRunning = false; syncGameControlsLockState(); const statusEl = document.getElementById("statusText"); if (statusEl) { statusEl.textContent = `⚠ 남은 후보 번호가 ${activeNums.length}개입니다. 6개를 초과(최소 7개 이상)해야 추첨을 진행할 수 있습니다.`; }
         return false;
@@ -4746,7 +4948,7 @@ body.live-mode #recSheetPanel > .rec-panel-heading #recFoldToggle{justify-self:e
         for(const [key,checkId,valueId] of AUTO_FILTER_FIELDS){document.getElementById(checkId).checked=job.filters[key]!=null;document.getElementById(valueId).value=String(job.filters[key]??0);}
         syncPatternFilterRowStates();
         selectedSeriesCount=job.games;updateSeriesCountDisplay();
-        consecutiveRejectCount=0;autoQueue=job.games-1;autoPlanProgress();startDrop();
+        consecutiveRejectCount=0;beginPersonalSeries(job.games);autoQueue=job.games-1;autoPlanProgress();startDrop();
         if(!isRunning){autoQueue=0;endAutoPlan("자동 실행 중단 · 게임을 시작할 수 없습니다.");syncGameControlsLockState();}
       }catch(err){autoQueue=0;endAutoPlan("자동 실행 중단 · "+err.message);syncGameControlsLockState();}
     }
@@ -4760,7 +4962,7 @@ body.live-mode #recSheetPanel > .rec-panel-heading #recFoldToggle{justify-self:e
       }
       if(autoPlanIndex+1>=autoPlanJobs.length){endAutoPlan("자동 실행 완료 · 정상 "+autoPlanDone+"게임");syncGameControlsLockState();return false;}
       clearPendingDropTimer();
-      pendingDropTimerId=setTimeout(()=>{pendingDropTimerId=null;if(autoPlanRunning)startAutoPlanJob(autoPlanIndex+1);},150);
+      pendingDropTimerId=setTimeout(()=>{pendingDropTimerId=null;if(autoPlanRunning)startAutoPlanJob(autoPlanIndex+1);},isInstantDrumMode()?0:150);
       syncGameControlsLockState();return true;
     }
     function startAutoPlan(){
@@ -4811,215 +5013,11 @@ body.live-mode #recSheetPanel > .rec-panel-heading #recFoldToggle{justify-self:e
       clearPendingDropTimer(); if (isGameTabClosedWindow()) { applyGameTabScheduleState(); return; }
       if (!syncManualNumInputIfEdited(true)) { autoQueue = 0; isRunning = false; endAutoPlan("자동 실행 중단 · 후보 번호 확인"); syncGameControlsLockState(); return; }
       if (!ensureMinimumCandidatePool(7)) {endAutoPlan("자동 실행 중단 · 후보 번호 부족");syncGameControlsLockState();return;} if (isRunning) return; gameStartedWallMs=Date.now(); gameStartedMonoMs=performance.now(); const hidden = isGameScreenHidden(); setupBalls(true); renderEmptySlots(); renderSlipPreview([]); renderResultAnalysis([]); isRunning = true; syncGameControlsLockState(); document.getElementById("statusText").textContent = hidden
-        ? `⚡ 화면 숨김 · 최대 속도(${HIDDEN_MAX_SPEED_MULT.toFixed(0)}x)로 실제 게임 진행 중...`
-        : `기울어진 막대에서 순서대로 낙하 중... (대기 ${releaseQueue.length}개 · 0 / 6구 도착)`;
+        ? "화면 숨김 · 즉시 추첨 중"
+        : "추첨통 혼합 중";
+      queueInstantDrumFinish();
     }
-    function collideSegment(b, x1, y1, x2, y2, radiusPad, restitution = 0.72, extraVx = 0, extraVy = 0) {
-      const segDx = x2 - x1; const segDy = y2 - y1; const segLenSq = segDx * segDx + segDy * segDy; if (segLenSq < 0.0001) return false; let t = ((b.x - x1) * segDx + (b.y - y1) * segDy) / segLenSq; t = Math.max(0, Math.min(1, t)); const cx = x1 + t * segDx; const cy = y1 + t * segDy; const dx = b.x - cx; const dy = b.y - cy; const dist = Math.hypot(dx, dy); const minDist = b.r + radiusPad; if (dist < minDist && dist > 0.0001) {
-        const nx = dx / dist; const ny = dy / dist; b.x = cx + nx * (minDist + 0.35); b.y = cy + ny * (minDist + 0.35); const relVx = b.vx - extraVx; const relVy = b.vy - extraVy; const dot = relVx * nx + relVy * ny; if (dot < 0) { b.vx = (relVx - (1 + restitution) * dot * nx) + extraVx + (Math.random() - 0.5) * 0.22; b.vy = (relVy - (1 + restitution) * dot * ny) + extraVy; }
-        return true;
-      }
-      return false;
-    }
-    function updateSnow(speedMult) {
-      const mult = HEAVY_BLIZZARD ? 1.75 : 1.0; for (const sf of snowflakes) {
-        sf.y += sf.vy * mult * Math.max(0.75, speedMult); sf.x += (sf.vx + Math.sin(simTime * 0.035 + sf.swayPhase) * 0.85) * mult; if (sf.y > WORLD_H) { sf.y = 0; sf.x = TRACK_LEFT + Math.random() * TRACK_W; }
-        if (sf.x < TRACK_LEFT + 6) sf.x = TRACK_RIGHT - 6; if (sf.x > TRACK_RIGHT - 6) sf.x = TRACK_LEFT + 6;
-      }
-    }
-    // Four gust zones: freeze up to 40% of the entering balls (minimum 5).
-    // Hits are independent of number/rank, and each ball can be hit once per zone.
-    let liveGustEnabled = true;
-    const LIVE_GUST_MIN_HITS=5;
-    const LIVE_GUST_HIT_RATIO=.40;
-    const LIVE_GUST_FREEZE_SECONDS=2;
-    const LIVE_GUST_TICKS_PER_SECOND=90; // 60 frames/sec at the default 1.5x speed
-    function getLiveGustHitLimit(ballCount){
-      return Math.min(ballCount,Math.max(LIVE_GUST_MIN_HITS,Math.ceil(ballCount*LIVE_GUST_HIT_RATIO)));
-    }
-    const LIVE_GUST_FADE_TICKS=18;
-    const LIVE_GUST_ZONES=[
-      {start:1150,direction:1,end:1850,impulse:10.5,freezeSeconds:LIVE_GUST_FREEZE_SECONDS},
-      {start:2650,direction:-1,end:3450,impulse:11.5,freezeSeconds:LIVE_GUST_FREEZE_SECONDS},
-      {start:4220,direction:1,end:5050,impulse:12.5,freezeSeconds:LIVE_GUST_FREEZE_SECONDS},
-      {start:5840,direction:-1,end:6700,impulse:13.5,freezeSeconds:LIVE_GUST_FREEZE_SECONDS}
-    ];
-    let liveGustStates=new Map(),liveGustFrozen=new WeakMap();
-    function resetLiveGustProgress(ballCount){
-      const hitLimit=getLiveGustHitLimit(ballCount);
-      liveGustStates=new Map(LIVE_GUST_ZONES.map(zone=>[zone,{hitLimit,hits:new Set(),startedAt:null,endedAt:null}]));
-      liveGustFrozen=new WeakMap();
-    }
-    function isLiveBallFrozen(ball,time){
-      const frozen=liveGustFrozen.get(ball);
-      return !!frozen&&time<frozen.until;
-    }
-    function updateLiveFrozenBall(ball,time){
-      const frozen=liveGustFrozen.get(ball);
-      if(!frozen)return false;
-      if(time<frozen.until){ball.vx=0;ball.vy=0;return true;}
-      liveGustFrozen.delete(ball);
-      ball.vx=0;ball.vy=1.5;ball.stuckFrames=0;
-      return false;
-    }
-    function applyLiveFreeze(ball,time){
-      if(!liveGustEnabled||!ball.released||ball.finished)return false;
-      for(const zone of LIVE_GUST_ZONES){
-        if(ball.y<zone.start||ball.y>=zone.end)continue;
-        const state=liveGustStates.get(zone);
-        if(!state||state.endedAt!==null||state.hits.has(ball))return false;
-        const duration=zone.freezeSeconds*LIVE_GUST_TICKS_PER_SECOND;
-        liveGustFrozen.set(ball,{start:time,until:time+duration,duration});
-        ball.vx=0;ball.vy=0;ball.stuckFrames=0;
-        state.hits.add(ball);
-        if(state.startedAt===null)state.startedAt=time;
-        if(state.hits.size>=state.hitLimit)state.endedAt=time;
-        return true;
-      }
-      return false;
-    }
-    // Horizontal cold gusts: alternate across the track, without moving the balls.
-    // The freeze trigger, number of hits and thaw timing remain unchanged.
-    function drawLiveGustZones(){
-      if(!liveGustEnabled||!isRunning)return;
-      const visibleTop=cameraY,visibleBottom=cameraY+VIEW_H;
-      const wrap=(x,n)=>((x%n)+n)%n;
-      ctx.save();ctx.beginPath();ctx.rect(TRACK_LEFT,visibleTop,TRACK_W,VIEW_H);ctx.clip();
-      for(const zone of LIVE_GUST_ZONES){
-        const state=liveGustStates.get(zone);
-        if(!state||state.startedAt===null)continue;
-        const fade=state.endedAt===null?1:Math.max(0,1-(simTime-state.endedAt)/LIVE_GUST_FADE_TICKS);
-        const top=zone.start-175,bottom=zone.end,height=bottom-top;
-        if(fade<=0||bottom<=visibleTop||top>=visibleBottom)continue;
-        const elapsed=Math.max(0,simTime-state.startedAt);
-        const power=.68+.32*(zone.impulse/13.5),phase=elapsed*.065;
-        const dir=zone.direction,origin=dir===1?TRACK_LEFT:TRACK_LEFT+TRACK_W;
-        ctx.save();ctx.beginPath();ctx.rect(TRACK_LEFT,top,TRACK_W,height);ctx.clip();
-        ctx.lineCap="round";ctx.lineJoin="round";
-        // Long icy-blue streams flow from the entry side to the opposite edge.
-        for(let j=0;j<23;j++){
-          const len=(135+(j%5)*30)*power;
-          const travel=wrap(j*139+elapsed*(7+j%4)*power,TRACK_W+len);
-          const x=origin+dir*(travel-len);
-          const end=x+dir*len;
-          const y=top+25+(height-50)*wrap(j*.61803398875,1)+Math.sin(phase+j*1.5)*15;
-          if(y<visibleTop-60||y>visibleBottom+60)continue;
-          const wave=(15+(j%4)*6)*Math.sin(phase+j*1.31);
-          const gradient=ctx.createLinearGradient(x,y,end,y+wave*.2);
-          gradient.addColorStop(0,"rgba(164,217,236,0)");
-          gradient.addColorStop(.30,"rgba(164,217,236,.48)");
-          gradient.addColorStop(.72,"rgba(237,247,255,.92)");
-          gradient.addColorStop(1,"rgba(231,246,255,0)");
-          const trace=()=>{ctx.beginPath();ctx.moveTo(x,y);ctx.bezierCurveTo(x+dir*len*.32,y-wave*.85,x+dir*len*.67,y+wave*1.3,end,y+wave*.2);};
-          ctx.strokeStyle=gradient;ctx.globalAlpha=fade*power*.22;
-          ctx.lineWidth=12+(j%3)*5;trace();ctx.stroke();
-          ctx.globalAlpha=fade*power*.69;ctx.lineWidth=2.2+(j%3)*.7;trace();ctx.stroke();
-          ctx.globalAlpha=fade*.34;ctx.lineWidth=1.2;
-          ctx.beginPath();ctx.moveTo(x-dir*30,y+9);ctx.quadraticCurveTo(x+dir*len*.46,y+wave+13,end-dir*12,y+7);ctx.stroke();
-        }
-        // Sideways curls mirror in the opposite direction for alternating zones.
-        for(let j=0;j<5;j++){
-          const radius=(30+j*6)*power;
-          const x=origin+dir*(wrap(j*153+elapsed*(3.4+j*.25),TRACK_W+radius*5)-radius*2.5);
-          const y=top+45+wrap(j*173,height-90);
-          if(y<visibleTop-120||y>visibleBottom+120)continue;
-          ctx.save();ctx.translate(x,y);ctx.scale(dir,1);
-          ctx.strokeStyle="#CBE8F4";ctx.globalAlpha=fade*.36;ctx.lineWidth=3;
-          ctx.beginPath();ctx.moveTo(-radius*2.6,radius*.38);
-          ctx.bezierCurveTo(-radius*1.4,-radius*.4,-radius*.2,-radius*1.1,radius*.65,-radius*.55);
-          ctx.bezierCurveTo(radius*1.45,.1*radius,radius*.3,radius*.9,-radius*.28,radius*.38);
-          ctx.bezierCurveTo(-radius*.6,.1*radius,-radius*.1,-radius*.38,radius*.22,-radius*.1);
-          ctx.stroke();ctx.restore();
-        }
-        ctx.restore();
-      }
-      ctx.restore();
-    }
-    // One shared queue avoids duplicates. The left chute draws from the front;
-    // the right chute draws from the back of the currently eligible defer group.
-    function releaseLiveChuteBall(fromBack,x){
-      if(!releaseQueue.length)return false;
-      let index=0;
-      if(fromBack){
-        const priority=releaseQueue[0].deferScore;
-        // Preserve selected delayed-drop rules; reverse only within equal priority.
-        while(index+1<releaseQueue.length&&releaseQueue[index+1].deferScore===priority)index++;
-      }
-      const nextBall=releaseQueue.splice(index,1)[0];
-      if(!nextBall||nextBall.finished)return false;
-      nextBall.x=x+(Math.random()-.5)*8;nextBall.y=TUNNEL_BOT-6;
-      nextBall.vx=(Math.random()-.5)*.45;nextBall.vy=1.5;
-      nextBall.queued=false;nextBall.released=true;
-      return true;
-    }
-    function advanceLiveChuteRelease(dt){
-      releaseCooldown=Math.max(0,releaseCooldown-dt);
-      rightReleaseCooldown=Math.max(0,rightReleaseCooldown-dt);
-      if(releaseCooldown<=0&&releaseLiveChuteBall(false,DROP_CHUTE_XS[0]))releaseCooldown=LEFT_RELEASE_INTERVAL;
-      if(rightReleaseCooldown<=0&&releaseLiveChuteBall(true,DROP_CHUTE_XS[1]))rightReleaseCooldown=RIGHT_RELEASE_INTERVAL;
-    }
-    function updatePhysics() {
-      const hidden = isGameScreenHidden(); const speedMult = getEffectiveSpeedMult(); const subSteps = hidden
-        ? Math.min(24, Math.max(12, Math.ceil(speedMult * 0.8)))
-        : Math.max(4, Math.ceil(speedMult * 4)); const dt = speedMult / subSteps; simTime += speedMult; if (!hidden) { updateSnow(speedMult); }
-      spinners.forEach(sp => { sp.angle += sp.speed * speedMult; }); if (!isRunning) { if (!hidden) updateCameraAndHud(true); return; }
-      for (let s = 0; s < subSteps; s++) {
-        const stepTime=simTime-speedMult+(s+1)*dt;
-        advanceLiveChuteRelease(dt);
-        for (const b of balls) {
-          if (b.finished) continue; if (b.queued && !b.released) continue;
-          if(updateLiveFrozenBall(b,stepTime)||(liveGustEnabled&&applyLiveFreeze(b,stepTime)))continue;
-          const inFinalChamber = (b.y >= FINAL_TOP_Y && b.y <= FINAL_BOT_Y); b.vy += (inFinalChamber ? 0.10 : 0.13) * dt; b.vx *= Math.pow(0.995, dt); b.vy *= Math.pow(0.996, dt); if (inFinalChamber) { const swirlDir = Math.sin(simTime * 0.015) >= 0 ? 1 : -1; b.vx += swirlDir * 0.12 * dt; }
-          const speed = Math.hypot(b.vx, b.vy); const maxSpeed = inFinalChamber ? 5.4 : 6.6; if (speed > maxSpeed) { b.vx = (b.vx / speed) * maxSpeed; b.vy = (b.vy / speed) * maxSpeed; }
-          b.x += b.vx * dt; b.y += b.vy * dt; if (speed < 0.55) {
-            b.stuckFrames += dt; if (b.stuckFrames > 14) { b.vx += (Math.random() < 0.5 ? -2.6 : 2.6); b.vy += 1.8; b.stuckFrames = 0; }
-          } else { b.stuckFrames = 0; }
-          if (b.x - b.r < TRACK_LEFT + 5) { b.x = TRACK_LEFT + 5 + b.r; b.vx = Math.abs(b.vx) * 0.72 + 0.3; } else if (b.x + b.r > TRACK_RIGHT - 5) { b.x = TRACK_RIGHT - 5 - b.r; b.vx = -Math.abs(b.vx) * 0.72 - 0.3; }
-          for (const w of walls) { collideSegment(b, w.x1, w.y1, w.x2, w.y2, w.thick * 0.5, 0.65); }
-          for (const g of gates) {
-            const closedWidth = getGateClosedWidth(g); if (closedWidth > 2) { collideSegment(b, g.x1, g.y, g.x1 + closedWidth, g.y, 4.5, 0.55); }
-          }
-          for (const p of pegs) {
-            const dx = b.x - p.x; const dy = b.y - p.y; const dist = Math.hypot(dx, dy); const minDist = b.r + p.r; if (dist < minDist && dist > 0.001) {
-              const nx = dx / dist; const ny = dy / dist; b.x = p.x + nx * (minDist + 0.3); b.y = p.y + ny * (minDist + 0.3); const dot = b.vx * nx + b.vy * ny; if (dot < 0) { const bounce = p.isSnowDot ? 1.88 : 1.82; b.vx = b.vx - bounce * dot * nx + (Math.random() - 0.5) * 0.55; b.vy = b.vy - bounce * dot * ny; }
-            }
-          }
-          for (const om of ornaments) {
-            const dx = b.x - om.x; const dy = b.y - om.y; const dist = Math.hypot(dx, dy); const minDist = b.r + om.r; if (dist < minDist && dist > 0.001) { const nx = dx / dist; const ny = dy / dist; b.x = om.x + nx * (minDist + 0.5); b.y = om.y + ny * (minDist + 0.5); b.vx = nx * 4.6 + (Math.random() - 0.5) * 0.9; b.vy = ny * 4.6; }
-          }
-          for (const sp of spinners) {
-            const stepAng = (Math.PI * 2) / sp.blades; const bladeCount = sp.blades === 4 ? 2 : 1; for (let k = 0; k < bladeCount; k++) { const ang = sp.angle + k * stepAng; const cos = Math.cos(ang); const sin = Math.sin(ang); const x1 = sp.x - cos * sp.len; const y1 = sp.y - sin * sp.len; const x2 = sp.x + cos * sp.len; const y2 = sp.y + sin * sp.len; const midTangX = -sin * sp.speed * 56; const midTangY = cos * sp.speed * 56; collideSegment(b, x1, y1, x2, y2, 5.2, 0.85, midTangX * 0.48, midTangY * 0.48); }
-          }
-          if (b.y + b.r >= FINISH_Y) {
-            b.y = FINISH_Y - b.r; b.finished = true; finishedBalls.push(b); b.finishOrder = finishedBalls.length; if (!hidden) { updateLivePicked(); }
-            if (finishedBalls.length >= 6) { finishRace(); return; }
-          }
-        }
-        for (let i = 0; i < balls.length; i++) {
-          for (let j = i + 1; j < balls.length; j++) {
-            const a = balls[i]; const b = balls[j]; if (a.finished || b.finished || (a.queued&&!a.released) || (b.queued&&!b.released)) continue; const dx = b.x - a.x; const dy = b.y - a.y; const dist = Math.hypot(dx, dy); const minDist = a.r + b.r; if (dist < minDist && dist > 0.001) {
-              const nx = dx / dist; const ny = dy / dist;
-              // Frozen balls remain fixed; moving balls bounce off them normally.
-              const af=isLiveBallFrozen(a,stepTime),bf=isLiveBallFrozen(b,stepTime);
-              if(af||bf){
-                if(af&&bf)continue;
-                const mover=af?b:a,sign=af?1:-1,mx=nx*sign,my=ny*sign;
-                const separation=minDist-dist+.02;
-                mover.x+=mx*separation;mover.y+=my*separation;
-                const vn=mover.vx*mx+mover.vy*my;
-                if(vn<0){mover.vx-=1.45*vn*mx;mover.vy-=1.45*vn*my;}
-                continue;
-              }
-              const overlap = (minDist - dist) * 0.5; a.x -= nx * overlap; a.y -= ny * overlap; b.x += nx * overlap; b.y += ny * overlap; const dvx = b.vx - a.vx; const dvy = b.vy - a.vy; const relVel = dvx * nx + dvy * ny; if (relVel < 0) { const imp = relVel * 0.85; a.vx += imp * nx; a.vy += imp * ny; b.vx -= imp * nx; b.vy -= imp * ny; }
-            }
-          }
-        }
-      }
-      if (!hidden) { updateCameraAndHud(false); }
-    }
-    function updateCameraAndHud(idleOnly) {
-      const activeBalls = balls.filter(b => !b.finished); const sortedByY = [...(activeBalls.length ? activeBalls : balls)].sort((a, b) => b.y - a.y); const leadY = sortedByY[0]?.y || 0; if (!idleOnly && AUTO_TRACK_LEAD) { manualCameraOverride = false; const targetY = leadY - VIEW_H * 0.46; const clamped = Math.max(0, Math.min(WORLD_H - VIEW_H, targetY)); const lerpFactor = isDragging ? 0.14 : 0.09; cameraY += (clamped - cameraY) * lerpFactor; }
-    }
+    function updatePhysics(){updateDrum();}
     function createLottoBallEl(num, subText) { const st = getBallStyle(num); const el = document.createElement("div"); el.className = "lotto-ball"; el.style.background = `radial-gradient(circle at 30% 28%, ${st.light} 0%, ${st.main} 58%, ${st.dark} 100%)`; el.innerHTML = `${String(num).padStart(2, "0")}<small>${subText}</small>`; return el; }
     // Broadcast presentation only: the original ball rank and finish order are never recalculated.
     function createBroadcastBall(num, detail) {
@@ -5145,7 +5143,7 @@ body.live-mode #recSheetPanel > .rec-panel-heading #recFoldToggle{justify-self:e
     }
     function renderResultAnalysis(nums) {
       const panel = document.getElementById("resultAnalysisPanel"); if (!panel) return; if (!Array.isArray(nums) || nums.length !== 6) { panel.style.display = "none"; panel.innerHTML = ""; updateBroadcastCurrentFruit(""); return; }
-      const stats = analyzeLottoNumbers(nums); const pat = evaluatePatternProbability(nums, stats); const past = findPastWinningMatches(nums); let pastHtml = ""; if (past.exact6.length > 0) { const listStr = past.exact6.map(x => `${x.roundText} (${x.nums.map(n => String(n).padStart(2, "0")).join(", ")})`).join(" / "); pastHtml = `<div class="past-win-alert exact-match">🚨 기존 1등 당첨번호와 6개 전부 일치! → ${listStr}</div>`; } else if (past.match5.length > 0) { const listStr = past.match5.slice(0, 3).map(x => `${x.roundText} [일치: ${x.overlap.map(n => String(n).padStart(2, "0")).join(",")}]`).join(" · "); const extra = past.match5.length > 3 ? ` 외 ${past.match5.length - 3}건` : ""; pastHtml = `<div class="past-win-alert near-match">⚠ 역대 5개 번호 일치 이력 (${past.match5.length}회): ${listStr}${extra}</div>`; } else if (past.match4.length > 0) { const listStr = past.match4.slice(0, 3).map(x => `${x.roundText}`).join(", "); const extra = past.match4.length > 3 ? ` 외 ${past.match4.length - 3}건` : ""; pastHtml = `<div class="past-win-alert near-match">ℹ 역대 4개 번호 일치 이력 (${past.match4.length}회): ${listStr}${extra}</div>`; } else { const checkedLabel = past.totalCheckedRounds > 0 ? `로드된 ${past.totalCheckedRounds}개 회차 기준 ` : ""; pastHtml = `<div class="past-win-alert no-match">✓ ${checkedLabel}기존 1등(6개 일치) 중복 이력 없음</div>`; }
+      const stats = analyzeLottoNumbers(nums); const pat = evaluatePatternProbability(nums, stats); const pastHtml = "";
       const rangeLabel = pat.hasHistData
         ? `역대 ${pat.totalRounds}회 합계 ${pat.minHistSum}~${pat.maxHistSum} · 동일합 ${pat.exactSumHits}회(${pat.exactSumHistPct.toFixed(1)}%)`
         : `기준 합계 ${pat.minHistSum}~${pat.maxHistSum}`; const sumTag = pat.isSumInRange
@@ -5252,18 +5250,14 @@ ${pastHtml}
       del.title = excluded ? "이 제외 기록 삭제" : "이 추첨 결과 삭제"; del.textContent="삭제";
       del.addEventListener("click", e => { e.stopPropagation(); excluded ? deleteExcludedHistoryItem(idx) : deleteHistoryItem(idx); });
       top.append(seq, row, del);
-      const fruit = broadcastOneLine(rec.sheet || "과일 선택 없음", "broadcast-card-fruit");
+      const fruit = broadcastOneLine((rec.sheet || "과일 선택 없음")+(rec.gameMode?" · 게임"+rec.gameMode:""), "broadcast-card-fruit");
       if (rec.drawnAt) fruit.title += " · " + rec.drawnAt;
       const stats = excluded ? rec.stats : analyzeLottoNumbers(rec.nums);
       const pat = excluded ? rec.pat : (stats ? evaluatePatternProbability(rec.nums, stats) : null);
       const line = broadcastOneLine(broadcastStatsText(stats, pat), "broadcast-card-stats");
       div.append(top, fruit, line);
       if (excluded && rec.reasons?.length) div.append(broadcastOneLine(rec.reasons.join(" · "), "broadcast-card-extra"));
-      if (!excluded) {
-        const past = findPastWinningMatches(rec.nums);
-        const tag = past.exact6.length ? `기존1등(${past.exact6[0].roundText})` : past.match5.length ? `5개일치(${past.match5[0].roundText})` : "";
-        if (tag) div.append(broadcastOneLine(tag, "broadcast-card-extra"));
-      }
+
       const kind = excluded ? "excluded" : "normal";
       if (inspectedRecordKey === `${kind}:${idx}`) div.classList.add("active-inspect");
       div.addEventListener("click", e => { if (!e.target.closest(".history-del-btn")) selectHistoryRecordForInspect(rec, idx, kind); });
@@ -5310,11 +5304,11 @@ ${pastHtml}
       const gameFinishedWallMs=Date.now(), gameFinishedMonoMs=performance.now();
       const drawTiming={startedAt:gameStartedWallMs===null?"":formatDrawTimestamp(new Date(gameStartedWallMs)),finishedAt:formatDrawTimestamp(new Date(gameFinishedWallMs)),elapsedSeconds:gameStartedMonoMs===null?"":Math.round(Math.max(0,gameFinishedMonoMs-gameStartedMonoMs))/1000};
       gameStartedWallMs=gameStartedMonoMs=null;
-      isRunning = false; syncGameControlsLockState(); cameraY = WORLD_H - VIEW_H; const top6 = finishedBalls.slice(0, 6); balls = [...top6]; releaseQueue = []; releaseCooldown = 0; rightReleaseCooldown = 0; const sortedNums = top6.map(b => b.num).sort((a, b) => a - b); const row = document.getElementById("pickedRow"); row.innerHTML = ""; sortedNums.forEach(num => { const found = top6.find(x => x.num === num); row.appendChild(createBroadcastBall(num, found)); }); renderSlipPreview(sortedNums); renderResultAnalysis(sortedNums); updateBroadcastCurrentFruit(currentSheetName); const nowObj = new Date(gameFinishedWallMs); const drawnTimeStr = `${nowObj.getFullYear()}.${String(nowObj.getMonth() + 1).padStart(2, "0")}.${String(nowObj.getDate()).padStart(2, "0")} ${String(nowObj.getHours()).padStart(2, "0")}:${String(nowObj.getMinutes()).padStart(2, "0")}:${String(nowObj.getSeconds()).padStart(2, "0")}`; const qual = evaluateDrawQualification(sortedNums); if (!qual.passed) {
+      isRunning = false; syncGameControlsLockState(); cameraY = WORLD_H - VIEW_H; const top6 = finishedBalls.slice(0, 6); balls = [...top6]; releaseQueue = []; chuteReleaseCooldowns.fill(0); const sortedNums = top6.map(b => b.num).sort((a, b) => a - b); const row = document.getElementById("pickedRow"); row.innerHTML = ""; sortedNums.forEach(num => { const found = top6.find(x => x.num === num); row.appendChild(createBroadcastBall(num, found)); }); renderSlipPreview(sortedNums); renderResultAnalysis(sortedNums); updateBroadcastCurrentFruit(currentSheetName); const nowObj = new Date(gameFinishedWallMs); const drawnTimeStr = `${nowObj.getFullYear()}.${String(nowObj.getMonth() + 1).padStart(2, "0")}.${String(nowObj.getDate()).padStart(2, "0")} ${String(nowObj.getHours()).padStart(2, "0")}:${String(nowObj.getMinutes()).padStart(2, "0")}:${String(nowObj.getSeconds()).padStart(2, "0")}`; const qual = evaluateDrawQualification(sortedNums); if (!qual.passed) {
         consecutiveRejectCount++; excludedHistoryRecords.unshift({
-          sheet: currentSheetName, nums: sortedNums, ballDetails: snapshotBroadcastBallDetails(top6), sec: (simTime / 60).toFixed(1), drawnAt: drawnTimeStr, ...drawTiming, reasons: qual.reasons, stats: qual.stats, pat: qual.pat
+          sheet: currentSheetName, gameMode:selectedGameMode, nums: sortedNums, ballDetails: snapshotBroadcastBallDetails(top6), sec: (simTime / 60).toFixed(1), drawnAt: drawnTimeStr, ...drawTiming, reasons: qual.reasons, stats: qual.stats, pat: qual.pat
         }); recordExcelDraw(excludedHistoryRecords[0], qual, true); renderExcludedHistory(); if (consecutiveRejectCount >= MAX_CONSECUTIVE_REJECTS) { autoQueue = 0; consecutiveRejectCount = 0; endAutoPlan("자동 실행 중단 · 연속 제외 제한 도달"); syncGameControlsLockState(); document.getElementById("statusText").textContent = `⚠ 연속 ${MAX_CONSECUTIVE_REJECTS}회 기준 % 미달로 자동 재추첨 중단 (기준 %를 낮춰주세요)`; return; }
-        const remainValidGames = autoQueue + 1; document.getElementById("statusText").textContent = `🚫 기준 미달(${qual.reasons.join(", ")}) → 제외 번호 분류 이동 · 유효 회차 재추첨 중 (남은 목표 ${remainValidGames}회, 연속제외 ${consecutiveRejectCount}회)`; const retryDelayMs = isGameScreenHidden() ? 25 : 420; clearPendingDropTimer(); pendingDropTimerId = setTimeout(() => { pendingDropTimerId = null; if (!isRunning) startDrop(); }, retryDelayMs); return;
+        const remainValidGames = autoQueue + 1; document.getElementById("statusText").textContent = `🚫 기준 미달(${qual.reasons.join(", ")}) → 제외 번호 분류 이동 · 유효 회차 재추첨 중 (남은 목표 ${remainValidGames}회, 연속제외 ${consecutiveRejectCount}회)`; const retryDelayMs = isInstantDrumMode()?0:(isGameScreenHidden() ? 25 : 420); clearPendingDropTimer(); pendingDropTimerId = setTimeout(() => { pendingDropTimerId = null; if (!isRunning) startDrop(); }, retryDelayMs); if(isInstantDrumMode())syncGameControlsLockState(); return;
       }
       consecutiveRejectCount = 0; const finishText = `추첨 완료! (${(simTime / 60).toFixed(1)}초) [${currentSheetName}] 당첨번호: ${sortedNums.map(n => String(n).padStart(2, "0")).join(", ")}`; updateTopInfoBar(finishText, "추첨완료"); document.getElementById("statusText").textContent = finishText; const deferSnap = [...selectedExcludeSheetNames];
       const removeSnap = [...selectedExcludeRemoveSheetNames];
@@ -5323,7 +5317,7 @@ ${pastHtml}
       const deferCountSnap = deferNumsSnap.length;
       const removedCountSnap = removedNumsSnap.length;
       historyRecords.unshift({
-        sheet: currentSheetName, nums: sortedNums, ballDetails: snapshotBroadcastBallDetails(top6), sec: (simTime / 60).toFixed(1), drawnAt: drawnTimeStr, ...drawTiming, deferSheets: deferSnap, removeSheets: removeSnap, deferNums: deferNumsSnap, removedNums: removedNumsSnap, deferCount: deferCountSnap, removedCount: removedCountSnap
+        sheet: currentSheetName, gameMode:selectedGameMode, nums: sortedNums, ballDetails: snapshotBroadcastBallDetails(top6), sec: (simTime / 60).toFixed(1), drawnAt: drawnTimeStr, ...drawTiming, deferSheets: deferSnap, removeSheets: removeSnap, deferNums: deferNumsSnap, removedNums: removedNumsSnap, deferCount: deferCountSnap, removedCount: removedCountSnap
       });
       recordExcelDraw(historyRecords[0], qual, false);
       acceptAutoPlanGame();
@@ -5333,7 +5327,7 @@ ${pastHtml}
         const batch = broadcastSlipBatch.splice(0, 5);
         if (showBroadcastSlipPreview(batch)) return;
       }
-      if (autoQueue > 0) { autoQueue--; const delayMs = isGameScreenHidden() ? 40 : 700; clearPendingDropTimer(); pendingDropTimerId = setTimeout(() => { pendingDropTimerId = null; if (!isRunning) startDrop(); }, delayMs); }
+      if (autoQueue > 0) { autoQueue--; const delayMs = isInstantDrumMode()?0:(isGameScreenHidden() ? 40 : 700); clearPendingDropTimer(); pendingDropTimerId = setTimeout(() => { pendingDropTimerId = null; if (!isRunning) startDrop(); }, delayMs); if(isInstantDrumMode())syncGameControlsLockState(); }
       else if(autoPlanRunning)continueAutoPlanIfDone();
     }
     function deleteHistoryItem(idx) {
@@ -5350,200 +5344,35 @@ ${pastHtml}
       renderBroadcastHistoryList(list, historyRecords, false);
       if (!historyRecords.length) list.innerHTML = '<div class="broadcast-empty">아직 추첨 기록이 없습니다.</div>';
     }
-    function drawChristmasTreeBackdrop() {
-      ctx.save(); ctx.fillStyle = "rgba(34, 197, 94, 0.22)"; ctx.strokeStyle = "rgba(134, 239, 172, 0.45)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(TRACK_CX, 4880); ctx.lineTo(95, 5535); ctx.lineTo(615, 5535); ctx.closePath(); ctx.fill(); ctx.stroke(); const starX = TRACK_CX; const starY = 4878; ctx.fillStyle = "#facc15"; ctx.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 === 0 ? 18 : 8; const ang = -Math.PI / 2 + (i * Math.PI) / 5; const px = starX + Math.cos(ang) * r; const py = starY + Math.sin(ang) * r; if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py); }
-      ctx.closePath(); ctx.fill(); ctx.restore();
+    function drawWorld(){drawDrum();}
+    const MIN_SERIES_COUNT = 5;
+    const DEFAULT_SERIES_STEP = 5;
+    const SERIES_STEP_OPTIONS=Object.freeze([5,10,50,100,500,1000]);
+    let selectedSeriesCount = MIN_SERIES_COUNT, selectedSeriesStep=DEFAULT_SERIES_STEP;
+    function isValidSeriesStep(value){
+      return SERIES_STEP_OPTIONS.includes(value);
     }
-    function drawSeasonalScenery(tc){
-      if(tc.particle==="none")return;
-      // Scenery only: no collisions, no change to the random number engine.
-      if(!tc.month||tc.month===12){drawChristmasTreeBackdrop();return;}
-      ctx.save();ctx.textAlign="center";ctx.textBaseline="middle";
-      const from=Math.max(0,Math.floor((cameraY-400)/460)),to=Math.ceil((cameraY+VIEW_H+400)/460);
-      ctx.globalAlpha=.17;ctx.fillStyle=tc.accent;ctx.font='98px "Segoe UI Emoji","Apple Color Emoji",sans-serif';
-      for(let i=from;i<=to;i++){const y=240+i*460;if(y>WORLD_H-150)continue;ctx.fillText(tc.motif,i%2?TRACK_LEFT+104:TRACK_RIGHT-104,y);}
-      ctx.globalAlpha=.22;ctx.font='190px "Segoe UI Emoji","Apple Color Emoji",sans-serif';
-      if(cameraY<5500&&cameraY+VIEW_H>4900)ctx.fillText(tc.motif,TRACK_CX,5200);
-      ctx.restore();
+    function updateSeriesStepDisplay(){
+      const input=document.getElementById("seriesStepInput");
+      if(input){input.value=String(selectedSeriesStep);input.setAttribute("aria-invalid","false");}
+      const down=document.getElementById("stepDownBtn"),up=document.getElementById("stepUpBtn");
+      if(down){down.title=selectedSeriesStep+"회 감소 (최소 5회)";down.setAttribute("aria-label",down.title);}
+      if(up){up.title=selectedSeriesStep+"회 증가";up.setAttribute("aria-label",up.title);}
     }
-    // A deterministic viewport weather layer, independent of the draw's random numbers.
-    let weatherPeak=0,weatherLastTime=-1;
-    function weatherProgress(){
-      if(simTime<weatherLastTime)weatherPeak=0;
-      weatherLastTime=simTime;
-      let lead=0;for(const ball of balls)if(ball.released||ball.finished)lead=Math.max(lead,ball.y);
-      weatherPeak=Math.max(weatherPeak,Math.max(0,Math.min(1,lead/FINISH_Y)));
-      return weatherPeak;
+    function commitSeriesStep(){
+      const input=document.getElementById("seriesStepInput");
+      if(!rankSettingsLocked()&&pendingDropTimerId===null&&input&&isValidSeriesStep(Number(input.value)))selectedSeriesStep=Number(input.value);
+      updateSeriesStepDisplay();
+      return selectedSeriesStep;
     }
-    function weatherProfile(kind,progress){
-      const storm=kind==="storm",rain=storm||kind==="rain"||kind==="rain-petal"||kind==="rain-leaf";
-      const p=Math.max(0,Math.min(1,progress));
-      const countBetween=(min,max)=>Math.round(min+(max-min)*p);
-      const mixed=kind==="rain-petal"||kind==="rain-leaf";
-      const accentCount=kind==="rain-petal"?countBetween(5,10):kind==="rain-leaf"?countBetween(8,15):0;
-      const count=storm?countBetween(30,50):rain?countBetween(15,30)+accentCount:
-        kind==="leaf"?countBetween(8,15):kind==="petal"?countBetween(5,10):countBetween(22,71);
-      return {count,accentCount,mixed,
-        size:1+1.05*progress,opacity:.59+.24*progress,storm,rain};
+    function changeSeriesCount(direction){
+      if(rankSettingsLocked()||pendingDropTimerId!==null)return;
+      const step=commitSeriesStep();
+      const units=selectedSeriesCount/step;
+      const next=direction<0?Math.max(MIN_SERIES_COUNT,(Math.ceil(units)-1)*step):(Math.floor(units)+1)*step;
+      if(Number.isSafeInteger(next)){selectedSeriesCount=next;updateSeriesCountDisplay();}
     }
-    function weatherSeed(i,salt){let n=((i+1)*7919+(salt+1)*104729)%65521;n=(Math.imul(n,48271)>>>0)%65521;return n/65521;}
-    function drawSeasonalParticles(tc){
-      if(tc.particle==="none")return;
-      const kind=tc.particle||"snow",progress=weatherProgress(),profile=weatherProfile(kind,progress);
-      const margin=160,h=VIEW_H+margin*2,w=TRACK_W;
-      // Visual weather stays behind the draw balls and does not affect physics.
-      ctx.save();ctx.beginPath();ctx.rect(TRACK_LEFT,cameraY,w,VIEW_H);ctx.clip();
-      for(let i=0;i<profile.count;i++){
-        let type=kind,seedIndex=i;
-        if(profile.mixed){
-          // Separate limits for flowers/leaves and rain. Keep the seed stable when
-          // the number of particles grows, so existing particles don't jump.
-          if(i<profile.accentCount){
-            type=kind==="rain-petal"?"petal":"leaf";seedIndex=i*3;
-          }else{
-            type="rain";
-            const rainIndex=i-profile.accentCount;
-            seedIndex=Math.floor(rainIndex/2)*3+1+rainIndex%2;
-          }
-        }
-        if(kind==="heart-snow")type=i%5===0?"heart":"snow";
-        if(kind==="storm")type="rain";
-        const a=weatherSeed(seedIndex,0),b=weatherSeed(seedIndex,1),c=weatherSeed(seedIndex,2),d=weatherSeed(seedIndex,3);
-        const rain=type==="rain";
-        const speed=rain?(profile.storm?11:7)+d*5: type==="leaf"?1.5+d*1.5:1+d*1.7;
-        const t=simTime*(speed*(rain?1:0.85)),baseY=((b*h+t)%h+h)%h-margin;
-        const drift=rain?-t*.22:Math.sin(simTime*.018+c*6.283)*22+simTime*(type==="leaf"?.42:.14);
-        const x=TRACK_LEFT+((a*w+drift)%w+w)%w,y=cameraY+baseY;
-        const base=type==="leaf"||type==="petal"?8+c*6:type==="heart"?6+c*4:4+c*4.5;
-        const r=base*profile.size*1.5*(type==="petal"?.65:1);
-        ctx.save();ctx.translate(x,y);ctx.globalAlpha=profile.opacity*(.72+.28*d);
-        if(type==="snow"){
-          // Large six-point snow crystals rather than tiny dots.
-          ctx.rotate(c*6.28+simTime*.004);ctx.strokeStyle="#F0F7FF";ctx.lineWidth=1.8+progress*1.1;ctx.lineCap="round";
-          for(let j=0;j<6;j++){
-            const ang=j*Math.PI/3,ux=Math.cos(ang),uy=Math.sin(ang);
-            ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(ux*r,uy*r);ctx.stroke();
-            for(const sign of [-1,1]){const q=ang+sign*2.4;ctx.beginPath();ctx.moveTo(ux*r*.67,uy*r*.67);ctx.lineTo(ux*r*.67+Math.cos(q)*r*.38,uy*r*.67+Math.sin(q)*r*.38);ctx.stroke();}
-          }
-          ctx.fillStyle="#FFFFFF";ctx.beginPath();ctx.arc(0,0,Math.max(1,r*.15),0,Math.PI*2);ctx.fill();
-        }else if(rain){
-          const len=((profile.storm?48:30)+r*(profile.storm?4.1:3.05))*.65;
-          ctx.strokeStyle=profile.storm?"#B9DDF7":"#A9D2F2";ctx.lineWidth=((profile.storm?2.7:1.875)+r*.22)*.70;ctx.lineCap="round";
-          ctx.beginPath();ctx.moveTo(len*.24,-len);ctx.lineTo(0,0);ctx.stroke();
-        }else if(type==="leaf"){
-          ctx.rotate(c*6.28+Math.sin(simTime*.035+seedIndex)*1.3);
-          ctx.fillStyle=kind==="rain-leaf"?["#9FC76C","#79B98D","#D1E39D"][seedIndex%3]:["#E8A340","#CE692C","#E7C05D","#C74E3A"][seedIndex%4];
-          if(kind==="rain-leaf"){
-            ctx.beginPath();ctx.moveTo(0,-r*1.35);ctx.bezierCurveTo(r*1.35,-r*.5,r*.7,r*.95,0,r*1.35);ctx.bezierCurveTo(-r*.7,r*.95,-r*1.35,-r*.5,0,-r*1.35);ctx.fill();
-          }else{
-            // Recognisable maple silhouette with the same large radius.
-            const shape=[[0,-1.5],[.22,-.64],[.68,-1.03],[.57,-.30],[1.30,-.48],[.98,.12],[1.40,.36],[.42,.64],[.13,.91],[.10,1.40],[-.06,1.40],[-.09,.91],[-.42,.64],[-1.40,.36],[-.98,.12],[-1.30,-.48],[-.57,-.30],[-.68,-1.03],[-.22,-.64]];
-            ctx.beginPath();for(let j=0;j<shape.length;j++){const [px,py]=shape[j];if(j===0)ctx.moveTo(px*r,py*r);else ctx.lineTo(px*r,py*r);}ctx.closePath();ctx.fill();
-          }
-          ctx.strokeStyle=kind==="rain-leaf"?"#527747":"#85472B";ctx.lineWidth=1+progress*.7;ctx.beginPath();ctx.moveTo(0,-r*.9);ctx.lineTo(0,r*1.1);ctx.stroke();
-        }else if(type==="petal"){
-          // Whole cherry blossom, five petals and a warm centre.
-          ctx.rotate(c*6.28+Math.sin(simTime*.02+seedIndex));ctx.fillStyle="#F6BDD7";
-          for(let j=0;j<5;j++){const ang=j*Math.PI*2/5;ctx.save();ctx.rotate(ang);ctx.beginPath();ctx.ellipse(0,-r*.67,r*.46,r*.69,0,0,Math.PI*2);ctx.fill();ctx.restore();}
-          ctx.fillStyle="#D96B9A";ctx.beginPath();ctx.arc(0,0,r*.30,0,Math.PI*2);ctx.fill();
-          ctx.fillStyle="#F8E6B5";ctx.beginPath();ctx.arc(0,0,r*.12,0,Math.PI*2);ctx.fill();
-        }else if(type==="heart"){
-          ctx.fillStyle="#EE9EBA";ctx.beginPath();ctx.moveTo(0,r);ctx.bezierCurveTo(-r*2,-r*.5,-r,-r*1.6,0,-r*.45);ctx.bezierCurveTo(r,-r*1.6,r*2,-r*.5,0,r);ctx.fill();
-        }
-        ctx.restore();
-      }
-      ctx.restore();
-    }
-    // Presentation-only sizing: preserve the existing collision radius and draw engine.
-    const LIVE_BALL_VISUAL_SCALE=1.20;
-    function isVisibleLiveBall(b){
-      return Boolean(b.finished||(isRunning&&b.released&&!b.queued));
-    }
-    // Translucent faceted ice shell, with gradual melting in the final quarter.
-    function drawLiveFrozenBallIce(b,r){
-      const f=liveGustFrozen.get(b);
-      if(!isRunning||!f||simTime>=f.until)return;
-      const remaining=(f.until-simTime)/f.duration;
-      const melt=Math.min(1,Math.max(0,remaining/.27));
-      const outer=r*(1.04+.26*melt);
-      ctx.save();ctx.globalAlpha*=melt;ctx.lineJoin="round";
-      const vertex=(i,scale=1)=>{
-        const angle=-Math.PI/2+i*Math.PI/5;
-        const radius=outer*(i%2===0?1:.90)*scale;
-        return [b.x+Math.cos(angle)*radius,b.y+Math.sin(angle)*radius];
-      };
-      ctx.beginPath();
-      for(let i=0;i<10;i++){const [x,y]=vertex(i);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}
-      ctx.closePath();
-      const ice=ctx.createLinearGradient(b.x-outer,b.y-outer,b.x+outer,b.y+outer);
-      ice.addColorStop(0,"rgba(220,250,255,.48)");
-      ice.addColorStop(.5,"rgba(97,192,232,.17)");
-      ice.addColorStop(1,"rgba(171,232,255,.42)");
-      ctx.fillStyle=ice;ctx.fill();
-      ctx.strokeStyle="rgba(191,240,255,.98)";ctx.lineWidth=Math.max(1.4,r*.13);ctx.stroke();
-      // Facets and white frost stay around the edge so the ball number remains legible.
-      for(let i=0;i<10;i++){
-        const [x,y]=vertex(i),[x2,y2]=vertex((i+1)%10);
-        const a=-Math.PI/2+(i+.5)*Math.PI/5;
-        ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(b.x+Math.cos(a)*r*.73,b.y+Math.sin(a)*r*.73);ctx.lineTo(x2,y2);ctx.closePath();
-        ctx.fillStyle=i%2?"rgba(101,204,249,.24)":"rgba(231,252,255,.46)";ctx.fill();
-        ctx.strokeStyle="rgba(226,250,255,.68)";ctx.lineWidth=.75;ctx.stroke();
-      }
-      ctx.strokeStyle="#e9fbff";ctx.lineWidth=Math.max(1,r*.075);ctx.lineCap="round";
-      ctx.beginPath();ctx.arc(b.x,b.y,r*.91,Math.PI*1.04,Math.PI*1.66);ctx.stroke();
-      ctx.restore();
-      // A few blue droplets descend and fade as the shell thaws.
-      if(melt<1){
-        const progress=1-melt;
-        ctx.save();ctx.globalAlpha*=Math.sin(Math.PI*progress)*.85;ctx.fillStyle="#94dcfa";
-        for(let i=0;i<3;i++){
-          const x=b.x+(i-1)*r*.72,y=b.y+r*(.88+progress*(1+i*.2));
-          ctx.beginPath();ctx.ellipse(x,y,r*.085,r*.15,0,0,Math.PI*2);ctx.fill();
-        }
-        ctx.restore();
-      }
-    }
-    function drawRealisticLottoBall(b) {
-      const r=b.r*LIVE_BALL_VISUAL_SCALE,st=getBallStyle(b.num);
-      ctx.beginPath();ctx.arc(b.x+2,b.y+3,r,0,Math.PI*2);ctx.fillStyle="rgba(0,0,0,0.42)";ctx.fill();
-      const grad=ctx.createRadialGradient(b.x-r*.35,b.y-r*.35,r*.12,b.x,b.y,r);
-      grad.addColorStop(0,st.light);grad.addColorStop(.55,st.main);grad.addColorStop(1,st.dark);
-      ctx.beginPath();ctx.arc(b.x,b.y,r,0,Math.PI*2);ctx.fillStyle=grad;ctx.fill();
-      ctx.strokeStyle=b.finished?"#22c55e":"#090d16";ctx.lineWidth=b.finished?3:1.4;ctx.stroke();
-      ctx.beginPath();ctx.arc(b.x,b.y,r*.64,0,Math.PI*2);ctx.fillStyle="rgba(255,255,255,.94)";ctx.fill();
-      ctx.fillStyle="#090d16";ctx.font=`900 ${Math.round(r*.87)}px sans-serif`;ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(String(b.num),b.x,b.y+.5);
-      drawLiveFrozenBallIce(b,r);
-    }
-    function drawWorld() {
-      const tc=window.liveThemeCanvas||{bg:"#000000",track:"#020202",rail:"#848F97",accent:"#C6A36F"};
-      ctx.clearRect(0, 0, VIEW_W, VIEW_H); ctx.save(); ctx.translate(0, -cameraY); const bgGrad = ctx.createLinearGradient(0, 0, 0, WORLD_H); bgGrad.addColorStop(0, tc.track+"66"); bgGrad.addColorStop(0.65, tc.track+"44"); bgGrad.addColorStop(1, tc.bg+"88"); ctx.fillStyle = bgGrad; ctx.fillRect(TRACK_LEFT, 20, TRACK_W, WORLD_H - 40); drawSeasonalScenery(tc); drawSeasonalParticles(tc); drawLiveGustZones();
-      ctx.fillStyle = tc.rail+"22"; ctx.fillRect(FINAL_LEFT_X, FINAL_TOP_Y, FINAL_RIGHT_X - FINAL_LEFT_X, FINAL_BOT_Y - FINAL_TOP_Y); ctx.save();
-      // Two open chutes; the shared loading queue remains hidden above the viewport.
-      ctx.strokeStyle="#4ade80";ctx.lineWidth=3.5;ctx.lineCap="butt";ctx.beginPath();
-      for(const chuteX of DROP_CHUTE_XS){
-        ctx.moveTo(chuteX-DROP_CHUTE_HALF_W,TUNNEL_BOT);ctx.lineTo(chuteX-DROP_CHUTE_HALF_W,DROP_CHUTE_BOT);
-        ctx.moveTo(chuteX+DROP_CHUTE_HALF_W,TUNNEL_BOT);ctx.lineTo(chuteX+DROP_CHUTE_HALF_W,DROP_CHUTE_BOT);
-      }
-      ctx.stroke(); ctx.restore(); ctx.fillStyle = "rgba(34, 197, 94, 0.22)"; ctx.fillRect(TRACK_LEFT, FINISH_Y, TRACK_W, WORLD_H - 20 - FINISH_Y); ctx.strokeStyle = "#22c55e"; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.moveTo(TRACK_LEFT, FINISH_Y); ctx.lineTo(TRACK_RIGHT, FINISH_Y); ctx.stroke(); ctx.fillStyle = "#86efac"; ctx.font = "900 14px sans-serif"; ctx.textAlign = "center"; ctx.fillText("GOAL", TRACK_CX, FINISH_Y + 34); ctx.lineCap = "round"; for (const w of walls) { ctx.strokeStyle = w.color; ctx.lineWidth = w.thick; ctx.beginPath(); ctx.moveTo(w.x1, w.y1); ctx.lineTo(w.x2, w.y2); ctx.stroke(); }
-      for (const g of gates) {
-        const maxClosed = g.width * (g.maxCloseRatio ?? 0.54); ctx.strokeStyle = tc.rail+"99"; ctx.setLineDash([4, 4]); ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(g.x1, g.y); ctx.lineTo(g.x1 + maxClosed, g.y); ctx.stroke(); ctx.setLineDash([]); const closedWidth = getGateClosedWidth(g); if (closedWidth > 2) { ctx.strokeStyle = tc.accent; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(g.x1, g.y); ctx.lineTo(g.x1 + closedWidth, g.y); ctx.stroke(); }
-      }
-      for (const p of pegs) { ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fillStyle = p.color || "#e0f2fe"; ctx.fill(); ctx.strokeStyle = p.isSnowDot ? tc.rail : tc.rail; ctx.lineWidth = p.isSnowDot ? 1.8 : 1.2; ctx.stroke(); }
-      for (const om of ornaments) { ctx.beginPath(); ctx.arc(om.x, om.y, om.r, 0, Math.PI * 2); ctx.fillStyle = om.color; ctx.fill(); ctx.strokeStyle = "#fef9c3"; ctx.lineWidth = 1.8; ctx.stroke(); }
-      for (const sp of spinners) {
-        const stepAng = (Math.PI * 2) / sp.blades; const bladeCount = sp.blades === 4 ? 2 : 1; for (let k = 0; k < bladeCount; k++) { const ang = sp.angle + k * stepAng; const cos = Math.cos(ang); const sin = Math.sin(ang); ctx.strokeStyle = sp.isFinalRotor ? "#4ade80" : tc.rail; ctx.lineWidth = sp.isFinalRotor ? 10 : 9; ctx.beginPath(); ctx.moveTo(sp.x - cos * sp.len, sp.y - sin * sp.len); ctx.lineTo(sp.x + cos * sp.len, sp.y + sin * sp.len); ctx.stroke(); }
-        ctx.beginPath(); ctx.arc(sp.x, sp.y, 10, 0, Math.PI * 2); ctx.fillStyle = tc.accent; ctx.fill(); ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.6; ctx.stroke();
-      }
-      // The upper loading chamber stays opaque. Show a ball only as it exits the central chute.
-      ctx.save();ctx.beginPath();ctx.rect(TRACK_LEFT-40,TUNNEL_BOT,TRACK_W+80,WORLD_H-TUNNEL_BOT+40);ctx.clip();
-      for (const b of balls) { if(isVisibleLiveBall(b))drawRealisticLottoBall(b); }
-      ctx.restore();
-      ctx.restore(); const mmX = 702; const mmY = 16; const mmW = 72; const mmH = VIEW_H - 32; ctx.fillStyle = tc.bg; ctx.fillRect(mmX, mmY, mmW, mmH); ctx.strokeStyle = tc.rail+"BB"; ctx.lineWidth = 1.5; ctx.strokeRect(mmX, mmY, mmW, mmH); const treePy = mmY + (5200 / WORLD_H) * mmH; ctx.fillStyle = "rgba(143, 166, 179, 0.28)"; ctx.fillRect(mmX + 4, treePy - 12, mmW - 8, 24); const finPy = mmY + (FINISH_Y / WORLD_H) * mmH; ctx.strokeStyle = "#22c55e"; ctx.beginPath(); ctx.moveTo(mmX + 2, finPy); ctx.lineTo(mmX + mmW - 2, finPy); ctx.stroke(); const camBoxY = mmY + (cameraY / WORLD_H) * mmH; const camBoxH = (VIEW_H / WORLD_H) * mmH; ctx.strokeStyle = tc.rail; ctx.lineWidth = 1.6; ctx.strokeRect(mmX + 2, camBoxY, mmW - 4, camBoxH); for (const b of balls) { if(!isVisibleLiveBall(b)||b.y<TUNNEL_BOT)continue; const bx = mmX + 6 + ((b.x - TRACK_LEFT) / TRACK_W) * (mmW - 12); const by = mmY + (b.y / WORLD_H) * mmH; ctx.beginPath(); ctx.arc(bx, by, 3.3, 0, Math.PI * 2); ctx.fillStyle = getBallStyle(b.num).main; ctx.fill(); ctx.strokeStyle = "#090d16"; ctx.lineWidth = 0.8; ctx.stroke(); }
-      ctx.fillStyle = tc.rail; ctx.font = "bold 9.5px sans-serif"; ctx.textAlign = "center"; ctx.fillStyle = "#86efac"; ctx.fillText("GOAL", mmX + mmW / 2, finPy - 3);
-    }
-    canvas.addEventListener("mousedown", (e) => { isDragging = true; manualCameraOverride = true; dragStartY = e.clientY; dragStartCamY = cameraY; }); window.addEventListener("mousemove", (e) => { if (!isDragging) return; const dy = (e.clientY - dragStartY) * 2.2; cameraY = Math.max(0, Math.min(WORLD_H - VIEW_H, dragStartCamY - dy)); }); window.addEventListener("mouseup", () => { isDragging = false; }); canvas.addEventListener("wheel", (e) => { e.preventDefault(); manualCameraOverride = true; cameraY = Math.max(0, Math.min(WORLD_H - VIEW_H, cameraY + e.deltaY * 0.9)); }, { passive: false }); canvas.addEventListener("touchstart", (e) => {
-      if (e.touches.length === 1) { isDragging = true; manualCameraOverride = true; dragStartY = e.touches[0].clientY; dragStartCamY = cameraY; }
-    }, { passive: true }); canvas.addEventListener("touchmove", (e) => { if (!isDragging || e.touches.length !== 1) return; const dy = (e.touches[0].clientY - dragStartY) * 2.2; cameraY = Math.max(0, Math.min(WORLD_H - VIEW_H, dragStartCamY - dy)); }, { passive: true }); canvas.addEventListener("touchend", () => { isDragging = false; }); const MIN_SERIES_COUNT = 5; let selectedSeriesCount = MIN_SERIES_COUNT; function updateSeriesCountDisplay() {
+    function updateSeriesCountDisplay() {
       const valEl = document.getElementById("customCountVal"); if (valEl) { valEl.textContent = `${selectedSeriesCount}회`; }
       const seriesBtn=document.getElementById("startSelectedSeriesBtn");
       if(seriesBtn){
@@ -5558,12 +5387,15 @@ ${pastHtml}
     function syncGameScreenVisibility() {
       const hidden = isGameScreenHidden(); const notice = document.getElementById("hiddenScreenNotice"); const badge = document.getElementById("instantModeBadge"); if (canvas) { canvas.style.display = hidden ? "none" : "block"; }
       if (notice) { notice.style.display = hidden ? "flex" : "none"; }
-      if (badge) { badge.textContent = hidden ? `숨김 · ${HIDDEN_MAX_SPEED_MULT.toFixed(0)}x 최대속도` : "화면 표시 중"; badge.style.color = hidden ? "#fde047" : "#94a3b8"; }
+      const desc=document.getElementById("hiddenScreenModeDescription");
+      if(desc)desc.textContent="번호를 즉시 추첨합니다.";
+      if (badge) { badge.textContent = hidden ? "숨김 · 즉시 추첨" : "화면 표시 중"; badge.style.color = hidden ? "#fde047" : "#94a3b8"; }
       document.dispatchEvent(new Event("gamevisibilitychange"));
       if (isRunning) {
         document.getElementById("statusText").textContent = hidden
-          ? `⚡ 화면 숨김 · 최대 속도(${HIDDEN_MAX_SPEED_MULT.toFixed(0)}x)로 실제 게임 진행 중...`
-          : `기울어진 막대에서 순서대로 낙하 중... (대기 ${releaseQueue.length}개 · ${finishedBalls.length} / 6구 도착)`;
+          ? "화면 숨김 · 즉시 추첨 중"
+          : "추첨통 혼합 중";
+        queueInstantDrumFinish();
       }
     }
     document.getElementById("speedDownBtn").onclick = () => {
@@ -5572,12 +5404,16 @@ ${pastHtml}
       if (gameSpeedIndex < GAME_SPEED_OPTIONS.length - 1) { gameSpeedIndex++; updateGameSpeedDisplay(); }
     }; document.getElementById("hideGameScreenChk").addEventListener("change", syncGameScreenVisibility); document.getElementById("showGameScreenBtn").addEventListener("click", () => {
       const chk = document.getElementById("hideGameScreenChk"); if (chk) { chk.checked = false; syncGameScreenVisibility(); }
-    }); document.getElementById("stepDownBtn").onclick = () => {
-      if (selectedSeriesCount > MIN_SERIES_COUNT) { selectedSeriesCount = Math.max(MIN_SERIES_COUNT, selectedSeriesCount - 5); updateSeriesCountDisplay(); }
-    }; document.getElementById("stepUpBtn").onclick = () => { if (Number.isSafeInteger(selectedSeriesCount + 5)) { selectedSeriesCount += 5; updateSeriesCountDisplay(); } }; document.getElementById("startSelectedSeriesBtn").onclick = () => {
+    });
+    const seriesStepInput=document.getElementById("seriesStepInput");
+    seriesStepInput.addEventListener("change",commitSeriesStep);
+    updateSeriesStepDisplay();
+    document.getElementById("stepDownBtn").onclick = () => changeSeriesCount(-1);
+    document.getElementById("stepUpBtn").onclick = () => changeSeriesCount(1);
+    document.getElementById("startSelectedSeriesBtn").onclick = () => {
       if (isGameTabClosedWindow()) { applyGameTabScheduleState(); return; }
-      if (!syncManualNumInputIfEdited(true)) return; if (!ensureMinimumCandidatePool(7)) return; const count = selectedSeriesCount; autoQueue = Math.max(0, count - 1); consecutiveRejectCount = 0; startDrop();
-    }; document.getElementById("startBtn").onclick = () => { autoQueue = 0; consecutiveRejectCount = 0; startDrop(); }; document.getElementById("stopGameBtn").onclick = stopGame; document.getElementById("resetGameBtn").onclick = resetGameToInitialState; function getLottoBallColorSet(num) { if (num <= 10) return { bg: "#facc15", border: "#ca8a04", text: "#111827" }; if (num <= 20) return { bg: "#38bdf8", border: "#0284c7", text: "#0f172a" }; if (num <= 30) return { bg: "#f87171", border: "#dc2626", text: "#ffffff" }; if (num <= 40) return { bg: "#94a3b8", border: "#475569", text: "#ffffff" }; return { bg: "#4ade80", border: "#16a34a", text: "#052e16" }; }
+      if (!syncManualNumInputIfEdited(true)) return; if (!ensureMinimumCandidatePool(7)) return; const count = selectedSeriesCount; beginPersonalSeries(count); autoQueue = Math.max(0, count - 1); consecutiveRejectCount = 0; startDrop();
+    }; document.getElementById("startBtn").onclick = () => { beginPersonalSeries(1);autoQueue = 0; consecutiveRejectCount = 0; startDrop(); }; document.getElementById("stopGameBtn").onclick = stopGame; document.getElementById("resetGameBtn").onclick = resetGameToInitialState; function getLottoBallColorSet(num) { if (num <= 10) return { bg: "#facc15", border: "#ca8a04", text: "#111827" }; if (num <= 20) return { bg: "#38bdf8", border: "#0284c7", text: "#0f172a" }; if (num <= 30) return { bg: "#f87171", border: "#dc2626", text: "#ffffff" }; if (num <= 40) return { bg: "#94a3b8", border: "#475569", text: "#ffffff" }; return { bg: "#4ade80", border: "#16a34a", text: "#052e16" }; }
     function wrapCanvasTextLinesFull(sctx, text, maxWidth) {
       const str = String(text || "").trim(); if (!str) return []; const lines = []; let current = ""; for (const ch of str) {
         const candidate = current + ch; if (sctx.measureText(candidate).width <= maxWidth) { current = candidate; } else { if (current) lines.push(current); current = ch; }
@@ -5600,14 +5436,14 @@ ${pastHtml}
     function drawCombinedSlipCanvas(gameRecords, pageIndex, totalPages, totalGamesCount, nowStr) {
       const slipW = 1360; const leftCardX = 28; const leftCardW = 430; const rightCardX = 472; const rightCardW = 860; const rightTextMaxW = rightCardW - 28; const startY = 122; const gapY = 12; const gameLabels = ["GAME 1", "GAME 2", "GAME 3", "GAME 4", "GAME 5"]; const measureCtx = document.createElement("canvas").getContext("2d"); const rowSpecs = []; for (let g = 0; g < 5; g++) {
         const rec = gameRecords[g]; if (!rec || !Array.isArray(rec.nums) || rec.nums.length !== 6) { rowSpecs.push({ hasRec: false, height: 112, label: gameLabels[g] }); continue; }
-        const sorted = [...rec.nums].sort((a, b) => a - b); const stats = analyzeLottoNumbers(sorted); const pat = stats ? evaluatePatternProbability(sorted, stats) : null; const past = findPastWinningMatches(sorted); const rawSheetLabel = typeof getFruitLabel === "function"
+        const sorted = [...rec.nums].sort((a, b) => a - b); const stats = analyzeLottoNumbers(sorted); const pat = stats ? evaluatePatternProbability(sorted, stats) : null; const past = null; const rawSheetLabel = typeof getFruitLabel === "function"
           ? getFruitLabel(rec.sheet || currentSheetName)
           : (rec.sheet || currentSheetName); const timeTag = rec.drawnAt ? ` · ${rec.drawnAt}` : (rec.time ? ` · ${rec.time}` : ""); const secTag = rec.sec ? ` (${rec.sec}s)` : ""; const titleFull = `[${gameLabels[g]}] ${rawSheetLabel}${secTag}${timeTag}`; measureCtx.font = "900 13px 'Malgun Gothic', sans-serif"; const titleLines = wrapCanvasTextLinesFull(measureCtx, titleFull, rightTextMaxW - 116); const statLines = []; if (stats) { const consecDetail = stats.consec.runCount > 0 ? `${stats.consec.patternLabel}[${stats.consec.runsText}]` : "없음"; const sumPctTxt = pat ? `${pat.sumPassPct}%` : "-"; const oddPctTxt = pat ? (pat.oddEvenIncluded ? `${pat.oddEvenScorePct.toFixed(1)}%` : "0%") : "-"; const lowPctTxt = pat ? (pat.lowHighIncluded ? `${pat.lowHighScorePct.toFixed(1)}%` : "0%") : "-"; const consPctTxt = pat ? (pat.consecIncluded ? `${pat.consecScorePct.toFixed(1)}%` : "0%") : "-"; measureCtx.font = "700 12px 'Malgun Gothic', sans-serif"; const lineA = `총합: ${stats.sum}점(${sumPctTxt}) | 홀짝: ${stats.oddEvenText}(${oddPctTxt}) | 고저: ${stats.lowHighText}(${lowPctTxt})`; const lineB = `연속: ${consecDetail}(${consPctTxt}) | AC값: ${stats.ac} | 끝수합: ${stats.endDigitSum}`; statLines.push(...wrapCanvasTextLinesFull(measureCtx, lineA, rightTextMaxW)); statLines.push(...wrapCanvasTextLinesFull(measureCtx, lineB, rightTextMaxW)); }
         const dropRawLines = buildFullExcludeDropLines(rec); const dropLines = []; measureCtx.font = "700 11.5px 'Malgun Gothic', sans-serif"; dropRawLines.forEach(dl => { dropLines.push(...wrapCanvasTextLinesFull(measureCtx, dl, rightTextMaxW)); }); const patDetailText = pat
           ? (pat.combinedPatternPct === 0
             ? `종합패턴 0.0% (${(pat.excludedReasons || []).join(" · ")})`
             : `종합패턴 ${pat.combinedPatternPct.toFixed(1)}% · ${pat.gradeLabel} · 역대합계 ${pat.minHistSum}~${pat.maxHistSum}(평균 ${pat.avgHistSum.toFixed(1)}점, 동일합 ${pat.exactSumHits}회/${pat.exactSumHistPct.toFixed(1)}%)`)
-          : ""; const patLines = patDetailText ? wrapCanvasTextLinesFull(measureCtx, patDetailText, rightTextMaxW) : []; const pastFullText = buildFullPastMatchText(past); measureCtx.font = "800 11.5px 'Malgun Gothic', sans-serif"; const pastLines = wrapCanvasTextLinesFull(measureCtx, pastFullText, rightTextMaxW); const headerBlockH = Math.max(26, titleLines.length * 17 + 8); const contentLinesCount = statLines.length + dropLines.length + patLines.length + pastLines.length; const computedH = Math.max(122, 12 + headerBlockH + contentLinesCount * 16 + 16); rowSpecs.push({
+          : ""; const patLines = patDetailText ? wrapCanvasTextLinesFull(measureCtx, patDetailText, rightTextMaxW) : []; const pastFullText = ""; measureCtx.font = "800 11.5px 'Malgun Gothic', sans-serif"; const pastLines = []; const headerBlockH = Math.max(26, titleLines.length * 17 + 8); const contentLinesCount = statLines.length + dropLines.length + patLines.length + pastLines.length; const computedH = Math.max(122, 12 + headerBlockH + contentLinesCount * 16 + 16); rowSpecs.push({
             hasRec: true, height: computedH, label: gameLabels[g], sorted, stats, pat, past, titleLines, statLines, dropLines, patLines, pastLines, headerBlockH
           });
       }
@@ -5653,9 +5489,9 @@ ${pastHtml}
       if(!dialog||!imageArea||!status||!saveBtn||!confirmBtn||!closeBtn||!stopBtn)return false;
       try{
         const currentTotal=historyRecords.length;
-        const page=Math.max(0,Math.ceil(currentTotal/5)-1);
+        const progress=nextPersonalSlipPage(currentTotal),page=progress.page;
         const createdAt=new Date();
-        const slip=drawCombinedSlipCanvas(records,page,Math.max(1,page+1),currentTotal,createdAt.toLocaleString("ko-KR",{hour12:false}));
+        const slip=drawCombinedSlipCanvas(records,page,progress.totalPages,progress.totalGames,createdAt.toLocaleString("ko-KR",{hour12:false}));
         const alt=records.map((rec,i)=>(i+1)+"번째 게임: "+rec.nums.join(", ")).join(" / ");
         slip.setAttribute("role","img");slip.setAttribute("aria-label",alt);
         const filename="넘버랩_5게임_"+localFileStamp(createdAt)+"_세트"+String(page+1).padStart(5,"0")+".png";
@@ -6092,10 +5928,7 @@ ${pastHtml}
           : SHEET_NAMES.filter(s => String(s).includes("제외")); return { includeSheets, excludeSheets };
     }
     // Common range for every inclusion fruit; do not invent missing ranks.
-    const DEFAULT_FRUIT_RANK=25;
-    let fruitRankPreference=DEFAULT_FRUIT_RANK;
-    let fruitRankGlobal=DEFAULT_FRUIT_RANK;
-    let fruitRankRevision=0;
+    const DEFAULT_FRUIT_RANK=15;
     function fullOrLegacy(row){
       if(!row)return [];
       const legacy=(row.ranks15||[]).filter(n=>Number.isInteger(n)&&n>=1&&n<=45);
@@ -6104,17 +5937,16 @@ ${pastHtml}
       return [...new Set(legacy)];
     }
     function selectedRankRow(parsed){return parsed.predRow&&fullOrLegacy(parsed.predRow).length>=6?parsed.predRow:parsed.drawRows?.[0];}
-    function rankLimitFor(name){return fruitRankGlobal;}
+    function rankLimitFor(name){return DEFAULT_FRUIT_RANK;}
     // Historical views may specify an independent lookup range.
     function infoRankWidth(parsed,excludeMode=null,requested=rankLimitFor()){
       if(excludeMode)return excludeRankLimit(excludeMode);
-      const available=fullOrLegacy(selectedRankRow(parsed)).length;
-      return Math.min(requested,available>=45?45:15);
+      return DEFAULT_FRUIT_RANK;
     }
     function infoRankCaption(parsed,excludeMode=null,requested=rankLimitFor()){
       const width=infoRankWidth(parsed,excludeMode,requested);
       if(excludeMode)return excludeModeLabel(excludeMode)+" TOP "+width+" 고정";
-      return "조회 TOP "+width+(width<requested?" (전체 순위 자료 부족)":"");
+      return "조회 TOP "+width+(width<DEFAULT_FRUIT_RANK?" (자료 부족)":" 고정");
     }
     function infoRankStats(record,width){
       const known=fullOrLegacy(record),numbers=known.slice(0,width);
@@ -6123,6 +5955,18 @@ ${pastHtml}
       const hits=actual.filter(n=>numbers.includes(n)).sort((a,b)=>a-b);
       return {known,numbers,complete,hits,hitText:complete?hits.length+"개":"자료 부족",
         hitNumsText:complete?(hits.map(n=>String(n).padStart(2,"0")).join(", ")||"-"):"-"};
+    }
+    // Last actual historical record only; never use a masked prediction or placeholder.
+    function latestFruitHitInfo(parsed,width,exclude=false){
+      if(String(parsed.metaText||"").includes("임시 기본값"))return null;
+      const record=(parsed.drawRows||[]).find(row=>{
+        const actual=extractNumbersFromTextOrVal(row.winText).slice(0,6);
+        return Number.isInteger(row.roundNum)&&row.roundNum>0&&actual.length===6
+          &&new Set(actual).size===6&&actual.every(n=>Number.isInteger(n)&&n>=1&&n<=45);
+      });
+      if(!record)return null;
+      const stats=infoRankStats(record,width);
+      return {round:record.roundNum,width,complete:stats.complete,count:stats.complete?stats.hits.length:null,exclude};
     }
     function infoHitClass(stats,exclude){
       if(!stats.complete)return "";
@@ -6136,37 +5980,14 @@ ${pastHtml}
       if(!keys.length)return 0;
       return Math.min(...keys.map(name=>fullOrLegacy(selectedRankRow(getCachedParsedSheet(INCLUDE_STORE,name,false))).length));
     }
-    function normalizeCommonRank(){
-      const available=availableCommonRank();
-      const effective=available>=fruitRankPreference?fruitRankPreference:15;
-      if(fruitRankGlobal!==effective){fruitRankGlobal=effective;fruitRankRevision++;}
-      return available;
-    }
+    function normalizeCommonRank(){return availableCommonRank();}
     function refreshFruitRankUI(){
-      const root=document.getElementById("fruitRankSettings"),hint=document.getElementById("fruitRankHint"),current=document.getElementById("fruitRankCurrent");
-      if(!root||!hint||!current)return;
-      const available=normalizeCommonRank(),locked=rankSettingsLocked();
-      root.querySelectorAll(".rank-range-btn").forEach(btn=>{
-        const n=Number(btn.dataset.rank),selected=n===fruitRankGlobal;
-        btn.classList.toggle("active",selected);
-        btn.setAttribute("aria-pressed",String(selected));
-        btn.disabled=locked||n>available;
-        btn.title=locked?"게임 진행 중 변경할 수 없습니다.":n>available?"V2.3의 전체 순위 JSON이 필요합니다.":"모든 포함수 과일에 "+n+"개 적용";
-      });
-      current.textContent=fruitRankGlobal===45?"전체 45개":"TOP "+fruitRankGlobal;
-      hint.textContent=available>=45?"포함수 공통 적용 · 낙하 TOP 10 / 실제 제외 TOP 3 고정":available>=15?"기존 JSON: 15개만 사용 가능 · V2.3 JSON 생성 필요":"포함수 JSON을 불러오는 중";
+      const hint=document.getElementById("fruitRankHint");
+      if(!hint)return;
+      const available=normalizeCommonRank();
+      hint.hidden=available>=DEFAULT_FRUIT_RANK;
+      hint.textContent=hint.hidden?"":"포함수 TOP15 자료를 확인해 주세요.";
     }
-    document.getElementById("fruitRankSettings").addEventListener("click",function(event){
-      const btn=event.target.closest(".rank-range-btn");
-      if(!btn||btn.disabled||rankSettingsLocked())return;
-      const v=Number(btn.dataset.rank);
-      if(![15,20,25,30,35,40,45].includes(v)||v>availableCommonRank()||v===fruitRankGlobal)return;
-      fruitRankPreference=v;fruitRankGlobal=v;fruitRankRevision++;selectedRecommendedComboIdx=-1;
-      renderSheetButtons();updateRecommendedSheetPreview(true);if(!currentRecommendedCombos[0]?.sampledRounds)applySelectedSheets();refreshFruitRankUI();
-      renderInfoWorkspace();
-      document.dispatchEvent(new Event("fruitrankchange"));
-      document.dispatchEvent(new Event("change"));
-    });
     function getEffectiveSheetPresets() {
       normalizeCommonRank();
       const { includeSheets } = classifyIncludeExcludeSheets(); const targetNames = includeSheets.length ? includeSheets : SHEET_NAMES; return targetNames.map((name) => {
@@ -6192,11 +6013,68 @@ ${pastHtml}
       }
       return {avgHits:totalHits/Math.max(1,count),hitRate:100*totalHits/Math.max(1,count*6),sampledRounds:count,totalHits,allSix};
     }
+    // Compare proportional coverage of the five number ranges.
+    // 41-45 has half the capacity of each 10-number range.
+    const FRUIT_ZONE_WIDTHS=[10,10,10,10,5];
+    function fruitZoneBalance(nums){
+      const clean=[...new Set((nums||[]).filter(n=>Number.isInteger(n)&&n>=1&&n<=45))];
+      const counts=[0,0,0,0,0];
+      for(const n of clean)counts[Math.min(4,Math.floor((n-1)/10))]++;
+      const total=clean.length;
+      if(!total)return {counts,total,score:0};
+      const difference=counts.reduce((sum,c,i)=>sum+Math.abs(45*c-FRUIT_ZONE_WIDTHS[i]*total),0);
+      return {counts,total,score:Math.max(0,100*(1-difference/(90*total)))};
+    }
+    function compareIndividualFruitRanks(a,b){
+      return Number(b.balanceValid)-Number(a.balanceValid)
+        ||(b.balanceValid?b.balance.score-a.balance.score:0)
+        ||Number(Boolean(b.sampledRounds))-Number(Boolean(a.sampledRounds))
+        ||b.avgHits-a.avgHits||b.sampledRounds-a.sampledRounds||a.indices[0]-b.indices[0];
+    }
+    function sameFruitRank(a,b){
+      return a.balanceValid===b.balanceValid
+        &&(!a.balanceValid||Math.abs(a.balance.score-b.balance.score)<1e-10)
+        &&Math.abs(a.avgHits-b.avgHits)<1e-10&&a.sampledRounds===b.sampledRounds;
+    }
+    function fruitBalanceText(fruit){
+      return fruit.balanceValid?"구간 비율 "+fruit.balance.counts.join(":")+" · 균형 "+fruit.balance.score.toFixed(1)+"%":"구간 비율 자료 없음";
+    }
+    // Independent historical hit rank: compare the existing mean hit count
+    // for the selected recent-round range and the current common TOP limit.
+    function assignFruitHitRanks(fruits){
+      const historical=fruits.filter(f=>f.sampledRounds>0).slice().sort((a,b)=>b.avgHits-a.avgHits);
+      let rank=0,previous=null;
+      historical.forEach((fruit,idx)=>{
+        if(previous===null||Math.abs(fruit.avgHits-previous.avgHits)>1e-10)rank=idx+1;
+        fruit.hitRank=rank;previous=fruit;
+      });
+      let balanceRank=0,previousBalance=null;
+      fruits.forEach((fruit,idx)=>{
+        if(previousBalance===null||!sameFruitRank(previousBalance,fruit))balanceRank=idx+1;
+        fruit.balanceRank=fruit.balanceValid?balanceRank:null;
+        if(!fruit.sampledRounds)fruit.hitRank=null;
+        previousBalance=fruit;
+      });
+      return fruits;
+    }
+    function fruitRankTitle(fruit){
+      return (fruit.balanceRank==null?"균형 자료 없음":fruit.balanceRank+"순위")
+        +" / "+(fruit.hitRank==null?"적중 자료 없음":"적중 "+fruit.hitRank+"순위")+" · "+fruit.label;
+    }
+    function fruitRankTitleHint(fruit){
+      const range=Number.isFinite(fruit.recentN)?"최근 "+fruit.recentN+"회":"전체 회차";
+      return "앞: 구간 균형 기준 순위 / 뒤: "+range+" 평균 적중수 기준 순위 (TOP "+rankLimitFor()+", 유효 "+fruit.sampledRounds+"회, 동률 공동 순위)";
+    }
     function computeIndividualFruitRanks(recentN=10){
-      return getEffectiveSheetPresets().map((p,idx)=>{
+      const fruits=getEffectiveSheetPresets().map((p,idx)=>{
         const st=getSheetRecentHitAverage(p.name,recentN),activeNums=getFilteredCandidateNumbers(p.nums);
-        return {kind:"individual",indices:[idx],name:p.name,label:getFruitLabel(p.name),recentN,mergedNums:activeNums,...st};
-      }).sort((a,b)=>Boolean(b.sampledRounds)-Boolean(a.sampledRounds)||b.avgHits-a.avgHits||b.sampledRounds-a.sampledRounds||a.indices[0]-b.indices[0]);
+        const parsed=getCachedParsedSheet(INCLUDE_STORE,p.name,false);
+        const source=includeRankNumbers(selectedRankRow(parsed),p.name);
+        const balance=fruitZoneBalance(source);
+        const balanceValid=!String(parsed.metaText||"").includes("임시 기본값")&&balance.total===rankLimitFor(p.name);
+        return {kind:"individual",indices:[idx],name:p.name,label:getFruitLabel(p.name),recentN,mergedNums:activeNums,balance,balanceValid,...st};
+      }).sort(compareIndividualFruitRanks);
+      return assignFruitHitRanks(fruits);
     }
     function applySpecificRecommendedCombo(fruit,idx=0){
       if(!fruit||fruit.indices.length!==1||rankSettingsLocked())return;
@@ -6212,15 +6090,15 @@ ${pastHtml}
       const listEl=document.getElementById("recCandidatesList");if(!listEl)return;
       listEl.replaceChildren();
       if(!fruits?.length){const empty=document.createElement("div");empty.className="rec-choice-empty";empty.textContent="표시할 과일이 없습니다.";listEl.append(empty);return;}
-      let rank=0,previous=null;
       fruits.forEach((fruit,idx)=>{
-        if(previous===null||Math.abs(previous.avgHits-fruit.avgHits)>1e-10||previous.sampledRounds!==fruit.sampledRounds)rank=idx+1;previous=fruit;
         const selected=selectedSheetIndices.length===1&&selectedSheetIndices[0]===fruit.indices[0];
         const item=document.createElement("button");item.type="button";item.className="rec-cand-item"+(selected?" selected":"");item.setAttribute("aria-pressed",String(selected));item.disabled=rankSettingsLocked();
         const top=document.createElement("div");top.className="rec-cand-top";
-        const title=document.createElement("span");title.className="rec-cand-title";title.textContent=(fruit.sampledRounds?rank+"순위 · ":"")+fruit.label;
+        const title=document.createElement("span");title.className="rec-cand-title";title.textContent=fruitRankTitle(fruit);title.title=fruitRankTitleHint(fruit);
         const meta=document.createElement("span");meta.className="rec-cand-meta";meta.textContent=fruitRankMetric(fruit);
-        top.append(title,meta);item.append(top);item.addEventListener("click",()=>applySpecificRecommendedCombo(fruit,idx));listEl.append(item);
+        const balance=document.createElement("span");balance.className="rec-cand-balance";balance.textContent=fruitBalanceText(fruit);
+        balance.title="포함수 TOP "+rankLimitFor()+" · 제외 전 구간별 개수 · 목표 10:10:10:10:5";
+        top.append(title,balance,meta);item.append(top);item.addEventListener("click",()=>applySpecificRecommendedCombo(fruit,idx));listEl.append(item);
       });
     }
     // The range follows the number of historical records loaded from data.json.
@@ -6260,10 +6138,10 @@ ${pastHtml}
       const recentN=getRecentRoundLimit();
       const fruits=computeIndividualFruitRanks(recentN);currentRecommendedCombos=fruits;
       selectedRecommendedComboIdx=fruits.findIndex(f=>selectedSheetIndices.length===1&&f.indices[0]===selectedSheetIndices[0]);
-      if(selectFirst&&fruits[0]?.sampledRounds){applySpecificRecommendedCombo(fruits[0],0);return;}
+      if(selectFirst&&fruits[0]?.balanceValid){applySpecificRecommendedCombo(fruits[0],0);return;}
       renderRecommendedCandidatesList(fruits);
     }
-    function onComboSelectionSettingsChange(){if(rankSettingsLocked())return;updateRecommendedSheetPreview(true);if(!currentRecommendedCombos[0]?.sampledRounds)refreshExcludeReferences();}
+    function onComboSelectionSettingsChange(){if(rankSettingsLocked())return;updateRecommendedSheetPreview(true);if(!currentRecommendedCombos[0]?.balanceValid)refreshExcludeReferences();}
     function parseSheetTableDataFromSource(sourceObj, sheetName) {
       const rows = Array.isArray(sourceObj?.[sheetName]) ? sourceObj[sheetName] : []; let metaText = ""; let predRow = null; const drawRows = []; for (const r of rows) {
         if (!r || typeof r !== "object") continue; const vals = Object.values(r); const firstStr = String(vals[0] ?? "").trim(); if (firstStr.startsWith("기준 데이터:")) { metaText = firstStr.replace(/^기준 데이터:\s*/, ""); continue; }
@@ -6613,7 +6491,7 @@ ${pastHtml}
       updatePhysics(); if (!isGameScreenHidden()) { drawWorld(); }
       requestAnimationFrame(loop);
     }
-    updateSeriesCountDisplay(); updateGameSpeedDisplay(); syncGameScreenVisibility(); setupLocalJsonFilePickers(); loadPassJsonFromServer(); initXmasTreePinModal(); bindPatternFilterControls(); initSnowflakes(); buildWinterXmasCourse(); renderEmptySlots(); renderSlipPreview([]); syncGameControlsLockState(); updateGameClosedCountdownUI(); setInterval(updateGameClosedCountdownUI, 1000); loadAllSheetData().then(() => { updateTopInfoBar(`초기 분류: ${currentSheetName} · 후보 ${getFilteredCandidateNumbers(candidateList).length}개`, "대기"); updateGameClosedCountdownUI(); switchTopTab(activeTopTab); requestAnimationFrame(loop); });</script>
+    updateSeriesCountDisplay(); updateGameSpeedDisplay(); syncGameScreenVisibility(); setupLocalJsonFilePickers(); loadPassJsonFromServer(); initXmasTreePinModal(); bindPatternFilterControls(); renderEmptySlots(); renderSlipPreview([]); syncGameControlsLockState(); updateGameClosedCountdownUI(); setInterval(updateGameClosedCountdownUI, 1000); loadAllSheetData().then(() => { updateTopInfoBar(`초기 분류: ${currentSheetName} · 후보 ${getFilteredCandidateNumbers(candidateList).length}개`, "대기"); updateGameClosedCountdownUI(); switchTopTab(activeTopTab); requestAnimationFrame(loop); });</script>
 
 <script>
 /* 방송 전용: 원본 게임 탭을 바로 열고 기존 추첨 엔진을 그대로 사용 */
@@ -6698,13 +6576,7 @@ ${pastHtml}
         durationRow.className = 'preview-seconds-row';
         durationRow.hidden = true;
         durationRow.innerHTML = '<input id="broadcastPreviewSeconds" type="hidden" value="10">';
-        const gustRow=document.createElement('div');gustRow.className='gust-setting-row';
-        const gustBtn=document.createElement('button');gustBtn.type='button';gustBtn.id='gustToggle';gustBtn.className='btn btn-secondary';gustBtn.title='4개 구간 돌풍 · 공이 얼었다가 녹으면 다시 낙하 (기본 속도 모두 2초 · 투입 볼의 40%, 최소 5개) 켜기/끄기';
-        const syncGust=()=>{gustBtn.textContent='돌풍 '+(liveGustEnabled?'켜짐':'꺼짐');gustBtn.setAttribute('aria-pressed',String(liveGustEnabled));};
-        syncGust();
-        gustBtn.addEventListener('click',()=>{if(isRunning||autoQueue>0||autoPlanRunning||broadcastPreviewActive||pendingDropTimerId!==null)return;liveGustEnabled=!liveGustEnabled;syncGust();refreshFoldedSummary();});
-        gustRow.append(gustBtn);
-        group.append(speedHeading, speedRow, durationRow,gustRow); airControls.appendChild(group);
+        group.append(speedHeading, speedRow, durationRow); airControls.appendChild(group);
       }
       if (hideRow) {
         const hideLabel = hideRow.querySelector('#hideGameScreenLabel');
@@ -6742,10 +6614,10 @@ ${pastHtml}
       const speed = document.getElementById('gameSpeedVal')?.textContent.trim() || '—';
       const count = document.getElementById('customCountVal')?.textContent.trim() || '—';
       const hidden = document.getElementById('hideGameScreenChk')?.checked;
-      foldedSummary.textContent = `속도 ${speed}${hidden ? ' (숨김: '+getEffectiveSpeedMult()+'x)' : ''} | 연속게임 ${count} | 용지 확인 후 진행 | 돌풍 ${liveGustEnabled?"켜짐":"꺼짐"}`;
+      foldedSummary.textContent = `속도 ${speed}${hidden ? ' (숨김: 즉시 추첨)' : ''} | 연속게임 ${count} | 용지 확인 후 진행`;
     };
     // Mount moved controls before querying their IDs or registering observers.
-    controlBar.appendChild(airControls);
+    controlBar.append(airControls);
     boardCard.insertBefore(controlBar, boardCard.firstChild);
     airControls.appendChild(foldedSummary);
     airControls.appendChild(fold);
@@ -6812,9 +6684,12 @@ ${pastHtml}
      return;
    }
    const fruits=document.createElement('div'); fruits.className='rec-cand-title';
-   fruits.textContent=selected.label+' · TOP '+rankLimitFor();
+   fruits.textContent=fruitRankTitle(selected)+' · TOP '+rankLimitFor();
+   fruits.title=fruitRankTitleHint(selected);
    const meta=document.createElement('div'); meta.className='rec-cand-meta'; meta.textContent=fruitRankMetric(selected);
-   summary.replaceChildren(fruits,meta);
+   const balance=document.createElement('div');balance.className='rec-cand-balance';balance.textContent=fruitBalanceText(selected);
+   balance.title="1–10 / 11–20 / 21–30 / 31–40 / 41–45 · 제외수 적용 전";
+   summary.replaceChildren(fruits,balance,meta);
  }
  toggle.addEventListener('click',()=>{const closed=panel.classList.toggle('is-collapsed');summary.hidden=!closed;toggle.textContent=closed?'펼치기':'접기';toggle.title=closed?'과일 목록 펼치기':'과일 목록 접기';toggle.setAttribute('aria-label',toggle.title);toggle.setAttribute('aria-expanded',String(!closed));refresh();});
  toggle.click();
@@ -6838,7 +6713,7 @@ ${pastHtml}
       rows.push(["과일 선택", fruitNames.join(" + ")]);
     }
     if (selectedExcludeSheetNames.length) {
-      rows.push(["낙하 순서 지연 TOP 10", selectedExcludeSheetNames.map(getFruitLabel).join(" + ")]);
+      rows.push(["혼합 지연 (연출) TOP 10", selectedExcludeSheetNames.map(getFruitLabel).join(" + ")]);
     }
     if (selectedExcludeRemoveSheetNames.length) {
       rows.push(["번호 실제 제외 TOP 3", selectedExcludeRemoveSheetNames.map(getFruitLabel).join(" + ")]);
@@ -6883,8 +6758,8 @@ ${pastHtml}
 <script>
 (function bindFruitInfo(){
   const dialog = document.getElementById("fruitInfoDialog");
-  const title = document.getElementById("fruitInfoTitle");
-  const intro = document.getElementById("fruitInfoIntro");
+  const includeTab=document.getElementById("fruitInfoIncludeTab"),excludeTab=document.getElementById("fruitInfoExcludeTab");
+  const panel=document.getElementById("fruitInfoPanel");
   const items = document.getElementById("fruitInfoItems");
   const detailTitle = document.getElementById("fruitInfoDetailTitle");
   const range = document.getElementById("fruitInfoRange");
@@ -6898,29 +6773,7 @@ ${pastHtml}
     exclude: ["과거 출현 빈도를 기준으로 제외할 번호를 분류", "출현 간격과 공백을 기준으로 제외할 번호를 분류", "최근 출현 추세를 기준으로 제외할 번호를 분류", "미출현 기간을 기준으로 제외할 번호를 분류", "이웃수와 연속수 패턴을 기준으로 제외할 번호를 분류", "특정 끝자리 편향을 기준으로 제외할 번호를 분류", "홀수 또는 짝수 편향을 기준으로 제외할 번호를 분류", "저번호 또는 고번호 편향을 기준으로 제외할 번호를 분류", "특정 번호 구간의 집중도를 기준으로 제외할 번호를 분류", "과거 동반 출현 빈도를 기준으로 제외할 번호를 분류"]
   };
   let kind = "include", selectedName = null, showRanks = false, visibleRows = 30, excludeViewMode="defer";
-  let popupRank=DEFAULT_FRUIT_RANK;
-  const lookupRankPicker=document.getElementById("fruitInfoRankPicker");
-  function syncLookupRankPicker(parsed){
-    lookupRankPicker.hidden=kind!=="include";
-    if(kind!=="include")return;
-    const available=fullOrLegacy(selectedRankRow(parsed)).length;
-    const effective=infoRankWidth(parsed,null,popupRank);
-    lookupRankPicker.querySelectorAll(".lookup-rank-btn").forEach(btn=>{
-      const n=Number(btn.dataset.rank);
-      btn.disabled=n>available;
-      btn.setAttribute("aria-pressed",String(n===effective&&n<=available));
-      btn.title=btn.disabled?"전체 순위 JSON 자료가 필요합니다.":"이 팝업에서만 "+n+"개 조회";
-    });
-  }
-  lookupRankPicker.addEventListener("click",event=>{
-    const btn=event.target.closest(".lookup-rank-btn");
-    if(!btn||btn.disabled||kind!=="include")return;
-    const n=Number(btn.dataset.rank);
-    if(![15,20,25,30,35,40,45].includes(n))return;
-    popupRank=n;
-    tableWrap.scrollLeft=0;tableWrap.scrollTop=0;
-    renderDetail();
-  });
+  const popupRank=DEFAULT_FRUIT_RANK;
   const excludeModePicker=document.getElementById("fruitExcludeModePicker");
   const modeDeferButton=document.getElementById("fruitModeDefer"),modeRemoveButton=document.getElementById("fruitModeRemove");
   function syncExcludeModePicker(){
@@ -7059,6 +6912,22 @@ ${pastHtml}
     add(stats.consec.runCount?stats.consec.runsText:"없음",pat?pct(pat.consecScorePct):"—");
     add(pat?pct(pat.combinedPatternPct):"—",pat?pat.gradeLabel:"기준 없음");
   }
+  function refreshFruitLatestCards(){
+    const exclude=kind==="exclude",mode=exclude?excludeViewMode:null,store=getStore();
+    items.querySelectorAll("button[data-fruit-key]").forEach(card=>{
+      const label=card.querySelector(".fruit-info-latest");
+      if(!label)return;
+      const parsed=getCachedParsedSheet(store,card.dataset.fruitKey,exclude);
+      const width=infoRankWidth(parsed,mode,popupRank);
+      const info=latestFruitHitInfo(parsed,width,exclude);
+      if(!info){label.textContent="최근 기록 없음";label.title="실제 과거 당첨번호 자료가 없습니다.";return;}
+      const type=exclude?"겹침":"적중";
+      label.textContent=info.round+"회 · "+(info.complete?type+" "+info.count+"개":"자료 부족")+
+        (!exclude&&width<popupRank?" · TOP"+width:"");
+      label.title=info.round+"회 실제 당첨번호 6개 기준 · TOP "+width+" · "+(info.complete?type+" "+info.count+"개":"순위 자료 부족");
+      label.dataset.complete=String(info.complete);
+    });
+  }
   function renderDetail(){
     const store=getStore();
     const entry=selectedName?getEntry(selectedName):null;
@@ -7068,10 +6937,10 @@ ${pastHtml}
     const rows=parsed.drawRows || [];
     const isTemporary=String(parsed.metaText||"").includes("임시 기본값");
     const exclude=kind==="exclude",mode=exclude?excludeViewMode:null,rankWidth=infoRankWidth(parsed,mode,popupRank);
-    syncExcludeModePicker();syncLookupRankPicker(parsed);
-    range.textContent=(isTemporary?"임시 예시 데이터 · ":"")+(rows.length?rows[0].roundNum+"회 ~ "+rows[rows.length-1].roundNum+"회 · "+rows.length+"개 회차":"기록 없음")+" · "+infoRankCaption(parsed,mode,popupRank);
+    syncExcludeModePicker();refreshFruitLatestCards();
+    range.textContent=isTemporary?"임시 예시 데이터":"";
+    range.hidden=!isTemporary;
     const labels=["회차","실제당첨번호",`TOP${rankWidth} ${exclude?"당첨번호 겹침수":"적중수"}`,`TOP${rankWidth} ${exclude?"겹친 번호":"적중번호"}`,"보너스"];
-    if(!exclude)labels.push("6개 포함 최소 순위(전체 기준)");
     if(showFruitPatterns)labels.push("총합 조건","홀짝","고저","연속번호","종합패턴");
     if(showRanks)for(let i=1;i<=rankWidth;i++)labels.push(i+"위");
     const hr=document.createElement("tr");
@@ -7105,8 +6974,6 @@ ${pastHtml}
       appendCell(row,stats.hitNumsText,hitClass);
       const bonusIncluded = bonus != null && Number.isInteger(bonus) && stats.numbers.includes(bonus);
       appendCell(row,bonus!=null?String(bonus).padStart(2,"0")+(bonusIncluded?" (포함)":stats.numbers.length<rankWidth?" (자료 부족)":""):"-",bonusIncluded?"bonus-rank":"");
-      const known=stats.known,positions=[...winSet].map(n=>known.indexOf(n)+1);
-      if(!exclude)appendCell(row,positions.length!==6||!known.length?"자료 부족":positions.every(p=>p>0)?Math.max(...positions)+"위":known.length<45?">"+known.length+"위":"자료 부족");
       if(showFruitPatterns)appendFruitPattern(row,record);
       if(showRanks)for(let i=0;i<rankWidth;i++){
         const n=stats.numbers[i];
@@ -7147,13 +7014,14 @@ ${pastHtml}
     renderDetail();
   }
   function openFruitInfo(nextKind,automatic=false,initialName=null){
-    if(!dialog.open)popupRank=rankLimitFor();
     if(!automatic)stopFruitAuto();
     kind=nextKind;
     if(!automatic&&kind==="exclude")excludeViewMode="defer";
     syncExcludeModePicker();
-    title.textContent=kind==="exclude"?"제외수 과일 정보":"포함수 과일 정보";
-    intro.textContent=kind==="exclude"?"제외 과일을 선택해 회차별 기록을 확인하세요.":"포함 과일을 선택해 회차별 기록을 확인하세요.";
+    for(const [tab,active] of [[includeTab,kind==="include"],[excludeTab,kind==="exclude"]]){
+      tab.setAttribute("aria-selected",String(active));tab.tabIndex=active?0:-1;
+    }
+    panel.setAttribute("aria-labelledby",kind==="include"?includeTab.id:excludeTab.id);
     const names=fruitNamesFor(kind);
     items.replaceChildren();
     names.forEach(name=>{
@@ -7162,7 +7030,7 @@ ${pastHtml}
       const heading=document.createElement("strong");heading.textContent=entry.fruit;
       const category=document.createElement("span");category.className="fruit-info-category";category.textContent=entry.key.replace(/^\d+_/,"").replace(/^제외_/,"");
       card.title=entry.detail;
-      card.append(heading,category);card.addEventListener("click",()=>{stopFruitAuto();selectFruit(name);setFruitMobileView("records");});items.append(card);
+      const latest=document.createElement("span");latest.className="fruit-info-latest";card.append(heading,category,latest);card.addEventListener("click",()=>{stopFruitAuto();selectFruit(name);setFruitMobileView("records");});items.append(card);
     });
     if(!automatic){showRanks=false;showFruitPatterns=false;}
     setFruitMobileView("pick");
@@ -7174,9 +7042,14 @@ ${pastHtml}
   }
   toggle.addEventListener("click",()=>{showRanks=!showRanks;tableWrap.scrollLeft=0;renderDetail();});
   fruitPatternToggle.addEventListener("click",()=>{showFruitPatterns=!showFruitPatterns;tableWrap.scrollLeft=0;renderDetail();});
-  document.addEventListener("fruitrankchange",()=>{if(dialog.open)renderDetail();});
-  document.getElementById("includeFruitInfoBtn").addEventListener("click",()=>openFruitInfo("include"));
-  document.getElementById("excludeFruitInfoBtn").addEventListener("click",()=>openFruitInfo("exclude"));
+  document.getElementById("fruitInfoOpenBtn").addEventListener("click",()=>openFruitInfo("include"));
+  includeTab.addEventListener("click",()=>openFruitInfo("include"));
+  excludeTab.addEventListener("click",()=>openFruitInfo("exclude"));
+  [includeTab,excludeTab].forEach(tab=>tab.addEventListener("keydown",e=>{
+    if(!["ArrowLeft","ArrowRight","Home","End"].includes(e.key))return;
+    e.preventDefault();const target=e.key==="Home"?includeTab:e.key==="End"?excludeTab:tab===includeTab?excludeTab:includeTab;
+    target.click();target.focus();
+  }));
   // Personal page: automatic fruit viewing is not bound.
   document.getElementById("fruitAutoStop").addEventListener("click",stopFruitAuto);
   autoFold.addEventListener("click",()=>{if(fruitAutoRunning)setFruitAutoFold(autoControls.hidden);});
