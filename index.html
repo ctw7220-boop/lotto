@@ -3800,6 +3800,21 @@ body.live-mode #liveAirControls > :is(#startSelectedSeriesBtn,#startBtn){white-s
  body.live-mode #liveAirControls.is-collapsed > #hideGameScreenLabel{grid-row:4!important;min-height:40px;}
 }
 </style>
+<style>
+/* The history range stays available even when the fruit list is folded. */
+body.live-mode #recSheetPanel > .rec-panel-heading{
+ display:grid;grid-template-columns:max-content minmax(0,1fr) max-content;align-items:center;gap:6px;
+}
+body.live-mode #recSheetPanel > .rec-panel-heading .combo-choice-heading{white-space:nowrap;min-width:0;}
+body.live-mode #recSheetPanel > .rec-panel-heading #recRecentRoundsSel{
+ display:block!important;min-width:0;width:100%;max-width:140px;min-height:28px;justify-self:start;
+ box-sizing:border-box;white-space:nowrap;font-size:.75rem;padding:3px 4px;
+}
+body.live-mode #recSheetPanel > .rec-panel-heading #recFoldToggle{justify-self:end;}
+@media(max-width:480px){
+ body.live-mode #recSheetPanel > .rec-panel-heading #recRecentRoundsSel{min-height:34px;}
+}
+</style>
 </head>
 
 <body>
@@ -3890,13 +3905,12 @@ body.live-mode #liveAirControls > :is(#startSelectedSeriesBtn,#startBtn){white-s
       <div class="rec-sheet-panel" id="recSheetPanel">
         <div class="rec-panel-heading">
           <strong class="combo-choice-heading">과일 선택</strong>
-          <button type="button" class="rec-fold-toggle" id="recFoldToggle" aria-expanded="true" title="과일 목록 접기" aria-label="과일 목록 접기">접기</button>
-        </div>
-          <div class="rec-sheet-controls">
-            <select id="recRecentRoundsSel" class="rec-select-input" title="적중 평균을 계산할 최근 회차 수" aria-label="최근 회차 수">
+          <select id="recRecentRoundsSel" class="rec-select-input" title="적중 평균을 계산할 최근 회차 수" aria-label="최근 회차 수">
               <option value="1">최근 1회</option><option value="3">최근 3회</option><option value="5">최근 5회</option><option value="10" selected>최근 10회</option><option value="20">최근 20회</option><option value="30">최근 30회</option><option value="50">최근 50회</option><option value="100">최근 100회</option><option value="all">전체</option>
             </select>
-          </div>
+          <button type="button" class="rec-fold-toggle" id="recFoldToggle" aria-expanded="true" title="과일 목록 접기" aria-label="과일 목록 접기">접기</button>
+        </div>
+
         <small class="fruit-rank-note">과거 당첨번호 포함률 · 제외수 적용 전 기준</small>
         <div class="rec-candidates-list" id="recCandidatesList"></div>
         <div class="rec-folded-summary" id="recFoldedSummary" hidden></div>
@@ -4512,7 +4526,7 @@ body.live-mode #liveAirControls > :is(#startSelectedSeriesBtn,#startBtn){white-s
     function renderExcludeSheetSelector() {
       const grid = document.getElementById("excludeSheetGrid"); const badge = document.getElementById("excludeDeferBadge"); const summary = document.getElementById("excludeDeferSummary"); const removeGrid = document.getElementById("excludeRemoveSheetGrid"); const removeBadge = document.getElementById("excludeRemoveBadge"); const removeSummary = document.getElementById("excludeRemoveSummary"); const { excludeSheets } = classifyIncludeExcludeSheets(); selectedExcludeSheetNames = selectedExcludeSheetNames.filter(name => excludeSheets.includes(name)); selectedExcludeRemoveSheetNames = selectedExcludeRemoveSheetNames.filter(name => excludeSheets.includes(name)); if (grid) {
         grid.innerHTML = ""; excludeSheets.forEach(sheetName => {
-          const isSelected = selectedExcludeSheetNames.includes(sheetName); const btn = document.createElement("button"); btn.type = "button"; btn.className = "exclude-sheet-btn" + (isSelected ? " active" : ""); btn.textContent = (isSelected ? "☑ " : "☐ ") + getFruitLabel(sheetName); btn.onclick = () => {
+          const isSelected = selectedExcludeSheetNames.includes(sheetName); const btn = document.createElement("button"); btn.type = "button"; btn.className = "exclude-sheet-btn" + (isSelected ? " active" : ""); btn.textContent = getFruitLabel(sheetName); btn.setAttribute("aria-pressed",String(isSelected)); btn.onclick = () => {
             if (isSelected) { selectedExcludeSheetNames = selectedExcludeSheetNames.filter(n => n !== sheetName); } else { selectedExcludeSheetNames.push(sheetName); }
             renderExcludeSheetSelector(); if (!isRunning) { setupBalls(false); }
           }; grid.appendChild(btn);
@@ -4524,7 +4538,7 @@ body.live-mode #liveAirControls > :is(#startSelectedSeriesBtn,#startBtn){white-s
       }
       if (removeGrid) {
         removeGrid.innerHTML = ""; excludeSheets.forEach(sheetName => {
-          const isSelected = selectedExcludeRemoveSheetNames.includes(sheetName); const btn = document.createElement("button"); btn.type = "button"; btn.className = "exclude-remove-btn" + (isSelected ? " active" : ""); btn.textContent = (isSelected ? "☑ " : "☐ ") + getFruitLabel(sheetName); btn.onclick = () => {
+          const isSelected = selectedExcludeRemoveSheetNames.includes(sheetName); const btn = document.createElement("button"); btn.type = "button"; btn.className = "exclude-remove-btn" + (isSelected ? " active" : ""); btn.textContent = getFruitLabel(sheetName); btn.setAttribute("aria-pressed",String(isSelected)); btn.onclick = () => {
             if (isSelected) { selectedExcludeRemoveSheetNames = selectedExcludeRemoveSheetNames.filter(n => n !== sheetName); } else { selectedExcludeRemoveSheetNames.push(sheetName); }
             renderExcludeSheetSelector(); syncCandidateListWithExcludeFilter(true);
           }; removeGrid.appendChild(btn);
