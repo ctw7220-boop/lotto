@@ -3820,6 +3820,25 @@ body.live-mode #liveAirControls .live-air-setting-group .series-step-heading,.se
 </style>
 <style>
 </style>
+<style id="fruit-trend-display">
+#fruitInfoDialog #fruitInfoItems .fruit-info-trend{display:block;white-space:pre-line;font-size:clamp(.68rem,.85vw,.88rem);font-weight:800;line-height:1.15;overflow-wrap:anywhere;color:inherit}
+#fruitInfoDialog #fruitInfoItems .fruit-info-item:has(.fruit-info-trend){gap:2px}
+@media(max-width:760px){#fruitInfoDialog #fruitInfoItems .fruit-info-trend{font-size:.70rem;line-height:1.15}}
+</style>
+<style id="fruit-folded-summary-wrap">
+#recSheetPanel #recFoldedSummary {
+  min-width:0; max-width:100%; width:100%; box-sizing:border-box; height:auto;
+  white-space:normal; overflow-wrap:anywhere; word-break:normal;
+}
+#recSheetPanel #recFoldedSummary > :is(.rec-cand-title,.rec-cand-balance,.rec-cand-meta) {
+  display:block; min-width:0; width:100%; max-width:100%; box-sizing:border-box;
+  white-space:normal !important; overflow-wrap:anywhere; word-break:normal;
+  height:auto; max-height:none; line-height:1.4; text-overflow:clip;
+}
+#recSheetPanel #recFoldedSummary > .rec-cand-meta {
+  white-space:pre-line !important; margin-top:5px;
+}
+</style>
 </head>
 
 <body>
@@ -4192,7 +4211,7 @@ body.live-mode #liveAirControls .live-air-setting-group .series-step-heading,.se
         <div class="pagination-controls" id="fruitInfoPager"></div>
       </section>
     </div>
-    <p class="fruit-info-note">패턴 비율은 해당 회차 이전 기록만 기준으로 합니다. 과거 통계이며 실제 당첨 확률을 보장하지 않습니다.</p>
+    <p class="fruit-info-note">패턴 비율은 해당 회차 이전 기록만 기준으로 합니다. 반복구간 비율은 같은 간격에 해당한 과거 회차의 적중률이며, 실제 당첨 확률을 뜻하지 않습니다.</p>
   </dialog>
 
   <dialog id="slipGalleryDialog" aria-labelledby="slipGalleryTitle">
@@ -6025,17 +6044,98 @@ ${pastHtml}
       const difference=counts.reduce((sum,c,i)=>sum+Math.abs(45*c-FRUIT_ZONE_WIDTHS[i]*total),0);
       return {counts,total,score:Math.max(0,100*(1-difference/(90*total)))};
     }
-    function compareIndividualFruitRanks(a,b){
+    // Describe recurrence intervals in past observations only. Elapsed time alone
+    // does not make an independent future draw more likely.
+    const fruitTrendCache=new WeakMap();
+    const repeatGapBands=[[1,1],[2,2],[3,3],[4,4],[5,6],[7,10],[11,15],[16,20],[21,30],[31,45],[46,60],[61,Infinity]];
+    function fruitTrendEstimate(parsed,targetRound){
+      const missing={ready:false,targetRound,score:null,three:null,four:null};
+      if(!Number.isSafeInteger(targetRound)||targetRound<2||String(parsed.metaText||"").includes("임시 기본값"))return missing;
+      let cache=fruitTrendCache.get(parsed);
+      if(!cache){cache=new Map();fruitTrendCache.set(parsed,cache);}
+      if(cache.has(targetRound))return cache.get(targetRound);
+      const remember=value=>{if(cache.size>=8)cache.delete(cache.keys().next().value);cache.set(targetRound,value);return value;};
+      const hits=new Map(),seen=new Set(),duplicates=new Set();
+      for(const row of parsed.drawRows||[]){
+        const r=row.roundNum;
+        if(!Number.isSafeInteger(r)||r<1||r>=targetRound)continue;
+        if(seen.has(r)){duplicates.add(r);continue;}seen.add(r);
+        const nums=fullOrLegacy(row).slice(0,15),actual=extractNumbersFromTextOrVal(row.winText).slice(0,6);
+        if(nums.length!==15||new Set(nums).size!==15||actual.length!==6||new Set(actual).size!==6)continue;
+        hits.set(r,actual.filter(n=>nums.includes(n)).length);
+      }
+      for(const r of duplicates)hits.delete(r);
+      const rows=Array.from(hits).sort((a,b)=>a[0]-b[0]);
+      function describe(threshold){
+        const opportunities=[],completed=[];
+        let last=null,prev=null;
+        for(const [r,hit] of rows){
+          if(prev!==null&&r!==prev+1)last=null;
+          const event=hit>=threshold;
+          if(last!==null){
+            const gap=r-last;
+            opportunities.push({gap,event});
+            if(event)completed.push(gap);
+          }
+          if(event)last=r;
+          prev=r;
+        }
+        const elapsed=prev===targetRound-1&&last!==null?targetRound-last:null;
+        completed.sort((a,b)=>a-b);
+        const quantile=q=>{
+          if(!completed.length)return null;
+          const p=(completed.length-1)*q,i=Math.floor(p),w=p-i;
+          return completed[i]*(1-w)+completed[Math.min(i+1,completed.length-1)]*w;
+        };
+        const stat={ready:false,threshold,elapsed,last:elapsed===null?null:last,median:quantile(.5),q1:quantile(.25),q3:quantile(.75),count:0,events:0,rate:null,low:null,high:null,intervalCount:completed.length};
+        if(elapsed===null)return stat;
+        let low=elapsed,high=elapsed;
+        let cohort=opportunities.filter(v=>v.gap===elapsed);
+        if(cohort.length<30){
+          [low,high]=repeatGapBands.find(([a,b])=>elapsed>=a&&elapsed<=b)||[elapsed,elapsed];
+          cohort=opportunities.filter(v=>v.gap>=low&&v.gap<=high);
+        }
+        const count=cohort.length,events=cohort.filter(v=>v.event).length;
+        // Count every eligible past round, not merely intervals ending in a hit.
+        return {...stat,ready:count>=30,count,events,rate:count>=30?events/count:null,low,high};
+      }
+      const three=describe(3),four=describe(4);
+      const ready=three.ready&&four.ready;
+      return remember({ready,targetRound,three,four,score:ready?(three.rate+four.rate)/2:null});
+    }
+    function currentFruitTrend(parsed){
+      const target=parseRoundNumber(parsed.predRow?.roundText);
+      return fruitTrendEstimate(parsed,target);
+    }
+    function repeatGapLabel(stat){
+      if(!stat||stat.low==null)return "—";
+      return stat.high===Infinity?stat.low+"회 이상":stat.low===stat.high?stat.low+"회":stat.low+"~"+stat.high+"회";
+    }
+    function repeatMetric(stat,k){
+      return k+"개↑ "+(stat?.elapsed==null?"간격 —":stat.elapsed+"회째")+" · "+(stat?.ready?(stat.rate*100).toFixed(1)+"%":"자료 부족");
+    }
+    function fruitTrendText(t){
+      return "과거 반복구간 | "+repeatMetric(t?.three,3)+" | "+repeatMetric(t?.four,4);
+    }
+    function fruitTrendHint(t){
+      function detail(stat,k){
+        if(!stat)return k+"개 이상: 자료 부족";
+        const typical=stat.median==null?"—":stat.median.toFixed(1)+"회 (중앙 50% "+stat.q1.toFixed(1)+"~"+stat.q3.toFixed(1)+"회)";
+        return k+"개 이상: 마지막 "+(stat.last??"—")+"회, 현재 간격 "+(stat.elapsed??"—")+"회, 과거 반복 중앙값 "+typical+", 비교 구간 "+repeatGapLabel(stat)+", "+stat.events+"/"+stat.count+"회 적중"+(stat.ready?" ("+(stat.rate*100).toFixed(1)+"%)":" (표본 부족)");
+      }
+      return (t?.targetRound??"—")+"회 대상 · "+detail(t?.three,3)+" / "+detail(t?.four,4)+" · 실제 당첨 예측 아님";
+    }
+    function compareFruitTrendScore(a,b){
       return Number(b.balanceValid)-Number(a.balanceValid)
-        ||(b.balanceValid?b.balance.score-a.balance.score:0)
-        ||Number(Boolean(b.sampledRounds))-Number(Boolean(a.sampledRounds))
-        ||b.avgHits-a.avgHits||b.sampledRounds-a.sampledRounds||a.indices[0]-b.indices[0];
+        ||Number(b.trend.ready)-Number(a.trend.ready)
+        ||(a.trend.ready&&b.trend.ready?(b.trend.score-a.trend.score||b.trend.four.rate-a.trend.four.rate):0)
+        ||b.avgHits-a.avgHits||b.sampledRounds-a.sampledRounds
+        ||(b.balanceValid?b.balance.score-a.balance.score:0);
     }
-    function sameFruitRank(a,b){
-      return a.balanceValid===b.balanceValid
-        &&(!a.balanceValid||Math.abs(a.balance.score-b.balance.score)<1e-10)
-        &&Math.abs(a.avgHits-b.avgHits)<1e-10&&a.sampledRounds===b.sampledRounds;
+    function compareIndividualFruitRanks(a,b){
+      return compareFruitTrendScore(a,b)||a.indices[0]-b.indices[0];
     }
+    function sameFruitRank(a,b){return Math.abs(compareFruitTrendScore(a,b))<1e-10;}
     function fruitBalanceText(fruit){
       return fruit.balanceValid?"구간 비율 "+fruit.balance.counts.join(":")+" · 균형 "+fruit.balance.score.toFixed(1)+"%":"구간 비율 자료 없음";
     }
@@ -6048,22 +6148,22 @@ ${pastHtml}
         if(previous===null||Math.abs(fruit.avgHits-previous.avgHits)>1e-10)rank=idx+1;
         fruit.hitRank=rank;previous=fruit;
       });
-      let balanceRank=0,previousBalance=null;
+      let trendRank=0,previousTrend=null;
       fruits.forEach((fruit,idx)=>{
-        if(previousBalance===null||!sameFruitRank(previousBalance,fruit))balanceRank=idx+1;
-        fruit.balanceRank=fruit.balanceValid?balanceRank:null;
+        if(previousTrend===null||!sameFruitRank(previousTrend,fruit))trendRank=idx+1;
+        fruit.trendRank=fruit.balanceValid&&fruit.trend.ready?trendRank:null;
         if(!fruit.sampledRounds)fruit.hitRank=null;
-        previousBalance=fruit;
+        previousTrend=fruit;
       });
       return fruits;
     }
     function fruitRankTitle(fruit){
-      return (fruit.balanceRank==null?"균형 자료 없음":fruit.balanceRank+"순위")
+      return (fruit.trendRank==null?"추세 자료 부족":"반복 "+fruit.trendRank+"순위")
         +" / "+(fruit.hitRank==null?"적중 자료 없음":"적중 "+fruit.hitRank+"순위")+" · "+fruit.label;
     }
     function fruitRankTitleHint(fruit){
       const range=Number.isFinite(fruit.recentN)?"최근 "+fruit.recentN+"회":"전체 회차";
-      return "앞: 구간 균형 기준 순위 / 뒤: "+range+" 평균 적중수 기준 순위 (TOP "+rankLimitFor()+", 유효 "+fruit.sampledRounds+"회, 동률 공동 순위)";
+      return "앞: 3개 이상·4개 이상 반복구간 과거 적중률 평균 순위 / 뒤: "+range+" 평균 적중수 기준 순위 (TOP "+rankLimitFor()+", 유효 "+fruit.sampledRounds+"회, 동률 공동 순위)";
     }
     function computeIndividualFruitRanks(recentN=10){
       const fruits=getEffectiveSheetPresets().map((p,idx)=>{
@@ -6072,7 +6172,7 @@ ${pastHtml}
         const source=includeRankNumbers(selectedRankRow(parsed),p.name);
         const balance=fruitZoneBalance(source);
         const balanceValid=!String(parsed.metaText||"").includes("임시 기본값")&&balance.total===rankLimitFor(p.name);
-        return {kind:"individual",indices:[idx],name:p.name,label:getFruitLabel(p.name),recentN,mergedNums:activeNums,balance,balanceValid,...st};
+        return {kind:"individual",indices:[idx],name:p.name,label:getFruitLabel(p.name),recentN,mergedNums:activeNums,balance,balanceValid,trend:currentFruitTrend(parsed),...st};
       }).sort(compareIndividualFruitRanks);
       return assignFruitHitRanks(fruits);
     }
@@ -6082,9 +6182,12 @@ ${pastHtml}
       selectedRecommendedComboIdx=idx;selectedSheetIndices=[fruit.indices[0]];
       syncSheetButtonStates();applySelectedSheets();renderRecommendedCandidatesList(currentRecommendedCombos);
     }
-    function fruitRankMetric(fruit){
+    function fruitRankHistoricalMetric(fruit){
       const historical=fruit.sampledRounds?"평균 적중 "+fruit.avgHits.toFixed(2)+"개 · 포함률 "+fruit.hitRate.toFixed(1)+"% · "+fruit.sampledRounds+"회":"과거 자료 없음";
       return historical+" · 현재 후보 "+fruit.mergedNums.length+"개";
+    }
+    function fruitRankMetric(fruit){
+      return fruitTrendText(fruit.trend)+" · "+fruitRankHistoricalMetric(fruit);
     }
     function renderRecommendedCandidatesList(fruits){
       const listEl=document.getElementById("recCandidatesList");if(!listEl)return;
@@ -6095,7 +6198,7 @@ ${pastHtml}
         const item=document.createElement("button");item.type="button";item.className="rec-cand-item"+(selected?" selected":"");item.setAttribute("aria-pressed",String(selected));item.disabled=rankSettingsLocked();
         const top=document.createElement("div");top.className="rec-cand-top";
         const title=document.createElement("span");title.className="rec-cand-title";title.textContent=fruitRankTitle(fruit);title.title=fruitRankTitleHint(fruit);
-        const meta=document.createElement("span");meta.className="rec-cand-meta";meta.textContent=fruitRankMetric(fruit);
+        const meta=document.createElement("span");meta.className="rec-cand-meta";meta.textContent=fruitRankMetric(fruit);meta.title=fruitTrendHint(fruit.trend);
         const balance=document.createElement("span");balance.className="rec-cand-balance";balance.textContent=fruitBalanceText(fruit);
         balance.title="포함수 TOP "+rankLimitFor()+" · 제외 전 구간별 개수 · 목표 10:10:10:10:5";
         top.append(title,balance,meta);item.append(top);item.addEventListener("click",()=>applySpecificRecommendedCombo(fruit,idx));listEl.append(item);
@@ -6689,7 +6792,7 @@ ${pastHtml}
    const fruits=document.createElement('div'); fruits.className='rec-cand-title';
    fruits.textContent=fruitRankTitle(selected)+' · TOP '+rankLimitFor();
    fruits.title=fruitRankTitleHint(selected);
-   const meta=document.createElement('div'); meta.className='rec-cand-meta'; meta.textContent=fruitRankMetric(selected);
+   const meta=document.createElement('div'); meta.className='rec-cand-meta'; meta.textContent=fruitTrendText(selected.trend)+"\n"+fruitRankHistoricalMetric(selected);meta.title=fruitTrendHint(selected.trend);
    const balance=document.createElement('div');balance.className='rec-cand-balance';balance.textContent=fruitBalanceText(selected);
    balance.title="1–10 / 11–20 / 21–30 / 31–40 / 41–45 · 제외수 적용 전";
    summary.replaceChildren(fruits,balance,meta);
@@ -7025,7 +7128,10 @@ ${pastHtml}
       tab.setAttribute("aria-selected",String(active));tab.tabIndex=active?0:-1;
     }
     panel.setAttribute("aria-labelledby",kind==="include"?includeTab.id:excludeTab.id);
+    const ranked=kind==="include"?computeIndividualFruitRanks(getRecentRoundLimit()):[];
+    const rankByName=new Map(ranked.map(f=>[f.name,f]));
     const names=fruitNamesFor(kind);
+    if(kind==="include")names.sort((a,b)=>(rankByName.get(a)?.trendRank??Infinity)-(rankByName.get(b)?.trendRank??Infinity));
     items.replaceChildren();
     names.forEach(name=>{
       const entry=getEntry(name);
@@ -7033,7 +7139,15 @@ ${pastHtml}
       const heading=document.createElement("strong");heading.textContent=entry.fruit;
       const category=document.createElement("span");category.className="fruit-info-category";category.textContent=entry.key.replace(/^\d+_/,"").replace(/^제외_/,"");
       card.title=entry.detail;
-      const latest=document.createElement("span");latest.className="fruit-info-latest";card.append(heading,category,latest);card.addEventListener("click",()=>{stopFruitAuto();selectFruit(name);setFruitMobileView("records");});items.append(card);
+      const latest=document.createElement("span");latest.className="fruit-info-latest";card.append(heading,category,latest);
+      if(kind==="include"){
+        const f=rankByName.get(name),t=f?.trend;
+        const trendLabel=document.createElement("span");trendLabel.className="fruit-info-trend";
+        if(f?.trendRank!=null)heading.textContent=entry.fruit+" · "+f.trendRank+"위";
+        trendLabel.textContent=repeatMetric(t?.three,3)+"\n"+repeatMetric(t?.four,4);
+        trendLabel.setAttribute("aria-label",fruitTrendText(t));
+        trendLabel.title=fruitTrendHint(t);card.append(trendLabel);
+      }card.addEventListener("click",()=>{stopFruitAuto();selectFruit(name);setFruitMobileView("records");});items.append(card);
     });
     if(!automatic){showRanks=false;showFruitPatterns=false;}
     setFruitMobileView("pick");
