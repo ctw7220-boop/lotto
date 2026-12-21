@@ -4802,42 +4802,68 @@ body.live-mode #liveAirControls .live-air-setting-group .series-step-heading,.se
       return picked;
     }
     function drumGeometry(){
-      return {cx:VIEW_W/2,cy:VIEW_H*.398,r:Math.min(VIEW_W*.31,VIEW_H*.333),ballR:Math.min(26,VIEW_H*.038),slotY:VIEW_H*.875,slotGap:Math.min(83,VIEW_W*.105)};
+      return {cx:VIEW_W/2,cy:VIEW_H*.398,r:Math.min(VIEW_W*.31,VIEW_H*.333),ballR:Math.min(34,VIEW_H*.051,VIEW_W*.043),slotY:VIEW_H*.875,slotGap:Math.min(83,VIEW_W*.105)};
     }
     function drumSlotX(index,g){return g.cx+(index-2.5)*g.slotGap;}
     function setupDrum(release,items){
       const g=drumGeometry();
-      // Start packed in two rings, with independent initial velocities.
+      // Initial positions span the front and rear of the spherical chamber.
       const count=items.length;
       balls=items.map((it,i)=>{
         const inner=i>=10, ring=inner?g.r*.33:g.r*.73;
         const angle=2*Math.PI*(inner?(i-10)/Math.max(1,count-10):i/Math.max(1,Math.min(count,10)))+Math.random()*.17;
         return {num:it.num,rank:it.rank,deferScore:it.deferScore,x:g.cx+Math.cos(angle)*ring,y:g.cy+Math.sin(angle)*ring,
-          vx:(Math.random()-.5)*7,vy:(Math.random()-.5)*7,r:g.ballR,queued:false,released:release,finished:false,finishOrder:null,stuckFrames:0};
+          z:Math.sin(it.num*2.39996323)*g.r*.23,vz:Math.cos(it.num*2.39996323)*4,
+          vx:(Math.random()-.5)*12,vy:(Math.random()-.5)*12,r:g.ballR,queued:false,released:release,finished:false,finishOrder:null,stuckFrames:0};
       });
       // Evaluate six-number combinations from the active candidates. In historical
       // replay, the existing history index excludes the selected target round.
-      drumState={g,order:release?sampleDrumBalls(balls):[],next:0,nextAt:DRUM_MIX_TICKS,exiting:null};
+      drumState={g,order:release?sampleDrumBalls(balls):[],next:0,nextAt:DRUM_MIX_TICKS,exiting:null,airTime:0};
     }
     function animateDrumMix(dt,excludedBall){
-      const g=drumState.g,limit=g.r-g.ballR-5;
+      const d=drumState,g=d.g;
       const active=balls.filter(b=>!b.finished&&b!==excludedBall);
-      for(const b of active){
-        const dx=b.x-g.cx,dy=b.y-g.cy,dist=Math.hypot(dx,dy);
-        // Cosmetic air circulation. A selected delay fruit slows visible motion only.
-        const visualRate=b.deferScore>0 ? .78 : 1;
-        b.vx+=(dy*.006+(Math.random()-.5)*.9)*dt*visualRate;
-        b.vy+=(-dx*.006+(Math.random()-.5)*.9)*dt*visualRate;
-        const speed=Math.hypot(b.vx,b.vy);
-        if(speed>7.5){b.vx*=7.5/speed;b.vy*=7.5/speed;}
-        b.x+=b.vx*dt;b.y+=b.vy*dt;
-        const ax=b.x-g.cx,ay=b.y-g.cy,d=Math.hypot(ax,ay);
-        if(d>limit){const nx=ax/d,ny=ay/d;b.x=g.cx+nx*limit;b.y=g.cy+ny*limit;const dot=b.vx*nx+b.vy*ny;if(dot>0){b.vx-=1.9*dot*nx;b.vy-=1.9*dot*ny;}}
+      // Visual-only 3-axis air mixing: gravity, irregular jets and wall impacts only.
+      // Statistical selection and reveal order are already fixed by setupDrum.
+      const substeps=Math.max(1,Math.ceil(dt/.65)),h=dt/substeps;
+      function confine(b){
+        const dx=b.x-g.cx,dy=b.y-g.cy,dz=b.z,len=Math.hypot(dx,dy,dz),limit=g.r-b.r-9;
+        if(len>limit){
+          const nx=dx/len,ny=dy/len,nz=dz/len;
+          b.x=g.cx+nx*limit;b.y=g.cy+ny*limit;b.z=nz*limit;
+          const outward=b.vx*nx+b.vy*ny+b.vz*nz;
+          if(outward>0){b.vx-=1.88*outward*nx;b.vy-=1.88*outward*ny;b.vz-=1.88*outward*nz;}
+        }
       }
-      for(let i=0;i<active.length;i++)for(let j=i+1;j<active.length;j++){
-        const a=active[i],b=active[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),min=a.r+b.r;
-        if(d>0.0001&&d<min){const nx=dx/d,ny=dy/d,push=(min-d)*.5;a.x-=nx*push;a.y-=ny*push;b.x+=nx*push;b.y+=ny*push;
-          const v=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(v<0){a.vx+=v*nx;a.vy+=v*ny;b.vx-=v*nx;b.vy-=v*ny;}}
+      for(let step=0;step<substeps;step++){
+        d.airTime=(d.airTime||0)+h;
+        const t=d.airTime;
+        // Two shifting floor jets plus alternating lateral gusts. No tangential
+        // force around the centre, so balls cross the chamber instead of orbiting.
+        const jetA=-.40+.16*Math.sin(t*.043),jetB=.40+.15*Math.cos(t*.057);
+        const pulseA=.68+.32*Math.sin(t*.13),pulseB=.68+.32*Math.cos(t*.109+1.7);
+        for(const b of active){
+          const x=(b.x-g.cx)/g.r,y=(b.y-g.cy)/g.r,z=b.z/g.r;
+          const phase=b.num*2.39996323;
+          const jet=(Math.exp(-((x-jetA)**2)/.085)*pulseA+
+                     Math.exp(-((x-jetB)**2)/.085)*pulseB);
+          const lift=jet*(.45+Math.max(0,y)*1.85);
+          const edgeSpread=x*(.1+Math.max(0,-y)*.38);
+          const gust=Math.sin(t*.12+y*4.2+phase)*.62+
+                     Math.cos(t*.069+x*5.3-phase)*.50;
+          const flutter=Math.sin(t*.15+x*5+y*3+phase*1.4)*.70+
+                        Math.cos(t*.095-y*5+phase)*.49;
+          const visualRate=b.deferScore>0?.78:1;
+          const damping=Math.pow(.991,h);
+          b.vx=(b.vx+(gust+edgeSpread)*h*visualRate)*damping;
+          b.vy=(b.vy+(.34-lift+flutter)*h*visualRate)*damping;
+          const depthGust=Math.sin(t*.093+x*3.8+y*2+phase)*.66+Math.cos(t*.121+z*3.1-phase)*.43;
+          b.vz=(b.vz+depthGust*h*visualRate)*damping;
+          const speed=Math.hypot(b.vx,b.vy,b.vz),cap=13.5;
+          if(speed>cap){b.vx*=cap/speed;b.vy*=cap/speed;b.vz*=cap/speed;}
+          b.x+=b.vx*h;b.y+=b.vy*h;b.z+=b.vz*h;confine(b);
+        }
+        // No ball-to-ball collision checks: balls pass through each other freely.
       }
     }
     function isInstantDrumMode(){return isGameScreenHidden();}
@@ -4890,8 +4916,14 @@ body.live-mode #liveAirControls .live-air-setting-group .series-step-heading,.se
         else{const u=(t-.64)/.36,sm=u*u*(3-2*u);e.ball.x=g.cx+(targetX-g.cx)*sm;e.ball.y=outY+(g.slotY-outY)*sm;}
       }
     }
-    function drawDrumBall(b,finished=false){
-      const r=b.r,st=getBallStyle(b.num);
+    function drawDrumBall(b,finished=false,depth=0,exitBlend=0){
+      // Depth is projected into size and alpha; the number remains legible.
+      // Finished balls retain the full nominal size and opacity.
+      const z=finished?0:Math.max(-1,Math.min(1,depth));
+      const r=b.r*(1+z*.22),st=getBallStyle(b.num);
+      ctx.save();
+      const alpha=Math.min(1,.91+z*.14);
+      ctx.globalAlpha=finished?1:alpha+(1-alpha)*exitBlend;
       ctx.beginPath();ctx.arc(b.x+2,b.y+4,r,0,Math.PI*2);ctx.fillStyle="rgba(0,0,0,.55)";ctx.fill();
       const grad=ctx.createRadialGradient(b.x-r*.38,b.y-r*.42,1,b.x,b.y,r);
       grad.addColorStop(0,st.light);grad.addColorStop(.56,st.main);grad.addColorStop(1,st.dark);
@@ -4899,6 +4931,7 @@ body.live-mode #liveAirControls .live-air-setting-group .series-step-heading,.se
       ctx.strokeStyle=finished?"#e2c886":"#111820";ctx.lineWidth=finished?2.5:1.4;ctx.stroke();
       ctx.beginPath();ctx.arc(b.x,b.y,r*.66,0,Math.PI*2);ctx.fillStyle="#f3f2eb";ctx.fill();
       ctx.fillStyle="#151719";ctx.font="800 "+Math.round(r*1.0)+"px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(String(b.num),b.x,b.y+1);
+      ctx.restore();
     }
     function drawDrum(){
       const g=drumGeometry(),{cx,cy,r,ballR,slotY}=g,tc=window.liveThemeCanvas||{bg:"#000",rail:"#81919c",accent:"#c6a36f"};
@@ -4917,8 +4950,15 @@ body.live-mode #liveAirControls .live-air-setting-group .series-step-heading,.se
         ctx.fillStyle="#9aa6ad";ctx.font="600 13px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText((i+1)+"구",x,slotY+ballR+19);}
       if(isRunning&&drumState){
         ctx.save();ctx.beginPath();ctx.arc(cx,cy,r-8,0,Math.PI*2);ctx.clip();
-        for(const b of balls)if(!b.finished&&b!==drumState.exiting?.ball)drawDrumBall(b);
-        ctx.restore();if(drumState.exiting)drawDrumBall(drumState.exiting.ball);
+        // Back-to-front drawing creates natural occlusion without changing physics.
+        const moving=balls.filter(b=>!b.finished&&b!==drumState.exiting?.ball).sort((a,b)=>a.z-b.z);
+        for(const b of moving)drawDrumBall(b,false,b.z/r);
+        ctx.restore();
+        if(drumState.exiting){
+          const e=drumState.exiting,t=Math.max(0,Math.min(1,(simTime-e.start)/(e.end-e.start)));
+          const u=Math.min(1,t/.64),blend=u*u*(3-2*u);
+          drawDrumBall(e.ball,false,(e.ball.z/r)*(1-blend)+(.65*(1-blend)*blend),blend);
+        }
       }
       for(let i=0;i<finishedBalls.length;i++)drawDrumBall({...finishedBalls[i],x:drumSlotX(i,g),y:slotY,r:ballR},true);
       // Soft glass reflection, in front of the moving balls.
