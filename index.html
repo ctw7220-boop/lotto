@@ -4153,6 +4153,33 @@ body.live-mode #recSheetPanel #recRecentRoundsSel{width:100%;min-width:0}
 #personalFilterNotice form{display:flex;justify-content:flex-end}
 @media(min-width:620px){body.live-mode #recSheetPanel.is-collapsed > .rec-panel-heading{grid-template-columns:auto minmax(100px,145px) minmax(110px,1fr) auto}body.live-mode #recSheetPanel.is-collapsed #recFruitQuickSelect{grid-column:3;grid-row:1}body.live-mode #recSheetPanel.is-collapsed #recFoldToggle{grid-column:4}}
 </style>
+<style id="personalSeriesStepRight">
+/* Keep the count control left and increment selection right, including mobile. */
+html body #liveAirControls .live-air-setting-group .personal-repeat-controls-row,
+html body #inGameScreenControls .personal-repeat-controls-row{
+  display:grid!important;grid-template-columns:minmax(0,1fr) auto;
+  align-items:center!important;gap:8px!important;width:100%;min-width:0;
+}
+.personal-repeat-controls-row > div{min-width:0;width:100%;max-width:230px;}
+.personal-repeat-controls-row > div > span:first-child{display:none;}
+html body .personal-repeat-controls-row .stepper-control{
+  display:grid!important;grid-template-columns:minmax(28px,44px) minmax(0,1fr) minmax(28px,44px);
+  width:100%;min-width:0;transform:none!important;
+}
+html body .personal-repeat-controls-row .stepper-btn{width:100%;min-width:0;user-select:none;-webkit-user-select:none;}
+html body .personal-repeat-controls-row #customCountVal{min-width:0;padding:0 2px;}
+html body .personal-repeat-controls-row .series-step-label{
+  display:flex;align-items:center;justify-self:end;gap:4px;margin:0;
+  white-space:nowrap;font-size:clamp(11px,3vw,13px);color:var(--lt-text);
+}
+html body .personal-repeat-controls-row #seriesStepInput{width:68px;min-width:0;}
+.personal-repeat-controls-row > #startSelectedSeriesBtn{grid-column:1/-1;}
+@media(max-width:360px){
+  html body .personal-repeat-controls-row #seriesStepInput{width:56px;}
+  html body .personal-repeat-controls-row .stepper-control{grid-template-columns:28px minmax(0,1fr) 28px;}
+  html body #liveAirControls .live-air-setting-group .personal-repeat-controls-row{gap:4px!important;}
+}
+</style>
 </head>
 
 <body>
@@ -4353,15 +4380,15 @@ body.live-mode #recSheetPanel #recRecentRoundsSel{width:100%;min-width:0}
               type="checkbox" id="hideGameScreenChk"
               style="accent-color:#facc15; width:15px; height:15px; cursor:pointer;" /><span>게임 화면 숨기기</span></label><span id="instantModeBadge" style="font-size:0.69rem; color:#94a3b8;">화면 표시 중</span>
         </div>
-        <div class="section-title series-step-heading" style="margin-top:12px;"><span>선택 연속게임 설정</span><label class="series-step-label" for="seriesStepInput">증감 단위 <select id="seriesStepInput" aria-label="연속게임 증감 단위" title="한 번에 증가 또는 감소할 횟수"><option value="5" selected>5</option><option value="10">10</option><option value="50">50</option><option value="100">100</option><option value="500">500</option><option value="1000">1000</option></select>회</label></div>
-        <div class="row-actions" style="margin-top:4px; align-items:center;">
+        <div class="section-title series-step-heading" style="margin-top:12px;"><span>선택 연속게임 설정</span></div>
+        <div class="row-actions personal-repeat-controls-row" style="margin-top:4px; align-items:center;">
           <div style="font-size:0.78rem; color:#e2e8f0; display:inline-flex; align-items:center; gap:6px;"><span>연속
               횟수:</span>
             <div class="stepper-control" role="group" aria-label="연속 횟수 조절"><button type="button" class="stepper-btn"
                 id="stepDownBtn" title="5회 감소 (최소 5회)">−</button><span class="stepper-val"
                 id="customCountVal">5회</span><button type="button" class="stepper-btn" id="stepUpBtn"
                 title="5회 증가">+</button></div>
-          </div><button class="btn btn-warn" id="startSelectedSeriesBtn" title="연속 시작 (5회)" aria-label="연속 시작 (5회)">연속 시작 (5회)</button>
+          </div><label class="series-step-label" for="seriesStepInput">증감 단위 <select id="seriesStepInput" aria-label="연속게임 증감 단위" title="한 번에 증가 또는 감소할 횟수"><option value="5" selected>5</option><option value="10">10</option><option value="50">50</option><option value="100">100</option><option value="500">500</option><option value="1000">1000</option></select>회</label><button class="btn btn-warn" id="startSelectedSeriesBtn" title="연속 시작 (5회)" aria-label="연속 시작 (5회)">연속 시작 (5회)</button>
         </div>
         <div class="row-actions" style="margin-top:8px; margin-bottom:10px;"><button class="btn btn-xmas"
             id="startBtn" title="시작 (1회)" aria-label="시작 (1회)">시작 (1회)</button><button type="button" class="btn btn-stop" id="stopGameBtn"
