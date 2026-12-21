@@ -3752,6 +3752,7 @@ body.live-mode #recCandidatesList .rec-cand-item{min-height:54px!important;paddi
 .fruit-record-toggles{display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-end}
 #fruitInfoDialog #fruitInfoTableWrap.with-fruit-patterns #fruitInfoTable{width:max-content!important;min-width:1120px!important}
 #fruitInfoDialog #fruitInfoTable .fruit-pattern-cell{white-space:nowrap;min-width:90px}
+#fruitInfoDialog #fruitInfoTable .fruit-zone-cell{white-space:nowrap;min-width:142px;font-variant-numeric:tabular-nums}
 #fruitPatternToggle[aria-pressed="true"]{background:var(--lt-choice-fill,#344b40)!important;color:var(--lt-choice-ink,#ddd)!important;border-color:var(--lt-choice-ink,#ddd)!important}
 </style>
 <style>
@@ -7003,6 +7004,13 @@ ${pastHtml}
     priorPatternCache=buildPriorRoundPatternResults([...map.values()].filter(x=>authoritative.has(x.r)||!conflicts.has(x.r)));
     return priorPatternCache;
   }
+  function appendFruitZonePattern(row,numbers,rankWidth,isTemporary){
+    const zone=fruitZoneBalance(numbers);
+    const complete=!isTemporary&&rankWidth===15&&zone.total===rankWidth;
+    const cell=appendCell(row,complete?zone.counts.join(":")+" · "+zone.score.toFixed(1)+"%":"자료 부족","fruit-pattern-cell fruit-zone-cell");
+    cell.title="TOP15 후보 번호 기준 · 1~10 / 11~20 / 21~30 / 31~40 / 41~45 · 균형 점수";
+    return cell;
+  }
   function appendFruitPattern(row,record){
     const entry=getPriorFruitPatterns().get(record.roundNum);
     const stats=entry?.stats,pat=entry?.pat;
@@ -7044,10 +7052,16 @@ ${pastHtml}
     range.textContent=isTemporary?"임시 예시 데이터":"";
     range.hidden=!isTemporary;
     const labels=["회차","실제당첨번호",`TOP${rankWidth} ${exclude?"당첨번호 겹침수":"적중수"}`,`TOP${rankWidth} ${exclude?"겹친 번호":"적중번호"}`,"보너스"];
-    if(showFruitPatterns)labels.push("총합 조건","홀짝","고저","연속번호","종합패턴");
+    if(showFruitPatterns){
+      if(!exclude)labels.push("구간비율 (TOP15)");
+      labels.push("총합 조건","홀짝","고저","연속번호","종합패턴");
+    }
     if(showRanks)for(let i=1;i<=rankWidth;i++)labels.push(i+"위");
     const hr=document.createElement("tr");
-    labels.forEach(label=>appendCell(hr,label,"","th"));
+    labels.forEach(label=>{
+      const th=appendCell(hr,label,label==="구간비율 (TOP15)"?"fruit-zone-cell":"","th");
+      if(label==="구간비율 (TOP15)")th.title="1~10 / 11~20 / 21~30 / 31~40 / 41~45 · 균형 점수";
+    });
     head.replaceChildren(hr);
     body.replaceChildren();
     toggle.textContent="1~"+rankWidth+"위 "+(showRanks?"숨기기":"보기");
@@ -7077,7 +7091,10 @@ ${pastHtml}
       appendCell(row,stats.hitNumsText,hitClass);
       const bonusIncluded = bonus != null && Number.isInteger(bonus) && stats.numbers.includes(bonus);
       appendCell(row,bonus!=null?String(bonus).padStart(2,"0")+(bonusIncluded?" (포함)":stats.numbers.length<rankWidth?" (자료 부족)":""):"-",bonusIncluded?"bonus-rank":"");
-      if(showFruitPatterns)appendFruitPattern(row,record);
+      if(showFruitPatterns){
+        if(!exclude)appendFruitZonePattern(row,stats.numbers,rankWidth,isTemporary);
+        appendFruitPattern(row,record);
+      }
       if(showRanks)for(let i=0;i<rankWidth;i++){
         const n=stats.numbers[i];
         if(n==null)appendCell(row,"-");
