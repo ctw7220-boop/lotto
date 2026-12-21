@@ -6741,7 +6741,7 @@ ${pastHtml}
     }
     function fruitRankHistoricalMetric(fruit){
       const historical=fruit.sampledRounds?"평균 적중 "+fruit.avgHits.toFixed(2)+"개 · 포함률 "+fruit.hitRate.toFixed(1)+"% · "+fruit.sampledRounds+"회":"과거 자료 없음";
-      return historical+" · 현재 후보 "+fruit.mergedNums.length+"개";
+      return historical;
     }
     function fruitRankMetric(fruit){
       return fruitTrendText(fruit.trend)+" · "+fruitRankHistoricalMetric(fruit);
