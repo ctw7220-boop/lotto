@@ -3981,6 +3981,148 @@ body.live-mode #liveAirControls .live-air-setting-group .series-step-heading,.se
     font-size:.6rem!important;
   }
 </style>
+<style id="personal-white-gold">
+/* Personal UI only. Monthly canvas palette, drawn balls and ticket pixels stay unchanged. */
+html,html[data-live-theme] {
+  color-scheme:light;
+  --lt-bg:#F5F5F3;
+  --lt-panel:#FFFFFF;
+  --lt-surface:#FAFAF8;
+  --lt-border:#C8C6BF;
+  --lt-outline:#B9B7AE;
+  --lt-outline-soft:#C8C6BF;
+  --lt-exclusion-outline:#C8A1A1;
+  --lt-accent:#85602C;
+  --lt-text:#262824;
+  --lt-muted:#575B56;
+  --lt-arena:#080808;
+  --lt-track:#020202;
+  --lt-rail:#8FA6B3;
+  --lt-good:#286342;
+  --lt-danger:#943C42;
+  --lt-danger-surface:#FFF4F3;
+  --lt-selected:#F2E5D1;
+  --lt-choice-fill:#85602C;
+  --lt-choice-ink:#FFFFFF;
+  --lt-include-fill:#DDEFE3;
+  --lt-include-ink:#24563B;
+  --lt-defer-fill:#F8ECD5;
+  --lt-defer-ink:#76541F;
+  --lt-remove-fill:#F9E3E2;
+  --lt-remove-ink:#87363C;
+  --bg:var(--lt-bg);--panel:var(--lt-panel);--panel-2:var(--lt-surface);
+  --border:var(--lt-border);--gold:var(--lt-accent);--gold-light:var(--lt-accent);
+  --snow-blue:#355E7B;--text:var(--lt-text);--muted:var(--lt-muted);
+  background:var(--lt-bg);
+}
+html body,html[data-live-theme] body.live-mode{background:var(--lt-bg)!important;color:var(--lt-text)!important;}
+html[data-live-theme] body.live-mode :is(.studio-banner,#gameWorkspace.live-three-column>.card){
+  background:var(--lt-panel)!important;box-shadow:0 2px 10px #29251c0A!important;
+}
+html[data-live-theme] body.live-mode :is(#recFoldedSummary,#hiddenScreenNotice,#inGameScreenControls){
+  background:#F6F3EB!important;color:var(--lt-text)!important;border-color:var(--lt-outline)!important;box-shadow:none!important;
+}
+html[data-live-theme] body.live-mode #recFoldedSummary{border-color:#B6C7B8!important;background:#F0F6F0!important;}
+html[data-live-theme] body.live-mode :is(.fruit-option-summary-row strong,.rec-panel-heading,.rec-sheet-controls label,.combo-choice-heading,.live-air-setting-group .section-title,#broadcastSlipTitle,.pin-modal-title,#broadcastSlipCountdown){
+  color:var(--lt-accent)!important;
+}
+html[data-live-theme] body.live-mode #recFoldedSummary .rec-cand-meta{color:var(--lt-muted)!important;}
+html[data-live-theme] body.live-mode :is(.rec-cand-balance,.fruit-option-names,#patternFilterSummaryBar strong){color:var(--lt-good)!important;}
+html[data-live-theme] body.live-mode #recCandidatesList .rec-cand-item.selected .rec-cand-balance{color:var(--lt-include-ink)!important;}
+html[data-live-theme] body.live-mode :is(#excludeDeferBadge){color:var(--lt-defer-ink)!important;}
+html[data-live-theme] body.live-mode :is(#excludeRemoveBadge,#excludeRemoveSummary){color:var(--lt-danger)!important;}
+
+/* Normal, active and action controls deliberately use different contrast levels. */
+html[data-live-theme] body.live-mode #broadcastViewPicker .view-icon:not([aria-pressed="true"]){
+  background:#FFFFFF!important;color:var(--lt-text)!important;
+}
+html[data-live-theme] body.live-mode #broadcastViewPicker .view-icon[aria-pressed="true"]{
+  background:var(--lt-choice-fill)!important;color:#FFFFFF!important;
+  border-color:#765323!important;box-shadow:none!important;
+}
+html[data-live-theme] body.live-mode #liveAirControls #startSelectedSeriesBtn,
+html[data-live-theme] body.live-mode :is(.btn-primary,#submitPinBtn){
+  background:#85602C!important;color:#FFFFFF!important;border-color:#765323!important;box-shadow:none!important;text-shadow:none!important;
+}
+html[data-live-theme] body.live-mode #liveAirControls #startBtn,
+html[data-live-theme] body.live-mode .btn-success{
+  background:#32664D!important;color:#FFFFFF!important;border-color:#28563F!important;box-shadow:none!important;text-shadow:none!important;
+}
+html[data-live-theme] body.live-mode #liveAirControls #stopGameBtn,
+html[data-live-theme] body.live-mode .btn-stop{
+  background:#A24548!important;color:#FFFFFF!important;border-color:#873539!important;box-shadow:none!important;text-shadow:none!important;
+}
+html[data-live-theme] body.live-mode #liveAirControls #resetGameBtn{
+  background:#E8E9E5!important;color:#343B37!important;border-color:#A4AAA2!important;box-shadow:none!important;
+}
+html[data-live-theme] body.live-mode #liveAirControls button:disabled{
+  opacity:1!important;background:#EAEAE6!important;color:#777970!important;border-color:#C9CBC3!important;
+}
+html[data-live-theme] body.live-mode :is(.stepper-control,.stepper-val,.stepper-btn,#seriesStepInput,.rec-select-input){
+  background:var(--lt-surface)!important;color:var(--lt-text)!important;border-color:var(--lt-border)!important;
+}
+html[data-live-theme] body.live-mode .live-air-setting-group .row-actions > div{color:var(--lt-text)!important;}
+html[data-live-theme] body.live-mode :is(.section-title,.pattern-controls-right) span[style*="color:#94a3b8"],
+html[data-live-theme] body.live-mode .section-title span[style*="color:#7dd3fc"]{color:var(--lt-muted)!important;}
+html[data-live-theme] body.live-mode .pattern-controls-right span[style*="color:#fde047"]{color:var(--lt-accent)!important;}
+html[data-live-theme] body.live-mode #patternFilterSummaryBar span[style*="color:#94a3b8"]{color:var(--lt-muted)!important;}
+
+/* Results stay on a light surface, including empty states and excluded records. */
+html[data-live-theme] body.live-mode #liveResultsColumn :is(.result-box,.history-list,.excluded-history-list){
+  background:transparent!important;color:var(--lt-text)!important;
+}
+html[data-live-theme] body.live-mode #liveResultsColumn #excludedHistoryList .broadcast-history-card{
+  background:var(--lt-danger-surface)!important;border-color:var(--lt-exclusion-outline)!important;
+}
+html[data-live-theme] body.live-mode .history-del-btn{
+  color:var(--lt-danger)!important;background:#FFF0EF!important;border-color:#D5ACAA!important;
+}
+html[data-live-theme] body.live-mode #liveResultsColumn #excludedHistoryList div[style*="color:#94a3b8"]{color:var(--lt-muted)!important;}
+html[data-live-theme] body.live-mode #liveResultsColumn .broadcast-full-analysis summary{color:#355E7B!important;}
+html[data-live-theme] body.live-mode :is(.metric-pill strong,.result-header strong){color:var(--lt-accent)!important;}
+
+/* Dialogs: light shell, high-contrast table states and no change to preview image. */
+html[data-live-theme] body.live-mode :is(dialog[open],.pin-modal-card){
+  background:var(--lt-panel)!important;color:var(--lt-text)!important;
+  box-shadow:0 16px 48px #24211838!important;
+}
+html[data-live-theme] body.live-mode dialog::backdrop{background:#29282080!important;}
+html[data-live-theme] body.live-mode :is(#fruitInfoTableWrap,.round-table-wrap,#slipGalleryPages,.slip-gallery-preview){
+  background:var(--lt-panel)!important;border-color:var(--lt-border)!important;color:var(--lt-text)!important;
+}
+html[data-live-theme] body.live-mode #fruitInfoDialog #fruitInfoTable th{
+  background:#F1EEE7!important;color:#554124!important;border-color:var(--lt-border)!important;
+}
+html[data-live-theme] body.live-mode #fruitInfoDialog #fruitInfoTable td.rank-info-ex-good{background:#DFEFE2!important;color:#24563B!important;}
+html[data-live-theme] body.live-mode #fruitInfoDialog #fruitInfoTable td.rank-info-ex-warn{background:#FBE8DA!important;color:#854622!important;}
+html[data-live-theme] body.live-mode #fruitInfoDialog .fruit-info-empty{color:var(--lt-muted)!important;}
+html[data-live-theme] body.live-mode dialog :is(.fruit-info-item p,.fruit-info-note,.fruit-info-description,.pagination-status,.fruit-info-latest){color:var(--lt-muted)!important;}
+html[data-live-theme] body.live-mode #fruitInfoDialog #fruitInfoItems .fruit-info-item.selected :is(strong,span,p){color:var(--lt-include-ink)!important;}
+html[data-live-theme] body.live-mode dialog :is(.pagination-controls button,.fruit-info-tabs button,.fruit-record-toggles button):not([aria-selected="true"]):not([aria-pressed="true"]):not(.active){
+  background:var(--lt-surface)!important;color:var(--lt-text)!important;
+}
+html[data-live-theme] body.live-mode .pin-modal-sub{color:var(--lt-muted)!important;}
+html[data-live-theme] body.live-mode .pin-digit-input{
+  background:var(--lt-surface)!important;color:var(--lt-text)!important;border-color:var(--lt-outline)!important;caret-color:var(--lt-accent);
+}
+html[data-live-theme] body.live-mode .pin-digit-input:focus{border-color:var(--lt-accent)!important;}
+html[data-live-theme] body.live-mode .pin-digit-input.error{border-color:#AD3E42!important;}
+html[data-live-theme] body.live-mode .pin-feedback-msg{color:var(--lt-danger)!important;}
+html[data-live-theme] body.live-mode .pin-feedback-msg.ok{color:var(--lt-good)!important;}
+html[data-live-theme] body.live-mode #closePinModalBtn{background:var(--lt-surface)!important;color:var(--lt-text)!important;}
+
+html[data-live-theme] body.live-mode #gameClosedNotice{
+  background:var(--lt-panel)!important;border-color:var(--lt-outline)!important;box-shadow:0 4px 18px #29251c12!important;
+}
+html[data-live-theme] body.live-mode :is(.game-closed-title,.game-closed-timer-val){color:var(--lt-accent)!important;text-shadow:none!important;}
+html[data-live-theme] body.live-mode :is(.game-closed-desc,.game-closed-timer-lbl){color:var(--lt-muted)!important;}
+html[data-live-theme] body.live-mode .game-closed-badge{background:#FFF0EF!important;color:var(--lt-danger)!important;border-color:#D5ACAA!important;}
+html[data-live-theme] body.live-mode .game-closed-timer-box{background:#F6F3EB!important;border-color:var(--lt-border)!important;}
+
+/* Preserve the dark 3D drum itself, irrespective of the personal page palette. */
+html[data-live-theme] body.live-mode #board{background:#080808!important;border-color:#888A85!important;box-shadow:none!important;color-scheme:dark;}
+</style>
+
 </head>
 
 <body>
