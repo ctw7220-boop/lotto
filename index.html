@@ -4202,6 +4202,43 @@ html[data-live-theme] body.live-mode #recSheetPanel > .rec-panel-heading :is(#re
   }
 }
 </style>
+<style id="personalFruitRepeatFourLines">
+#fruitInfoDialog[data-fruit-kind="include"] #fruitInfoItems{
+  grid-auto-rows:minmax(min-content,auto);align-content:start;
+  overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;
+}
+#fruitInfoDialog[data-fruit-kind="include"] #fruitInfoItems .fruit-info-item{
+  height:auto;min-height:min-content;flex-direction:column;flex-wrap:nowrap;
+  align-items:flex-start;justify-content:center;gap:3px;padding:8px;
+}
+#fruitInfoDialog[data-fruit-kind="include"] #fruitInfoItems .fruit-info-item > *{
+  flex:0 0 auto;min-width:0;max-width:100%;overflow-wrap:anywhere;
+}
+#fruitInfoDialog[data-fruit-kind="include"] #fruitInfoItems .fruit-info-trend{
+  white-space:pre-line;line-height:1.3;font-variant-numeric:tabular-nums;
+}
+</style>
+
+<style id="excludeRepeatRates">
+#fruitInfoDialog[data-fruit-kind="exclude"] #fruitInfoItems{
+  grid-auto-rows:minmax(min-content,auto);align-content:start;
+  overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;
+}
+#fruitInfoDialog[data-fruit-kind="exclude"] #fruitInfoItems .fruit-info-item{
+  height:auto;min-height:min-content;flex-direction:column;flex-wrap:nowrap;
+  align-items:flex-start;justify-content:center;gap:3px;padding:8px;
+}
+#fruitInfoDialog[data-fruit-kind="exclude"] #fruitInfoItems .fruit-info-item > *{
+  flex:0 0 auto;min-width:0;max-width:100%;overflow-wrap:anywhere;
+}
+#fruitInfoDialog #fruitInfoItems .fruit-info-exclude-repeat{
+  display:block;line-height:1.3;font-variant-numeric:tabular-nums;
+}
+#fruitInfoDialog .fruit-info-exclude-repeat > span{display:block;white-space:normal;overflow-wrap:anywhere;}
+#fruitInfoDialog .fruit-info-exclude-repeat .exclude-repeat-good{color:var(--lt-good, #a2dfb5);}
+#fruitInfoDialog .fruit-info-exclude-repeat .exclude-repeat-warn{color:var(--lt-danger, #efadad);}
+#fruitInfoDialog .fruit-info-item.selected .fruit-info-exclude-repeat > span{color:inherit;}
+</style>
 </head>
 
 <body>
@@ -4578,7 +4615,7 @@ html[data-live-theme] body.live-mode #recSheetPanel > .rec-panel-heading :is(#re
         <div class="pagination-controls" id="fruitInfoPager"></div>
       </section>
     </div>
-    <p class="fruit-info-note">패턴 비율은 해당 회차 이전 기록만 기준으로 합니다. 반복구간 비율은 같은 간격에 해당한 과거 회차의 적중률이며, 실제 당첨 확률을 뜻하지 않습니다.</p>
+    <p class="fruit-info-note">패턴 비율은 해당 회차 이전 기록만 기준으로 합니다. 반복구간 비율은 같은 간격에 해당한 과거 회차의 적중률이며, 실제 당첨 확률을 뜻하지 않습니다. 제외수의 0개는 1개 이상 겹침의 반대 비율이며, 지연 대상의 겹침은 실제 제거를 뜻하지 않습니다.</p>
   </dialog>
 
   <dialog id="slipGalleryDialog" aria-labelledby="slipGalleryTitle">
@@ -6655,7 +6692,7 @@ ${pastHtml}
     const fruitTrendCache=new WeakMap();
     const repeatGapBands=[[1,1],[2,2],[3,3],[4,4],[5,6],[7,10],[11,15],[16,20],[21,30],[31,45],[46,60],[61,Infinity]];
     function fruitTrendEstimate(parsed,targetRound){
-      const missing={ready:false,targetRound,score:null,three:null,four:null};
+      const missing={ready:false,targetRound,score:null,three:null,four:null,five:null,six:null};
       if(!Number.isSafeInteger(targetRound)||targetRound<2||String(parsed.metaText||"").includes("임시 기본값"))return missing;
       let cache=fruitTrendCache.get(parsed);
       if(!cache){cache=new Map();fruitTrendCache.set(parsed,cache);}
@@ -6705,9 +6742,54 @@ ${pastHtml}
         // Count every eligible past round, not merely intervals ending in a hit.
         return {...stat,ready:count>=30,count,events,rate:count>=30?events/count:null,low,high};
       }
-      const three=describe(3),four=describe(4);
+      const three=describe(3),four=describe(4),five=describe(5),six=describe(6);
       const ready=three.ready&&four.ready;
-      return remember({ready,targetRound,three,four,score:ready?(three.rate+four.rate)/2:null});
+      return remember({ready,targetRound,three,four,five,six,score:ready?(three.rate+four.rate)/2:null});
+    }
+
+    const excludeRepeatCache=new WeakMap();
+    function excludeRepeatEstimate(parsed,targetRound,width){
+      const missing={targetRound,width,one:null,two:null,three:null};
+      if(!Number.isSafeInteger(targetRound)||targetRound<2||![3,10].includes(width)||String(parsed.metaText||"").includes("임시 기본값"))return missing;
+      let cache=excludeRepeatCache.get(parsed);
+      if(!cache){cache=new Map();excludeRepeatCache.set(parsed,cache);}
+      const key=targetRound+":"+width;
+      if(cache.has(key))return cache.get(key);
+      const hits=new Map(),seen=new Set(),duplicates=new Set();
+      for(const row of parsed.drawRows||[]){
+        const r=row.roundNum;
+        if(!Number.isSafeInteger(r)||r<1||r>=targetRound)continue;
+        if(seen.has(r)){duplicates.add(r);continue;}seen.add(r);
+        const nums=fullOrLegacy(row).slice(0,width),actual=extractNumbersFromTextOrVal(row.winText).slice(0,6);
+        if(nums.length!==width||new Set(nums).size!==width||actual.length!==6||new Set(actual).size!==6)continue;
+        hits.set(r,actual.filter(n=>nums.includes(n)).length);
+      }
+      for(const r of duplicates)hits.delete(r);
+      const rows=Array.from(hits).sort((a,b)=>a[0]-b[0]);
+      function describe(threshold){
+        let last=null,prev=null;
+        const opportunities=[];
+        for(const [r,hit] of rows){
+          if(prev!==null&&r!==prev+1)last=null;
+          const event=hit>=threshold;
+          if(last!==null)opportunities.push({gap:r-last,event});
+          if(event)last=r;
+          prev=r;
+        }
+        const elapsed=prev===targetRound-1&&last!==null?targetRound-last:null;
+        if(elapsed===null)return {ready:false,elapsed,last:null,rate:null,count:0,events:0,low:null,high:null};
+        let low=elapsed,high=elapsed;
+        let cohort=opportunities.filter(v=>v.gap===elapsed);
+        if(cohort.length<30){
+          [low,high]=repeatGapBands.find(([a,b])=>elapsed>=a&&elapsed<=b)||[elapsed,elapsed];
+          cohort=opportunities.filter(v=>v.gap>=low&&v.gap<=high);
+        }
+        const count=cohort.length,events=cohort.filter(v=>v.event).length;
+        return {ready:count>=30,elapsed,last,rate:count>=30?events/count:null,count,events,low,high};
+      }
+      const result={targetRound,width,one:describe(1),two:describe(2),three:describe(3)};
+      if(cache.size>=16)cache.delete(cache.keys().next().value);
+      cache.set(key,result);return result;
     }
     function currentFruitTrend(parsed){
       const target=parseRoundNumber(parsed.predRow?.roundText);
@@ -6720,16 +6802,20 @@ ${pastHtml}
     function repeatMetric(stat,k){
       return k+"개↑ "+(stat?.elapsed==null?"간격 —":stat.elapsed+"회째")+" · "+(stat?.ready?(stat.rate*100).toFixed(1)+"%":"자료 부족");
     }
-    function fruitTrendText(t){
-      return "과거 반복구간 | "+repeatMetric(t?.three,3)+" | "+repeatMetric(t?.four,4);
+    function fruitTrendText(t,allThresholds=false){
+      const metrics=[repeatMetric(t?.three,3),repeatMetric(t?.four,4)];
+      if(allThresholds)metrics.push(repeatMetric(t?.five,5),repeatMetric(t?.six,6));
+      return "과거 반복구간 | "+metrics.join(" | ");
     }
-    function fruitTrendHint(t){
+    function fruitTrendHint(t,allThresholds=false){
       function detail(stat,k){
         if(!stat)return k+"개 이상: 자료 부족";
         const typical=stat.median==null?"—":stat.median.toFixed(1)+"회 (중앙 50% "+stat.q1.toFixed(1)+"~"+stat.q3.toFixed(1)+"회)";
         return k+"개 이상: 마지막 "+(stat.last??"—")+"회, 현재 간격 "+(stat.elapsed??"—")+"회, 과거 반복 중앙값 "+typical+", 비교 구간 "+repeatGapLabel(stat)+", "+stat.events+"/"+stat.count+"회 적중"+(stat.ready?" ("+(stat.rate*100).toFixed(1)+"%)":" (표본 부족)");
       }
-      return (t?.targetRound??"—")+"회 대상 · "+detail(t?.three,3)+" / "+detail(t?.four,4)+" · 실제 당첨 예측 아님";
+      const details=[detail(t?.three,3),detail(t?.four,4)];
+      if(allThresholds)details.push(detail(t?.five,5),detail(t?.six,6));
+      return (t?.targetRound??"—")+"회 대상 · "+details.join(" / ")+" · 실제 당첨 예측 아님";
     }
     function compareFruitTrendScore(a,b){
       return Number(b.balanceValid)-Number(a.balanceValid)
@@ -7698,6 +7784,31 @@ ${pastHtml}
     add(stats.consec.runCount?stats.consec.runsText:"없음",pat?pct(pat.consecScorePct):"—");
     add(pat?pct(pat.combinedPatternPct):"—",pat?pat.gradeLabel:"기준 없음");
   }
+
+  function renderExcludeRepeatCard(card,parsed,width,mode){
+    const target=parseRoundNumber(parsed.predRow?.roundText);
+    const t=excludeRepeatEstimate(parsed,target,width);
+    let label=card.querySelector(".fruit-info-exclude-repeat");
+    if(!label){label=document.createElement("span");label.className="fruit-info-trend fruit-info-exclude-repeat";card.append(label);}
+    const overlap=mode==="remove"?"실패":"겹침";
+    const statRate=(stat,complement=false)=>stat?.ready?((complement?1-stat.rate:stat.rate)*100).toFixed(1)+"%":"자료 부족";
+    const gap=stat=>stat?.elapsed==null?"간격 —":stat.elapsed+"회째";
+    const entries=[
+      {name:"0개 "+(mode==="remove"?"성공":"미겹침"),stat:t.one,complement:true,cls:"exclude-repeat-good"},
+      {name:"1개↑ "+overlap,stat:t.one,cls:"exclude-repeat-warn"},
+      {name:"2개↑ "+overlap,stat:t.two,cls:"exclude-repeat-warn"},
+      {name:"3개↑ "+overlap,stat:t.three,cls:"exclude-repeat-warn"}
+    ];
+    label.replaceChildren();
+    for(const entry of entries){
+      const line=document.createElement("span");line.className=entry.cls;
+      line.textContent=entry.name+" · "+gap(entry.stat)+" · "+statRate(entry.stat,entry.complement);
+      label.append(line);
+    }
+    label.title=(t.targetRound||"—")+"회 대상 · "+(mode==="remove"?"실제 제외":"낙하 지연")+" "+width+"개 기준 · "+
+      entries.map(e=>e.name+": "+repeatGapLabel(e.stat)+" / "+(e.stat?.count?((e.complement?e.stat.count-e.stat.events:e.stat.events)+"/"+e.stat.count+"회"):"자료 부족")).join(" | ")+
+      " · 0개와 1개 이상은 같은 표본, 2개 이상과 3개 이상은 별도 반복구간 표본입니다. 과거 관측 비율이며 실제 당첨 예측이 아닙니다.";
+  }
   function refreshFruitLatestCards(){
     const exclude=kind==="exclude",mode=exclude?excludeViewMode:null,store=getStore();
     items.querySelectorAll("button[data-fruit-key]").forEach(card=>{
@@ -7705,6 +7816,7 @@ ${pastHtml}
       if(!label)return;
       const parsed=getCachedParsedSheet(store,card.dataset.fruitKey,exclude);
       const width=infoRankWidth(parsed,mode,popupRank);
+      if(exclude)renderExcludeRepeatCard(card,parsed,width,mode);
       const info=latestFruitHitInfo(parsed,width,exclude);
       if(!info){label.textContent="최근 기록 없음";label.title="실제 과거 당첨번호 자료가 없습니다.";return;}
       const type=exclude?"겹침":"적중";
@@ -7809,6 +7921,7 @@ ${pastHtml}
   function openFruitInfo(nextKind,automatic=false,initialName=null){
     if(!automatic)stopFruitAuto();
     kind=nextKind;
+    dialog.dataset.fruitKind=kind;
     if(!automatic&&kind==="exclude")excludeViewMode="defer";
     syncExcludeModePicker();
     for(const [tab,active] of [[includeTab,kind==="include"],[excludeTab,kind==="exclude"]]){
@@ -7831,9 +7944,9 @@ ${pastHtml}
         const f=rankByName.get(name),t=f?.trend;
         const trendLabel=document.createElement("span");trendLabel.className="fruit-info-trend";
         if(f?.trendRank!=null)heading.textContent=entry.fruit+" · "+f.trendRank+"위";
-        trendLabel.textContent=repeatMetric(t?.three,3)+"\n"+repeatMetric(t?.four,4);
-        trendLabel.setAttribute("aria-label",fruitTrendText(t));
-        trendLabel.title=fruitTrendHint(t);card.append(trendLabel);
+        trendLabel.textContent=[repeatMetric(t?.three,3),repeatMetric(t?.four,4),repeatMetric(t?.five,5),repeatMetric(t?.six,6)].join("\n");
+        trendLabel.setAttribute("aria-label",fruitTrendText(t,true));
+        trendLabel.title=fruitTrendHint(t,true);card.append(trendLabel);
       }card.addEventListener("click",()=>{stopFruitAuto();selectFruit(name);setFruitMobileView("records");});items.append(card);
     });
     if(!automatic){showDetails=false;}
