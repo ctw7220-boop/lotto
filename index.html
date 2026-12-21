@@ -3982,7 +3982,7 @@ body.live-mode #liveAirControls .live-air-setting-group .series-step-heading,.se
   }
 </style>
 <style id="personal-white-gold">
-/* Personal UI only. Monthly canvas palette, drawn balls and ticket pixels stay unchanged. */
+/* Personal UI only. Number colors, monthly effects and ticket pixels stay unchanged. */
 html,html[data-live-theme] {
   color-scheme:light;
   --lt-bg:#F5F5F3;
@@ -3995,7 +3995,7 @@ html,html[data-live-theme] {
   --lt-accent:#85602C;
   --lt-text:#262824;
   --lt-muted:#575B56;
-  --lt-arena:#080808;
+  --lt-arena:#F5F5F3;
   --lt-track:#020202;
   --lt-rail:#8FA6B3;
   --lt-good:#286342;
@@ -4119,8 +4119,8 @@ html[data-live-theme] body.live-mode :is(.game-closed-desc,.game-closed-timer-lb
 html[data-live-theme] body.live-mode .game-closed-badge{background:#FFF0EF!important;color:var(--lt-danger)!important;border-color:#D5ACAA!important;}
 html[data-live-theme] body.live-mode .game-closed-timer-box{background:#F6F3EB!important;border-color:var(--lt-border)!important;}
 
-/* Preserve the dark 3D drum itself, irrespective of the personal page palette. */
-html[data-live-theme] body.live-mode #board{background:#080808!important;border-color:#888A85!important;box-shadow:none!important;color-scheme:dark;}
+/* Match the silver-white drum to the personal page palette. */
+html[data-live-theme] body.live-mode #board{background:#F5F5F3!important;border-color:#B9B7AE!important;box-shadow:none!important;color-scheme:light;}
 </style>
 
 </head>
@@ -5066,11 +5066,11 @@ html[data-live-theme] body.live-mode #board{background:#080808!important;border-
       ctx.save();
       const alpha=Math.min(1,.91+z*.14);
       ctx.globalAlpha=finished?1:alpha+(1-alpha)*exitBlend;
-      ctx.beginPath();ctx.arc(b.x+2,b.y+4,r,0,Math.PI*2);ctx.fillStyle="rgba(0,0,0,.55)";ctx.fill();
+      ctx.beginPath();ctx.arc(b.x+2,b.y+4,r,0,Math.PI*2);ctx.fillStyle="rgba(58,67,73,.16)";ctx.fill();
       const grad=ctx.createRadialGradient(b.x-r*.38,b.y-r*.42,1,b.x,b.y,r);
       grad.addColorStop(0,st.light);grad.addColorStop(.56,st.main);grad.addColorStop(1,st.dark);
       ctx.beginPath();ctx.arc(b.x,b.y,r,0,Math.PI*2);ctx.fillStyle=grad;ctx.fill();
-      ctx.strokeStyle=finished?"#e2c886":"#111820";ctx.lineWidth=finished?2.5:1.4;ctx.stroke();
+      ctx.strokeStyle=finished?"#85602C":"#53616C";ctx.lineWidth=finished?2.5:1.4;ctx.stroke();
       ctx.beginPath();ctx.arc(b.x,b.y,r*.66,0,Math.PI*2);ctx.fillStyle="#f3f2eb";ctx.fill();
       ctx.fillStyle="#151719";ctx.font="800 "+Math.round(r*1.0)+"px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(String(b.num),b.x,b.y+1);
       ctx.restore();
@@ -5078,18 +5078,21 @@ html[data-live-theme] body.live-mode #board{background:#080808!important;border-
     function drawDrum(){
       const g=drumGeometry(),{cx,cy,r,ballR,slotY}=g,tc=window.liveThemeCanvas||{bg:"#000",rail:"#81919c",accent:"#c6a36f"};
       ctx.save();ctx.clearRect(0,0,VIEW_W,VIEW_H);
-      const bg=ctx.createRadialGradient(cx,cy,r*.16,cx,cy,r*1.7);bg.addColorStop(0,"#142027");bg.addColorStop(.65,"#080b0e");bg.addColorStop(1,"#030405");ctx.fillStyle=bg;ctx.fillRect(0,0,VIEW_W,VIEW_H);
+      const bg=ctx.createRadialGradient(cx,cy,r*.16,cx,cy,r*1.7);bg.addColorStop(0,"#FFFFFF");bg.addColorStop(.65,"#F5F5F3");bg.addColorStop(1,"#E8E9E6");ctx.fillStyle=bg;ctx.fillRect(0,0,VIEW_W,VIEW_H);
       // Spherical transparent chamber and steel frame.
-      const glass=ctx.createRadialGradient(cx-r*.35,cy-r*.42,r*.12,cx,cy,r);glass.addColorStop(0,"#25333a");glass.addColorStop(.76,"#10191e");glass.addColorStop(1,"#090c10");
-      ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fillStyle=glass;ctx.fill();ctx.lineWidth=12;ctx.strokeStyle="#35434a";ctx.stroke();
-      ctx.beginPath();ctx.arc(cx,cy,r-6,0,Math.PI*2);ctx.strokeStyle="#9aa6ad";ctx.lineWidth=2;ctx.stroke();
+      const glass=ctx.createRadialGradient(cx-r*.35,cy-r*.42,r*.12,cx,cy,r);glass.addColorStop(0,"#FFFFFF");glass.addColorStop(.55,"#F0F4F6");glass.addColorStop(.85,"#DFE6EA");glass.addColorStop(1,"#D0D9E0");
+      ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fillStyle=glass;ctx.fill();ctx.lineWidth=12;
+      const metal=ctx.createLinearGradient(cx-r,cy-r,cx+r,cy+r);
+      metal.addColorStop(0,"#ADB7BD");metal.addColorStop(.28,"#EAF0F3");metal.addColorStop(.53,"#8E9CA5");metal.addColorStop(.78,"#D6DEE3");metal.addColorStop(1,"#788891");
+      ctx.strokeStyle=metal;ctx.stroke();
+      ctx.beginPath();ctx.arc(cx,cy,r-6,0,Math.PI*2);ctx.strokeStyle="#7E8D95";ctx.lineWidth=2;ctx.stroke();
       // A single transparent outlet and discharge tray.
       const outletTop=cy+r-10,outletBottom=cy+r+ballR*1.45;
-      ctx.fillStyle="#172127";ctx.fillRect(cx-ballR*1.22,outletTop,ballR*2.44,outletBottom-outletTop);
-      ctx.strokeStyle="#758890";ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(cx-ballR*1.22,outletTop);ctx.lineTo(cx-ballR*1.22,outletBottom);ctx.moveTo(cx+ballR*1.22,outletTop);ctx.lineTo(cx+ballR*1.22,outletBottom);ctx.stroke();
-      const trayW=g.slotGap*6+20;ctx.fillStyle="#12171a";ctx.strokeStyle="#59636a";ctx.lineWidth=2;ctx.beginPath();if(typeof ctx.roundRect==="function")ctx.roundRect(cx-trayW/2,slotY-ballR-11,trayW,ballR*2+43,14);else ctx.rect(cx-trayW/2,slotY-ballR-11,trayW,ballR*2+43);ctx.fill();ctx.stroke();
-      for(let i=0;i<6;i++){const x=drumSlotX(i,g);ctx.beginPath();ctx.arc(x,slotY,ballR+4,0,Math.PI*2);ctx.fillStyle="#090c0f";ctx.fill();ctx.lineWidth=1.4;ctx.strokeStyle="#48555e";ctx.stroke();
-        ctx.fillStyle="#9aa6ad";ctx.font="600 13px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText((i+1)+"구",x,slotY+ballR+19);}
+      ctx.fillStyle="#D6DFE3";ctx.fillRect(cx-ballR*1.22,outletTop,ballR*2.44,outletBottom-outletTop);
+      ctx.strokeStyle="#8B9BA5";ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(cx-ballR*1.22,outletTop);ctx.lineTo(cx-ballR*1.22,outletBottom);ctx.moveTo(cx+ballR*1.22,outletTop);ctx.lineTo(cx+ballR*1.22,outletBottom);ctx.stroke();
+      const trayW=g.slotGap*6+20;ctx.fillStyle="#E2E7EA";ctx.strokeStyle="#9BA8AF";ctx.lineWidth=2;ctx.beginPath();if(typeof ctx.roundRect==="function")ctx.roundRect(cx-trayW/2,slotY-ballR-11,trayW,ballR*2+43,14);else ctx.rect(cx-trayW/2,slotY-ballR-11,trayW,ballR*2+43);ctx.fill();ctx.stroke();
+      for(let i=0;i<6;i++){const x=drumSlotX(i,g);ctx.beginPath();ctx.arc(x,slotY,ballR+4,0,Math.PI*2);ctx.fillStyle="#FCFDFC";ctx.fill();ctx.lineWidth=1.4;ctx.strokeStyle="#A0AFB7";ctx.stroke();
+        ctx.fillStyle="#495A63";ctx.font="600 13px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText((i+1)+"구",x,slotY+ballR+19);}
       if(isRunning&&drumState){
         ctx.save();ctx.beginPath();ctx.arc(cx,cy,r-8,0,Math.PI*2);ctx.clip();
         // Back-to-front drawing creates natural occlusion without changing physics.
@@ -5104,8 +5107,8 @@ html[data-live-theme] body.live-mode #board{background:#080808!important;border-
       }
       for(let i=0;i<finishedBalls.length;i++)drawDrumBall({...finishedBalls[i],x:drumSlotX(i,g),y:slotY,r:ballR},true);
       // Soft glass reflection, in front of the moving balls.
-      ctx.beginPath();ctx.arc(cx,cy,r-18,Math.PI*1.10,Math.PI*1.62);ctx.strokeStyle="rgba(220,239,249,.24)";ctx.lineWidth=7;ctx.lineCap="round";ctx.stroke();
-      ctx.beginPath();ctx.arc(cx,cy,r-15,.04*Math.PI,.27*Math.PI);ctx.strokeStyle="rgba(220,239,249,.12)";ctx.lineWidth=3;ctx.stroke();
+      ctx.beginPath();ctx.arc(cx,cy,r-18,Math.PI*1.10,Math.PI*1.62);ctx.strokeStyle="rgba(255,255,255,.82)";ctx.lineWidth=7;ctx.lineCap="round";ctx.stroke();
+      ctx.beginPath();ctx.arc(cx,cy,r-15,.04*Math.PI,.27*Math.PI);ctx.strokeStyle="rgba(255,255,255,.66)";ctx.lineWidth=3;ctx.stroke();
       ctx.restore();
     }
     function setupBalls(release) {
