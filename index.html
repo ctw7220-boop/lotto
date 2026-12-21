@@ -4239,6 +4239,42 @@ html[data-live-theme] body.live-mode #recSheetPanel > .rec-panel-heading :is(#re
 #fruitInfoDialog .fruit-info-exclude-repeat .exclude-repeat-warn{color:var(--lt-danger, #efadad);}
 #fruitInfoDialog .fruit-info-item.selected .fruit-info-exclude-repeat > span{color:inherit;}
 </style>
+<style id="personalFruitCardsNoOverlap">
+/* Do not compress card rows to fit the viewport. Scroll the list instead. */
+#fruitInfoDialog[data-fruit-kind] #fruitInfoItems{
+  grid-auto-rows:max-content!important;
+  align-content:start!important;align-items:stretch!important;
+  min-height:0!important;max-height:100%;min-width:0;
+  overflow-y:auto!important;overflow-x:hidden!important;
+  overscroll-behavior:contain;gap:8px!important;
+}
+#fruitInfoDialog[data-fruit-kind] #fruitInfoItems > .fruit-info-item{
+  display:block!important;
+  box-sizing:border-box!important;
+  height:auto!important;min-height:0!important;max-height:none!important;
+  width:100%!important;min-width:0!important;
+  margin:0!important;padding:9px 8px!important;
+  text-align:left!important;white-space:normal!important;
+  overflow-wrap:anywhere!important;overflow:visible!important;
+  align-self:stretch!important;
+}
+#fruitInfoDialog[data-fruit-kind] #fruitInfoItems > .fruit-info-item > *{
+  display:block!important;height:auto!important;min-height:0!important;
+  max-height:none!important;max-width:100%!important;
+  margin:0 0 4px!important;white-space:normal!important;
+  overflow-wrap:anywhere!important;line-height:1.35!important;
+}
+#fruitInfoDialog[data-fruit-kind] #fruitInfoItems > .fruit-info-item > :last-child{margin-bottom:0!important;}
+#fruitInfoDialog[data-fruit-kind] #fruitInfoItems > .fruit-info-item > .fruit-info-trend{
+  white-space:pre-line!important;line-height:1.4!important;
+}
+#fruitInfoDialog[data-fruit-kind] #fruitInfoItems .fruit-info-exclude-repeat > span{
+  display:block;line-height:1.4!important;white-space:normal!important;
+}
+@media(max-width:900px){
+  #fruitInfoDialog[data-fruit-kind] #fruitInfoItems{grid-template-columns:repeat(2,minmax(0,1fr))!important;}
+}
+</style>
 </head>
 
 <body>
