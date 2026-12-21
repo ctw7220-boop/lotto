@@ -3,7 +3,7 @@
 
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>넘버랩 1000</title>
   <style>
     :root {
@@ -3847,6 +3847,140 @@ body.live-mode #liveAirControls .live-air-setting-group .series-step-heading,.se
   white-space:pre-line !important; margin-top:5px;
 }
 </style>
+<style id="personal-mobile-readable">
+/* Explicit text and touch target sizes for standard mobile browsers.
+   Kakao's existing compact styling and desktop layout remain unchanged. */
+  html.compact-mobile-browser:not(.kakaotalk-browser) {
+    font-size:clamp(16px,4vmin,38px)!important;
+    -webkit-text-size-adjust:100%!important;
+    text-size-adjust:100%!important;
+  }
+  html.compact-mobile-browser:not(.kakaotalk-browser) body.live-mode {
+    font-size:1rem!important;line-height:1.5!important;
+    -webkit-text-size-adjust:100%!important;text-size-adjust:100%!important;
+  }
+  html.compact-mobile-browser:not(.kakaotalk-browser) body.live-mode .brand-title h1{
+    font-size:1.625rem!important;line-height:1.2!important;
+  }
+  html.compact-mobile-browser:not(.kakaotalk-browser) body.live-mode #liveClock{
+    font-size:0.9375rem!important;line-height:1.4!important;
+  }
+  html.compact-mobile-browser:not(.kakaotalk-browser) body.live-mode #broadcastViewPicker .view-icon{
+    font-size:1.0625rem!important;min-height:3rem!important;line-height:1.3!important;
+  }
+  html.compact-mobile-browser:not(.kakaotalk-browser) body.live-mode :is(.section-title,.combo-choice-heading,.fruit-options-heading,.rec-panel-heading,.live-results-heading,.broadcast-normal-header,.excluded-history-header){
+    font-size:1rem!important;line-height:1.4!important;
+  }
+  html.compact-mobile-browser:not(.kakaotalk-browser) body.live-mode #liveOptionsColumn :is(.fruit-info-actions button,.sheet-btn,.exclude-sheet-btn,.exclude-remove-btn){
+    font-size:0.9375rem!important;min-height:2.75rem!important;line-height:1.4!important;
+  }
+  html.compact-mobile-browser:not(.kakaotalk-browser) body.live-mode :is(#recFoldToggle,#fruitOptionsFold,#patternFilterFold){
+    font-size:0.875rem!important;min-height:2.75rem!important;min-width:4rem!important;
+  }
+  html.compact-mobile-browser:not(.kakaotalk-browser) body.live-mode #recSheetPanel > .rec-panel-heading #recRecentRoundsSel{
+    font-size:0.875rem!important;min-height:2.75rem!important;max-width:10rem;
+  }
+  html.compact-mobile-browser:not(.kakaotalk-browser) body.live-mode #recSheetPanel .rec-cand-title{
+    font-size:1rem!important;white-space:normal!important;overflow-wrap:anywhere;line-height:1.4!important;
+  }
+  html.compact-mobile-browser:not(.kakaotalk-browser) body.live-mode #recSheetPanel :is(.rec-cand-balance,.rec-cand-meta){
+    font-size:0.875rem!important;line-height:1.5!important;overflow-wrap:anywhere;
+  }
+  html.compact-mobile-browser:not(.kakaotalk-browser) body.live-mode .fruit-option-summary-row strong{
+    font-size:0.875rem!important;
+  }
+  html.compact-mobile-browser:not(.kakaotalk-browser) body.live-mode :is(.fruit-option-names,.fruit-option-detail,#patternFilterSummaryBar,#liveFoldSummary){
+    font-size:0.9375rem!important;line-height:1.45!important;white-space:normal;overflow-wrap:anywhere;
+  }
+  html.compact-mobile-browser:not(.kakaotalk-browser) body.live-mode #liveAirControls > :is(#startSelectedSeriesBtn,#startBtn,#stopGameBtn,#resetGameBtn){
+    font-size:0.9375rem!important;min-height:2.875rem!important;height:auto!important;white-space:normal!important;
+  }
+  html.compact-mobile-browser:not(.kakaotalk-browser) body.live-mode #liveAirControls :is(#liveControlFold,.stepper-btn,.preview-limit-btn){
+    font-size:0.875rem!important;min-height:2.75rem!important;
+  }
+  html.compact-mobile-browser:not(.kakaotalk-browser) body.live-mode #liveResultsColumn .broadcast-one-line > span{
+    font-size:0.875rem!important;line-height:1.4!important;
+  }
+  html.compact-mobile-browser:not(.kakaotalk-browser) #fruitInfoDialog button,
+  html.compact-mobile-browser:not(.kakaotalk-browser) #broadcastSlipDialog .broadcast-slip-actions button{
+    font-size:0.875rem!important;min-height:2.75rem!important;
+  }
+  html.compact-mobile-browser:not(.kakaotalk-browser) #fruitInfoDialog #fruitInfoItems{
+    grid-auto-rows:minmax(6.25rem,auto);align-content:start;overflow-y:auto;
+  }
+  html.compact-mobile-browser:not(.kakaotalk-browser) #fruitInfoDialog #fruitInfoItems .fruit-info-item strong{
+    font-size:1rem!important;
+  }
+  html.compact-mobile-browser:not(.kakaotalk-browser) #fruitInfoDialog #fruitInfoItems :is(.fruit-info-category,.fruit-info-latest,.fruit-info-trend){
+    font-size:0.8125rem!important;line-height:1.35!important;
+  }
+  html.compact-mobile-browser:not(.kakaotalk-browser) #fruitInfoDialog #fruitInfoTableWrap:not(.with-ranks):not(.with-fruit-patterns) #fruitInfoTable{
+    min-width:32.5rem!important;max-width:none!important;
+  }
+  html.compact-mobile-browser:not(.kakaotalk-browser) #fruitInfoDialog #fruitInfoTable :is(th,td){
+    font-size:0.875rem!important;line-height:1.4!important;
+  }
+  /* Force the phone layout on touch browsers even when desktop-site mode reports a wide viewport. */
+  html.compact-mobile-browser:not(.kakaotalk-browser) body.live-mode .studio-banner{
+    grid-template-columns:minmax(0,1fr)!important;gap:.4rem;
+  }
+  html.compact-mobile-browser:not(.kakaotalk-browser) body.live-mode .studio-meta{
+    grid-column:auto!important;justify-content:flex-start!important;
+  }
+  html.compact-mobile-browser:not(.kakaotalk-browser) body.live-mode #liveClock{
+    text-align:left;margin-left:0;
+  }
+  html.compact-mobile-browser:not(.kakaotalk-browser) body.live-mode #gameWorkspace.live-three-column[data-broadcast-view="all"]{
+    grid-template-columns:minmax(0,1fr)!important;
+  }
+  html.compact-mobile-browser:not(.kakaotalk-browser) body.live-mode #gameWorkspace.live-three-column[data-broadcast-view="all"] > :is(#liveGameColumn,#liveResultsColumn){
+    grid-column:1!important;min-width:0;
+  }
+  html.compact-mobile-browser:not(.kakaotalk-browser) body.live-mode #liveAirControls{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:auto!important;gap:.45rem;
+    align-items:stretch;padding:0!important;
+  }
+  html.compact-mobile-browser:not(.kakaotalk-browser) body.live-mode #liveAirControls:not(.is-collapsed){
+    padding-top:3.25rem!important;
+  }
+  html.compact-mobile-browser:not(.kakaotalk-browser) body.live-mode #liveAirControls #liveControlFold{
+    position:absolute!important;right:0;top:0;width:4.3rem!important;height:2.75rem!important;
+  }
+  html.compact-mobile-browser:not(.kakaotalk-browser) body.live-mode #liveAirControls.is-collapsed #liveFoldSummary{
+    grid-column:1/-1!important;grid-row:1!important;min-height:2.75rem;
+    padding:.15rem 4.85rem .15rem .15rem!important;white-space:normal!important;
+  }
+  html.compact-mobile-browser:not(.kakaotalk-browser) body.live-mode #liveAirControls :is(.live-air-setting-group,#hideGameScreenLabel,#instantModeBadge){
+    grid-column:1/-1!important;min-width:0;
+  }
+  html.compact-mobile-browser:not(.kakaotalk-browser) body.live-mode #liveAirControls > :is(#startSelectedSeriesBtn,#startBtn,#stopGameBtn,#resetGameBtn){
+    grid-column:auto!important;grid-row:auto!important;padding:.45rem!important;
+  }
+  html.compact-mobile-browser:not(.kakaotalk-browser) body.live-mode #liveAirControls.is-collapsed > :is(#startSelectedSeriesBtn,#startBtn){
+    grid-row:2!important;
+  }
+  html.compact-mobile-browser:not(.kakaotalk-browser) body.live-mode #liveAirControls.is-collapsed > :is(#stopGameBtn,#resetGameBtn){
+    grid-row:3!important;
+  }
+  html.compact-mobile-browser:not(.kakaotalk-browser) body.live-mode #liveAirControls.is-collapsed > #hideGameScreenLabel{
+    grid-row:4!important;min-height:2.75rem;font-size:.9rem!important;
+  }
+  html.compact-mobile-browser:not(.kakaotalk-browser) body.live-mode #liveOptionsColumn :is(.sheet-grid,.exclude-sheet-grid){
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  html.compact-mobile-browser:not(.kakaotalk-browser) body.live-mode #liveResultsColumn .broadcast-history-balls{
+    min-width:0;gap:.2rem;
+  }
+  html.compact-mobile-browser:not(.kakaotalk-browser) body.live-mode #liveResultsColumn .broadcast-history-balls .broadcast-result-ball{
+    flex:0 1 2.65rem;width:2.65rem;min-width:0;
+  }
+  html.compact-mobile-browser:not(.kakaotalk-browser) body.live-mode #liveResultsColumn .broadcast-history-balls .ball-number{
+    font-size:1rem!important;
+  }
+  html.compact-mobile-browser:not(.kakaotalk-browser) body.live-mode #liveResultsColumn .broadcast-history-balls :is(.ball-order,.ball-rank){
+    font-size:.6rem!important;
+  }
+</style>
 </head>
 
 <body>
@@ -4253,7 +4387,7 @@ body.live-mode #liveAirControls .live-air-setting-group .series-step-heading,.se
       try {
         var ua = navigator.userAgent || '';
         var isKakaoTalk = /KAKAOTALK/i.test(ua);
-        var isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile|CriOS|FxiOS/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        var isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile|CriOS|FxiOS/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) || (navigator.maxTouchPoints > 0 && typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches);
         // Match the existing Kakao mobile sizing in every mobile browser; keep
         // browser-specific download behavior independent of layout.
         var classes = isKakaoTalk ? ['compact-mobile-browser','kakaotalk-browser'] : (isMobile ? ['compact-mobile-browser'] : []);
