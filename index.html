@@ -3006,6 +3006,7 @@ body.live-mode .game-locked-controls .preview-duration-buttons button {pointer-e
 </style>
 <style>
 body.live-mode .brand-title-trigger {display:inline;padding:0;border:0;background:transparent;color:inherit;font:inherit;letter-spacing:inherit;text-shadow:inherit;text-align:left;cursor:pointer;}
+body.live-mode .brand-title-trigger[aria-disabled="true"] {cursor:default;}
 body.live-mode .brand-title-trigger:focus-visible {outline:2px solid #f6c85f;outline-offset:3px;border-radius:4px;}
 body.live-mode #liveAirControls.is-collapsed > #startSelectedSeriesBtn,
 body.live-mode #liveAirControls.is-collapsed > #startBtn,
@@ -3987,7 +3988,7 @@ body.live-mode #liveAirControls .live-air-setting-group .series-step-heading,.se
   <header class="studio-banner">
     <div class="brand-left"><div class="channel-hero-wrap">
         <div class="brand-title">
-          <h1><button type="button" id="xmasTreeTriggerSvg" class="brand-title-trigger" title="채널 메뉴" aria-haspopup="dialog">넘버랩 1000</button></h1>
+          <h1><button type="button" id="xmasTreeTriggerSvg" class="brand-title-trigger" title="넘버랩 1000" aria-disabled="true" tabindex="-1">넘버랩 1000</button></h1>
         </div>
         
       </div>
@@ -6685,13 +6686,14 @@ ${pastHtml}
       if(!scheduled)maintenanceRevealUntil=0;
       const brand=document.getElementById("xmasTreeTriggerSvg");
       if(brand){
-        // On a maintenance page already unlocked in this visit, the title is inert.
-        const revealed=scheduled&&!closed;
-        brand.title=closed?"비밀번호 입력":revealed?"넘버랩 1000":"채널 메뉴";
-        if(revealed){brand.removeAttribute("aria-haspopup");brand.setAttribute("aria-disabled","true");}
-        else{brand.setAttribute("aria-haspopup","dialog");brand.removeAttribute("aria-disabled");}
+        // The title is interactive only while the game is actually locked.
+        brand.title=closed?"비밀번호 입력":"넘버랩 1000";
+        brand.tabIndex=closed?0:-1;
+        if(closed){brand.setAttribute("aria-haspopup","dialog");brand.removeAttribute("aria-disabled");}
+        else{brand.removeAttribute("aria-haspopup");brand.setAttribute("aria-disabled","true");}
         brand.removeAttribute("aria-expanded");
       }
+      if(!closed)document.getElementById("xmasPinModal")?.classList.remove("open");
       const gameTabBtn = document.getElementById("topGameTabBtn"); if (gameTabBtn) { gameTabBtn.classList.toggle("locked-tab", closed); gameTabBtn.textContent = closed ? "⏳ 게임 (준비중)" : "🎮 게임"; }
       if (closed) {
         const remainMs = getMsUntilNextMonday06Kst(); const cdEl = document.getElementById("gameClosedCountdown"); if (cdEl) { cdEl.textContent = formatDurationKorean(remainMs); }
@@ -6774,26 +6776,23 @@ ${pastHtml}
       const triggerSvg = document.getElementById("xmasTreeTriggerSvg"); const modal = document.getElementById("xmasPinModal"); const closeBtn = document.getElementById("closePinModalBtn"); const submitBtn = document.getElementById("submitPinBtn"); const feedbackEl = document.getElementById("pinFeedbackMsg"); const subEl = document.getElementById("pinModalSub"); const boxes = [document.getElementById("pinBox0"), document.getElementById("pinBox1"), document.getElementById("pinBox2"), document.getElementById("pinBox3")
       ]; if (!triggerSvg || !modal || boxes.some(b => !b)) return; const clearBoxes = (keepError = false) => {
         boxes.forEach(b => { b.value = ""; if (!keepError) b.classList.remove("error"); }); if (!keepError && feedbackEl) { feedbackEl.textContent = ""; feedbackEl.classList.remove("ok"); }
-      }; const openModal = () => { const now=Date.now(); if(isScheduledGameClosedWindow(now)&&!isGameTabClosedWindow(now))return; clearBoxes(false); if (subEl) subEl.textContent = "비밀번호 4자리를 입력하세요."; modal.classList.add("open"); setTimeout(() => boxes[0].focus(), 40); }; const closeModal = () => { modal.classList.remove("open"); clearBoxes(false); }; const verifyPin = () => {
+      }; const openModal = () => { const now=Date.now(); if(!isGameTabClosedWindow(now))return; clearBoxes(false); if (subEl) subEl.textContent = "비밀번호 4자리를 입력하세요."; modal.classList.add("open"); setTimeout(() => {if(modal.classList.contains("open"))boxes[0].focus();}, 40); }; const closeModal = () => { modal.classList.remove("open"); clearBoxes(false); }; const verifyPin = () => {
+        const now=Date.now();
+        if(!isGameTabClosedWindow(now)){closeModal();return;}
         const entered = boxes.map(b => b.value).join(""); if (entered.length < 4) {
           if (feedbackEl) { feedbackEl.textContent = "4자리 숫자를 모두 입력해 주세요."; feedbackEl.classList.remove("ok"); }
           const firstEmpty = boxes.find(b => !b.value); if (firstEmpty) firstEmpty.focus(); return;
         }
         if (entered === ACTIVE_XMAS_PASS) {
-          const now=Date.now();
-          if(isScheduledGameClosedWindow(now)){
-            maintenanceRevealUntil=now+getMsUntilNextMonday06Kst(now);
-            closeModal();
-            updateGameClosedCountdownUI();
-            applyGameTabScheduleState();
-            if(typeof window.personalResultResize==="function")window.personalResultResize();
-            return;
-          }
-          if (feedbackEl) { feedbackEl.textContent = "확인되었습니다! 이동 중..."; feedbackEl.classList.add("ok"); }
-          setTimeout(() => { closeModal(); window.location.href = "https://ctw7220.github.io/s/"; }, 240);
+          maintenanceRevealUntil=now+getMsUntilNextMonday06Kst(now);
+          closeModal();
+          updateGameClosedCountdownUI();
+          applyGameTabScheduleState();
+          if(typeof window.personalResultResize==="function")window.personalResultResize();
+          return;
         } else {
           boxes.forEach(b => { b.classList.remove("error"); void b.offsetWidth; b.classList.add("error"); }); if (feedbackEl) { feedbackEl.textContent = "비밀번호가 올바르지 않습니다."; feedbackEl.classList.remove("ok"); }
-          setTimeout(() => { clearBoxes(true); boxes[0].focus(); }, 320);
+          setTimeout(() => { if(modal.classList.contains("open")){clearBoxes(true); boxes[0].focus();} }, 320);
         }
       }; triggerSvg.addEventListener("click", openModal); if (closeBtn) closeBtn.addEventListener("click", closeModal); if (submitBtn) submitBtn.addEventListener("click", verifyPin); modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(); }); document.addEventListener("keydown", (e) => {
         if (e.key === "Escape" && modal.classList.contains("open")) { closeModal(); }
