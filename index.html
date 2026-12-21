@@ -3642,6 +3642,7 @@ body.live-mode #liveOptionsColumn .fruit-info-actions{grid-template-columns:repe
 body.live-mode #excelLogToolbar{display:none!important;}
 #broadcastSlipImage img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;min-width:0;object-fit:contain;background:#fff;border-radius:8px;user-select:auto;-webkit-touch-callout:default;}
 #broadcastSlipSave{min-height:34px;white-space:nowrap;}
+#broadcastSlipShare[hidden]{display:none!important;}
 @media(max-width:600px){#broadcastSlipDialog .broadcast-slip-actions{width:100%;flex-wrap:wrap;}#broadcastSlipDialog .broadcast-slip-actions button{flex:1 1 auto;min-height:38px;}}
 </style>
 <style id="personal-preview-confirm">
@@ -4229,6 +4230,7 @@ body.live-mode #liveAirControls .live-air-setting-group .series-step-heading,.se
       <span id="broadcastSlipCountdown" role="status" aria-live="polite">저장 확인 대기</span>
       <div class="broadcast-slip-actions">
         <button type="button" id="broadcastSlipSave" class="btn btn-success">저장하고 닫기</button>
+        <button type="button" id="broadcastSlipShare" class="btn btn-success" hidden>공유 / 사진 저장</button>
         <button type="button" id="broadcastSlipConfirm" class="btn btn-primary">저장 확인 후 닫기</button>
         <button type="button" id="broadcastSlipStop" class="btn btn-stop">게임 종료</button>
         <button type="button" id="broadcastSlipContinue" class="btn btn-secondary">저장 없이 닫기</button>
@@ -5481,7 +5483,7 @@ ${pastHtml}
       const dialog = document.getElementById("broadcastSlipDialog");
       if (dialog?.open) dialog.close();
       document.getElementById("broadcastSlipImage")?.replaceChildren();
-      for(const id of ["broadcastSlipSave","broadcastSlipConfirm","broadcastSlipContinue","broadcastSlipStop"]){
+      for(const id of ["broadcastSlipSave","broadcastSlipShare","broadcastSlipConfirm","broadcastSlipContinue","broadcastSlipStop"]){
         const btn=document.getElementById(id);if(btn){btn.onclick=null;btn.disabled=false;}
       }
       if (!resume) return;
@@ -5500,10 +5502,11 @@ ${pastHtml}
       const imageArea=document.getElementById("broadcastSlipImage");
       const status=document.getElementById("broadcastSlipCountdown");
       const saveBtn=document.getElementById("broadcastSlipSave");
+      const shareBtn=document.getElementById("broadcastSlipShare");
       const confirmBtn=document.getElementById("broadcastSlipConfirm");
       const closeBtn=document.getElementById("broadcastSlipContinue");
       const stopBtn=document.getElementById("broadcastSlipStop");
-      if(!dialog||!imageArea||!status||!saveBtn||!confirmBtn||!closeBtn||!stopBtn)return false;
+      if(!dialog||!imageArea||!status||!saveBtn||!shareBtn||!confirmBtn||!closeBtn||!stopBtn)return false;
       try{
         const currentTotal=historyRecords.length;
         const progress=nextPersonalSlipPage(currentTotal),page=progress.page;
@@ -5523,20 +5526,32 @@ ${pastHtml}
         }catch(err){console.warn("용지 PNG 생성 실패",err);}
         if(pngBlob){const img=document.createElement("img");img.src=pngUrl;img.alt=alt;imageArea.replaceChildren(img);}
         else imageArea.replaceChildren(slip);
+        const ua=navigator.userAgent||"";
+        const isKakao=/KAKAOTALK/i.test(ua);
+        const isIOS=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+        let shareData=null;
+        try{
+          if(pngBlob&&typeof File==="function"&&typeof navigator.share==="function"&&typeof navigator.canShare==="function"){
+            const file=new File([pngBlob],filename,{type:"image/png"});
+            if(navigator.canShare({files:[file]}))shareData={files:[file]};
+          }
+        }catch(_){}
         const current=()=>broadcastPreviewActive&&dialog.open&&saveBtn.onclick===manualSave;
-        const setBusy=value=>{busy=value;[saveBtn,confirmBtn,closeBtn,stopBtn].forEach(b=>b.disabled=value);};
+        const setBusy=value=>{busy=value;[saveBtn,shareBtn,confirmBtn,closeBtn,stopBtn].forEach(b=>b.disabled=value);};
         const requestDownload=()=>{
           if(!pngBlob)throw new Error("PNG 생성 실패");
           const link=document.createElement("a");
           if(!("download" in link))throw new Error("다운로드 미지원");
-          const url=URL.createObjectURL(pngBlob);
+          // Kakao iOS supports data URLs instead of the object-URL download flow.
+          const useDataURL=isKakao&&isIOS;
+          const url=useDataURL?pngUrl:URL.createObjectURL(pngBlob);
           try{link.href=url;link.download=filename;link.rel="noopener";dialog.appendChild(link);link.click();}
-          finally{link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);}
+          finally{link.remove();if(!useDataURL)setTimeout(()=>URL.revokeObjectURL(url),60000);}
         };
         async function manualSave(){
           if(!current()||busy)return;
           if(!pngBlob){status.textContent="이미지 생성 실패 · 저장 없이 닫거나 게임을 종료하세요.";return;}
-          if(typeof window.showSaveFilePicker==="function"&&window.isSecureContext){
+          if(!isKakao&&typeof window.showSaveFilePicker==="function"&&window.isSecureContext){
             setBusy(true);status.textContent="저장 위치 선택 중";
             let writable=null;
             try{
@@ -5554,12 +5569,28 @@ ${pastHtml}
             }
             return;
           }
-          try{requestDownload();status.textContent="다운로드 요청 · 파일 저장을 확인한 뒤 닫아 주세요.";}
-          catch(err){status.textContent="다운로드 실패 · 이미지를 길게 눌러 저장해 주세요.";}
+          try{
+            requestDownload();
+            if(current())status.textContent=isKakao
+              ?"다운로드 요청 · 저장되지 않으면 "+(shareData?"공유 / 사진 저장 또는 ":"")+"이미지 길게 누르기를 이용하세요."
+              :"다운로드 요청 · 파일 저장을 확인한 뒤 닫아 주세요.";
+          }catch(err){if(current())status.textContent="다운로드 실패 · 이미지를 길게 눌러 저장해 주세요.";}
+        }
+        async function manualShare(){
+          if(!current()||busy||!shareData)return;
+          setBusy(true);status.textContent="공유 메뉴에서 사진 저장 또는 파일 저장을 선택하세요.";
+          try{
+            await navigator.share(shareData);
+            if(current())status.textContent="공유 요청 완료 · 실제 저장을 확인한 뒤 닫아 주세요.";
+          }catch(err){
+            if(current())status.textContent=err?.name==="AbortError"?"공유 취소 · 용지는 유지됩니다.":"공유 미지원 · 다운로드 또는 이미지 길게 누르기를 이용하세요.";
+          }finally{if(current())setBusy(false);}
         }
         const hasNext=autoQueue>0||(autoPlanRunning&&autoPlanIndex+1<autoPlanJobs.length);
         document.getElementById("broadcastSlipTitle").textContent="5게임 추첨 용지";
-        saveBtn.textContent="저장하고 닫기";
+        saveBtn.textContent=isKakao?"이미지 다운로드":"저장하고 닫기";
+        shareBtn.hidden=!shareData;
+        shareBtn.onclick=manualShare;
         confirmBtn.textContent=hasNext?"저장 확인 후 계속":"저장 확인 후 닫기";
         closeBtn.textContent="저장 없이 닫기";
         setBusy(false);
@@ -5575,10 +5606,17 @@ ${pastHtml}
         syncGameControlsLockState();
         document.getElementById("statusText").textContent="5게임 용지 저장 확인 대기";
         // Standard browser downloads cannot confirm a file was written. Keep the preview visible.
-        try{
-          requestDownload();
-          status.textContent="자동 다운로드 요청 · 저장을 확인한 후 닫아 주세요.";
-        }catch(err){status.textContent=pngBlob?"자동 다운로드 미지원 · 저장 버튼 또는 이미지 길게 누르기를 이용하세요.":"이미지 생성 실패 · 용지는 유지됩니다.";}
+        if(isKakao){
+          // In-app WebViews may silently ignore scripted downloads without a tap.
+          status.textContent=pngBlob
+            ?"카카오톡: "+(shareData?"공유 / 사진 저장 또는 ":"")+"이미지 다운로드를 눌러 주세요. 안 되면 이미지 길게 누르기 → 이미지 저장."
+            :"이미지 생성 실패 · 용지는 유지됩니다.";
+        }else{
+          try{
+            requestDownload();
+            status.textContent="자동 다운로드 요청 · 저장을 확인한 후 닫아 주세요.";
+          }catch(err){status.textContent=pngBlob?"자동 다운로드 미지원 · 저장 버튼 또는 이미지 길게 누르기를 이용하세요.":"이미지 생성 실패 · 용지는 유지됩니다.";}
+        }
         return true;
       }catch(error){
         console.warn("5게임 용지 미리보기 오류",error);
