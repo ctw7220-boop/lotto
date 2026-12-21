@@ -2177,43 +2177,43 @@
         padding: 8px 10px !important
       }
 
-      html.kakaotalk-browser {
+      html.compact-mobile-browser {
         font-size: 13.5px !important
       }
 
-      body.kakaotalk-browser {
+      body.compact-mobile-browser {
         font-size: 1rem !important;
         padding: 10px !important;
         line-height: 1.45 !important
       }
 
-      body.kakaotalk-browser .studio-banner {
+      body.compact-mobile-browser .studio-banner {
         padding: 12px 14px !important;
         gap: 10px !important
       }
 
-      body.kakaotalk-browser .emblem-svg {
+      body.compact-mobile-browser .emblem-svg {
         width: 52px !important;
         height: 52px !important
       }
 
-      body.kakaotalk-browser .brand-title h1 {
+      body.compact-mobile-browser .brand-title h1 {
         font-size: 1.35rem !important
       }
 
-      body.kakaotalk-browser .card {
+      body.compact-mobile-browser .card {
         padding: 12px !important
       }
 
-      body.kakaotalk-browser .top-tab-btn {
+      body.compact-mobile-browser .top-tab-btn {
         font-size: 0.88rem !important;
         padding: 9px 10px !important;
         min-height: 38px !important
       }
 
-      body.kakaotalk-browser .sheet-btn,
-      body.kakaotalk-browser .exclude-sheet-btn,
-      body.kakaotalk-browser .exclude-remove-btn {
+      body.compact-mobile-browser .sheet-btn,
+      body.compact-mobile-browser .exclude-sheet-btn,
+      body.compact-mobile-browser .exclude-remove-btn {
         font-size: 0.75rem !important;
         padding: 6px 8px !important
       }
@@ -3643,6 +3643,12 @@ body.live-mode #excelLogToolbar{display:none!important;}
 #broadcastSlipImage img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;min-width:0;object-fit:contain;background:#fff;border-radius:8px;user-select:auto;-webkit-touch-callout:default;}
 #broadcastSlipSave{min-height:34px;white-space:nowrap;}
 #broadcastSlipShare[hidden]{display:none!important;}
+#kakaoCaptureNotice:not([open]){display:none!important}
+#kakaoCaptureNotice[open]{position:fixed;inset:0;margin:auto;width:min(420px,calc(100vw - 32px));max-width:calc(100vw - 32px);height:auto;padding:20px;box-sizing:border-box;border-radius:12px;border:1px solid #758391;background:#101923;color:#f1f5f9;box-shadow:0 12px 40px #0009}
+#kakaoCaptureNotice::backdrop{background:rgba(0,0,0,.72)}
+#kakaoCaptureNotice h3{margin:0 0 10px;font-size:1.14rem}
+#kakaoCaptureNotice p{margin:0 0 16px;white-space:normal;line-height:1.6;font-size:.94rem}
+#kakaoCaptureNotice button{width:100%;min-height:44px}
 @media(max-width:600px){#broadcastSlipDialog .broadcast-slip-actions{width:100%;flex-wrap:wrap;}#broadcastSlipDialog .broadcast-slip-actions button{flex:1 1 auto;min-height:38px;}}
 </style>
 <style id="personal-preview-confirm">
@@ -4238,9 +4244,24 @@ body.live-mode #liveAirControls .live-air-setting-group .series-step-heading,.se
     </div>
     <div id="broadcastSlipImage"></div>
   </dialog>
+  <dialog id="kakaoCaptureNotice" aria-labelledby="kakaoCaptureNoticeTitle" aria-describedby="kakaoCaptureNoticeText">
+    <h3 id="kakaoCaptureNoticeTitle">이미지 캡처 안내</h3>
+    <p id="kakaoCaptureNoticeText">카카오톡 브라우저에서는 이미지 다운로드가 제한됩니다. 확인을 누른 뒤 휴대폰의 화면 캡처 기능으로 추첨 용지를 저장해 주세요.</p>
+    <form method="dialog"><button type="submit" class="btn btn-success" autofocus>확인</button></form>
+  </dialog>
   <script>(function () {
       try {
-        var ua = navigator.userAgent || ''; var isKakaoTalk = /KAKAOTALK/i.test(ua); var isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile|CriOS|FxiOS/i.test(ua); var targetCls = isKakaoTalk ? 'kakaotalk-browser' : (isMobile ? 'mobile-browser' : ''); if (targetCls) { document.documentElement.classList.add(targetCls); var applyBody = function () { if (document.body) document.body.classList.add(targetCls); }; if (document.body) applyBody(); else document.addEventListener('DOMContentLoaded', applyBody, { once: true }); }
+        var ua = navigator.userAgent || '';
+        var isKakaoTalk = /KAKAOTALK/i.test(ua);
+        var isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile|CriOS|FxiOS/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        // Match the existing Kakao mobile sizing in every mobile browser; keep
+        // browser-specific download behavior independent of layout.
+        var classes = isKakaoTalk ? ['compact-mobile-browser','kakaotalk-browser'] : (isMobile ? ['compact-mobile-browser'] : []);
+        if (classes.length) {
+          document.documentElement.classList.add(...classes);
+          var applyBody = function () { if (document.body) document.body.classList.add(...classes); };
+          if (document.body) applyBody(); else document.addEventListener('DOMContentLoaded', applyBody, { once: true });
+        }
       } catch (_) { }
     })(); const SHEET_NAMES = ["01_단순출현빈도", "02_공백초과도", "03_최근가중출현", "04_미출현기간", "05_연속이웃번호", "06_끝수균형", "07_홀짝균형", "08_고저균형", "09_구간대분포", "10_동반출현궁합"
     ]; function stripSheetPrefix(name) { return String(name ?? "").replace(/^\d+_/, ""); }
@@ -5481,6 +5502,8 @@ ${pastHtml}
       broadcastPreviewActive = false;
 
       const dialog = document.getElementById("broadcastSlipDialog");
+      const notice=document.getElementById("kakaoCaptureNotice");
+      if(notice?.open)notice.close();
       if (dialog?.open) dialog.close();
       document.getElementById("broadcastSlipImage")?.replaceChildren();
       for(const id of ["broadcastSlipSave","broadcastSlipShare","broadcastSlipConfirm","broadcastSlipContinue","broadcastSlipStop"]){
@@ -5528,7 +5551,6 @@ ${pastHtml}
         else imageArea.replaceChildren(slip);
         const ua=navigator.userAgent||"";
         const isKakao=/KAKAOTALK/i.test(ua);
-        const isIOS=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
         let shareData=null;
         try{
           if(pngBlob&&typeof File==="function"&&typeof navigator.share==="function"&&typeof navigator.canShare==="function"){
@@ -5542,14 +5564,18 @@ ${pastHtml}
           if(!pngBlob)throw new Error("PNG 생성 실패");
           const link=document.createElement("a");
           if(!("download" in link))throw new Error("다운로드 미지원");
-          // Kakao iOS supports data URLs instead of the object-URL download flow.
-          const useDataURL=isKakao&&isIOS;
-          const url=useDataURL?pngUrl:URL.createObjectURL(pngBlob);
+          const url=URL.createObjectURL(pngBlob);
           try{link.href=url;link.download=filename;link.rel="noopener";dialog.appendChild(link);link.click();}
-          finally{link.remove();if(!useDataURL)setTimeout(()=>URL.revokeObjectURL(url),60000);}
+          finally{link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);}
         };
         async function manualSave(){
           if(!current()||busy)return;
+          if(isKakao){
+            const notice=document.getElementById("kakaoCaptureNotice");
+            status.textContent="휴대폰 화면을 캡처한 뒤 저장 확인 후 닫아 주세요.";
+            if(notice&&!notice.open)notice.showModal();
+            return;
+          }
           if(!pngBlob){status.textContent="이미지 생성 실패 · 저장 없이 닫거나 게임을 종료하세요.";return;}
           if(!isKakao&&typeof window.showSaveFilePicker==="function"&&window.isSecureContext){
             setBusy(true);status.textContent="저장 위치 선택 중";
@@ -5571,9 +5597,7 @@ ${pastHtml}
           }
           try{
             requestDownload();
-            if(current())status.textContent=isKakao
-              ?"다운로드 요청 · 저장되지 않으면 "+(shareData?"공유 / 사진 저장 또는 ":"")+"이미지 길게 누르기를 이용하세요."
-              :"다운로드 요청 · 파일 저장을 확인한 뒤 닫아 주세요.";
+            if(current())status.textContent="다운로드 요청 · 파일 저장을 확인한 뒤 닫아 주세요.";
           }catch(err){if(current())status.textContent="다운로드 실패 · 이미지를 길게 눌러 저장해 주세요.";}
         }
         async function manualShare(){
@@ -5607,10 +5631,7 @@ ${pastHtml}
         document.getElementById("statusText").textContent="5게임 용지 저장 확인 대기";
         // Standard browser downloads cannot confirm a file was written. Keep the preview visible.
         if(isKakao){
-          // In-app WebViews may silently ignore scripted downloads without a tap.
-          status.textContent=pngBlob
-            ?"카카오톡: "+(shareData?"공유 / 사진 저장 또는 ":"")+"이미지 다운로드를 눌러 주세요. 안 되면 이미지 길게 누르기 → 이미지 저장."
-            :"이미지 생성 실패 · 용지는 유지됩니다.";
+          status.textContent="카카오톡에서는 이미지 다운로드를 누르면 화면 캡처 방법을 안내합니다.";
         }else{
           try{
             requestDownload();
