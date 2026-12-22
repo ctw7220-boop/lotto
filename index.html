@@ -4861,10 +4861,32 @@ html[data-live-theme] body.live-mode #recSheetPanel > .rec-panel-heading :is(#re
           : `총 ${activeNums.length}개 번호 장전됨`)
         : `남은 번호가 ${activeNums.length}개입니다 (6개 초과 / 최소 7개 이상 필요).`;
     }
-    function syncSheetButtonStates() { document.querySelectorAll(".sheet-btn").forEach((btn, idx) => { btn.classList.toggle("active", selectedSheetIndices.includes(idx)); }); }
+
+    // Presentation order only: the original preset indices remain the selection identity.
+    function orderedExcludeFruitNames(names){
+      const ordinal=name=>Number(String(name).match(/^\d+/)?.[0]||0);
+      return [...names].sort((a,b)=>ordinal(a)-ordinal(b)||String(a).localeCompare(String(b),"ko-KR"));
+    }
+    function orderedIncludeFruitNames(names,ranked){
+      const order=new Map((ranked||[]).map((f,i)=>[f.name,i]));
+      return [...names].sort((a,b)=>(order.get(a)??Infinity)-(order.get(b)??Infinity));
+    }
+    function orderIncludeOptionButtons(ranked){
+      const grid=document.getElementById("sheetGrid");if(!grid)return;
+      const buttons=Array.from(grid.querySelectorAll(".sheet-btn"));
+      const byName=new Map(buttons.map(btn=>[btn.dataset.fruitKey,btn]));
+      const names=orderedIncludeFruitNames(Array.from(byName.keys()),ranked);
+      names.forEach((name,i)=>{const btn=byName.get(name);if(grid.children[i]!==btn)grid.insertBefore(btn,grid.children[i]||null);});
+    }
+    function syncSheetButtonStates() {
+      document.querySelectorAll("#sheetGrid .sheet-btn").forEach(btn=>{
+        const selected=selectedSheetIndices.includes(Number(btn.dataset.sheetIndex));
+        btn.classList.toggle("active",selected);btn.setAttribute("aria-pressed",String(selected));
+      });
+    }
     function renderSheetButtons() {
       const presets = getEffectiveSheetPresets(); const grid = document.getElementById("sheetGrid"); grid.innerHTML = ""; presets.forEach((item, idx) => {
-        const btn = document.createElement("button"); btn.type = "button"; btn.className = "sheet-btn" + (selectedSheetIndices.includes(idx) ? " active" : ""); btn.textContent = getFruitLabel(item.name); const fInfo = getFruitInfo(item.name); if (fInfo) btn.title = `${fInfo.shortDesc} (${stripSheetPrefix(item.name)})`; btn.onclick = () => {
+        const btn = document.createElement("button"); btn.type = "button"; btn.className = "sheet-btn" + (selectedSheetIndices.includes(idx) ? " active" : ""); btn.dataset.sheetIndex=String(idx);btn.dataset.fruitKey=item.name; btn.textContent = getFruitLabel(item.name); const fInfo = getFruitInfo(item.name); if (fInfo) btn.title = `${fInfo.shortDesc} (${stripSheetPrefix(item.name)})`; btn.onclick = () => {
           selectedRecommendedComboIdx = -1; if (isMultiSheetMode()) {
             if (selectedSheetIndices.includes(idx)) {
               if (selectedSheetIndices.length > 1) { selectedSheetIndices = selectedSheetIndices.filter(i => i !== idx); }
@@ -4986,7 +5008,7 @@ html[data-live-theme] body.live-mode #recSheetPanel > .rec-panel-heading :is(#re
           const input=document.createElement("input");input.type="checkbox";input.value=sheetName;
           const caption=document.createElement("span");caption.textContent=getFruitLabel(sheetName);
           input.addEventListener("change",()=>{
-            const button=grid.children[index];
+            const button=Array.from(grid.children).find(btn=>btn.dataset.fruitKey===sheetName);
             if(!button)return;
             const active=button.getAttribute("aria-pressed")==="true";
             if(rankSettingsLocked()||input.disabled||button.disabled||list.closest(".game-locked-controls")){
@@ -5006,9 +5028,9 @@ html[data-live-theme] body.live-mode #recSheetPanel > .rec-panel-heading :is(#re
       }
     }
     function renderExcludeSheetSelector() {
-      const grid = document.getElementById("excludeSheetGrid"); const badge = document.getElementById("excludeDeferBadge"); const summary = document.getElementById("excludeDeferSummary"); const removeGrid = document.getElementById("excludeRemoveSheetGrid"); const removeBadge = document.getElementById("excludeRemoveBadge"); const removeSummary = document.getElementById("excludeRemoveSummary"); const { excludeSheets } = classifyIncludeExcludeSheets(); selectedExcludeSheetNames = selectedExcludeSheetNames.filter(name => excludeSheets.includes(name)); selectedExcludeRemoveSheetNames = selectedExcludeRemoveSheetNames.filter(name => excludeSheets.includes(name)); if (grid) {
+      const grid = document.getElementById("excludeSheetGrid"); const badge = document.getElementById("excludeDeferBadge"); const summary = document.getElementById("excludeDeferSummary"); const removeGrid = document.getElementById("excludeRemoveSheetGrid"); const removeBadge = document.getElementById("excludeRemoveBadge"); const removeSummary = document.getElementById("excludeRemoveSummary"); const excludeSheets=orderedExcludeFruitNames(classifyIncludeExcludeSheets().excludeSheets); selectedExcludeSheetNames = selectedExcludeSheetNames.filter(name => excludeSheets.includes(name)); selectedExcludeRemoveSheetNames = selectedExcludeRemoveSheetNames.filter(name => excludeSheets.includes(name)); if (grid) {
         grid.innerHTML = ""; excludeSheets.forEach(sheetName => {
-          const isSelected = selectedExcludeSheetNames.includes(sheetName); const btn = document.createElement("button"); btn.type = "button"; btn.className = "exclude-sheet-btn" + (isSelected ? " active" : ""); btn.textContent = getFruitLabel(sheetName); btn.setAttribute("aria-pressed",String(isSelected)); btn.onclick = () => {
+          const isSelected = selectedExcludeSheetNames.includes(sheetName); const btn = document.createElement("button"); btn.type = "button"; btn.className = "exclude-sheet-btn" + (isSelected ? " active" : ""); btn.textContent = getFruitLabel(sheetName); btn.dataset.fruitKey=sheetName; btn.setAttribute("aria-pressed",String(isSelected)); btn.onclick = () => {
             if (isSelected) { selectedExcludeSheetNames = selectedExcludeSheetNames.filter(n => n !== sheetName); } else { selectedExcludeSheetNames.push(sheetName); }
             renderExcludeSheetSelector(); if (!isRunning) { setupBalls(false); }
           }; grid.appendChild(btn);
@@ -5020,7 +5042,7 @@ html[data-live-theme] body.live-mode #recSheetPanel > .rec-panel-heading :is(#re
       }
       if (removeGrid) {
         removeGrid.innerHTML = ""; excludeSheets.forEach(sheetName => {
-          const isSelected = selectedExcludeRemoveSheetNames.includes(sheetName); const btn = document.createElement("button"); btn.type = "button"; btn.className = "exclude-remove-btn" + (isSelected ? " active" : ""); btn.textContent = getFruitLabel(sheetName); btn.setAttribute("aria-pressed",String(isSelected)); btn.onclick = () => {
+          const isSelected = selectedExcludeRemoveSheetNames.includes(sheetName); const btn = document.createElement("button"); btn.type = "button"; btn.className = "exclude-remove-btn" + (isSelected ? " active" : ""); btn.textContent = getFruitLabel(sheetName); btn.dataset.fruitKey=sheetName; btn.setAttribute("aria-pressed",String(isSelected)); btn.onclick = () => {
             if (isSelected) { selectedExcludeRemoveSheetNames = selectedExcludeRemoveSheetNames.filter(n => n !== sheetName); } else { selectedExcludeRemoveSheetNames.push(sheetName); }
             renderExcludeSheetSelector(); syncCandidateListWithExcludeFilter(true);
           }; removeGrid.appendChild(btn);
@@ -6918,6 +6940,7 @@ ${pastHtml}
       return fruitTrendText(fruit.trend)+" · "+fruitRankHistoricalMetric(fruit);
     }
     function renderRecommendedCandidatesList(fruits){
+      orderIncludeOptionButtons(fruits);
       const listEl=document.getElementById("recCandidatesList");if(!listEl)return;
       listEl.replaceChildren();
       const quick=document.getElementById("recFruitQuickSelect");
@@ -7692,8 +7715,8 @@ ${pastHtml}
   function fruitNamesFor(group){
     const store=group==="exclude"?EXCLUDE_STORE:INCLUDE_STORE;
     const mapping=group==="exclude"?EXCLUDE_FRUIT_SHEET_MAP:FRUIT_SHEET_MAP;
-    const keys=Object.keys(store||{});
-    return keys.length?keys:Object.keys(mapping);
+    const keys=Object.keys(store||{}),names=keys.length?keys:Object.keys(mapping);
+    return group==="exclude"?orderedExcludeFruitNames(names):names.slice();
   }
   function stopFruitAuto(){
     fruitAutoRunning=false;
@@ -7731,7 +7754,7 @@ ${pastHtml}
     // Avoid a competing modal when a draw or five-game preview is in progress.
     if(isRunning||autoQueue>0||autoPlanRunning||broadcastPreviewActive||pendingDropTimerId!==null)return;
     stopFruitAuto();
-    fruitAutoQueue=[...fruitNamesFor("include").map(name=>({kind:"include",name})),...["defer","remove"].flatMap(mode=>fruitNamesFor("exclude").map(name=>({kind:"exclude",name,mode})))];
+    fruitAutoQueue=[...orderedIncludeFruitNames(fruitNamesFor("include"),computeIndividualFruitRanks(getRecentRoundLimit())).map(name=>({kind:"include",name})),...["defer","remove"].flatMap(mode=>fruitNamesFor("exclude").map(name=>({kind:"exclude",name,mode})))];
     if(!fruitAutoQueue.length)return;
     fruitAutoIndex=0;showDetails=false;fruitAutoRunning=true;autoFold.hidden=false;setFruitAutoFold(false);
     showFruitAutoItem();
@@ -7966,8 +7989,7 @@ ${pastHtml}
     panel.setAttribute("aria-labelledby",kind==="include"?includeTab.id:excludeTab.id);
     const ranked=kind==="include"?computeIndividualFruitRanks(getRecentRoundLimit()):[];
     const rankByName=new Map(ranked.map(f=>[f.name,f]));
-    const names=fruitNamesFor(kind);
-    if(kind==="include")names.sort((a,b)=>(rankByName.get(a)?.trendRank??Infinity)-(rankByName.get(b)?.trendRank??Infinity));
+    const names=kind==="include"?orderedIncludeFruitNames(fruitNamesFor(kind),ranked):fruitNamesFor(kind);
     items.replaceChildren();
     names.forEach(name=>{
       const entry=getEntry(name);
