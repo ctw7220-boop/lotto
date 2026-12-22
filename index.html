@@ -4195,6 +4195,12 @@ body.live-mode #recSheetPanel #recRecentRoundsSel{width:100%;min-width:0}
 #personalFilterNotice p{line-height:1.5}
 #personalFilterNotice form{display:flex;justify-content:flex-end}
 @media(min-width:620px){body.live-mode #recSheetPanel.is-collapsed > .rec-panel-heading{grid-template-columns:auto minmax(100px,145px) minmax(110px,1fr) auto}body.live-mode #recSheetPanel.is-collapsed #recFruitQuickSelect{grid-column:3;grid-row:1}body.live-mode #recSheetPanel.is-collapsed #recFoldToggle{grid-column:4}}
+/* Reset each exclusion mode without modifying the other selections. */
+#fruitOptionsQuickCombos .fruit-exclude-heading{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#fruitOptionsBody .section-title:has(.fruit-exclude-reset){display:flex;align-items:center;justify-content:flex-start;gap:8px;flex-wrap:wrap}
+#fruitOptionsBody .section-title .fruit-exclude-reset{margin-left:auto}
+html body .fruit-exclude-reset{min-height:36px;padding:5px 12px;font-size:.78rem;font-weight:750;white-space:nowrap}
+@media(max-width:900px){html body .fruit-exclude-reset{min-height:44px;font-size:.875rem}}
 </style>
 <style id="personalSeriesStepRight">
 /* Keep the count control left and increment selection right, including mobile. */
@@ -4442,20 +4448,20 @@ html[data-live-theme] body.live-mode #recSheetPanel > .rec-panel-heading :is(#re
         <strong>과일 옵션</strong><button type="button" id="fruitOptionsFold" class="rec-fold-toggle" aria-expanded="true" aria-controls="fruitOptionsBody" title="과일 옵션 접기" aria-label="과일 옵션 접기">접기</button>
       </div>
       <div id="fruitOptionsSummary" class="fruit-options-summary" hidden aria-live="off"></div>
-      <div id="fruitOptionsQuickCombos" class="fruit-options-summary" hidden><div class="fruit-option-summary-row"><strong>혼합 지연 (연출)</strong><details class="fruit-multi-combo" id="fruitDeferCombo"><summary aria-label="혼합 지연 과일 복수 선택"><span id="fruitDeferComboText">선택 없음</span><span class="fruit-combo-arrow" aria-hidden="true">▾</span></summary><div class="fruit-checkbox-list" id="fruitDeferCheckboxList" role="group" aria-label="혼합 지연 과일 선택"></div></details></div>
-<div class="fruit-option-summary-row"><strong>번호 실제 제외</strong><details class="fruit-multi-combo" id="fruitRemoveCombo"><summary aria-label="실제 제외 과일 복수 선택"><span id="fruitRemoveComboText">선택 없음</span><span class="fruit-combo-arrow" aria-hidden="true">▾</span></summary><div class="fruit-checkbox-list" id="fruitRemoveCheckboxList" role="group" aria-label="실제 제외 과일 선택"></div></details></div></div>
+      <div id="fruitOptionsQuickCombos" class="fruit-options-summary" hidden><div class="fruit-option-summary-row"><div class="fruit-exclude-heading"><strong>혼합 지연 (연출)</strong><button type="button" class="btn btn-secondary fruit-exclude-reset" data-exclude-reset="defer" title="혼합 지연 (연출) 선택 초기화" aria-label="혼합 지연 (연출) 선택 초기화">초기화</button></div><details class="fruit-multi-combo" id="fruitDeferCombo"><summary aria-label="혼합 지연 과일 복수 선택"><span id="fruitDeferComboText">선택 없음</span><span class="fruit-combo-arrow" aria-hidden="true">▾</span></summary><div class="fruit-checkbox-list" id="fruitDeferCheckboxList" role="group" aria-label="혼합 지연 과일 선택"></div></details></div>
+<div class="fruit-option-summary-row"><div class="fruit-exclude-heading"><strong>번호 실제 제외</strong><button type="button" class="btn btn-secondary fruit-exclude-reset" data-exclude-reset="remove" title="번호 실제 제외 선택 초기화" aria-label="번호 실제 제외 선택 초기화">초기화</button></div><details class="fruit-multi-combo" id="fruitRemoveCombo"><summary aria-label="실제 제외 과일 복수 선택"><span id="fruitRemoveComboText">선택 없음</span><span class="fruit-combo-arrow" aria-hidden="true">▾</span></summary><div class="fruit-checkbox-list" id="fruitRemoveCheckboxList" role="group" aria-label="실제 제외 과일 선택"></div></details></div></div>
       <div id="fruitOptionsBody">
       <div class="section-title"><span>포함수 과일</span><input type="checkbox" id="multiSheetCheck" hidden disabled></div>
       <div class="sheet-grid" id="sheetGrid"></div>
 
       <div class="section-title" style="margin-top:12px;"><span>혼합 지연 (연출)</span><span
-          style="font-size:0.69rem; color:#fde047;" id="excludeDeferBadge">선택 0개</span></div>
+          style="font-size:0.69rem; color:#fde047;" id="excludeDeferBadge">선택 0개</span><button type="button" class="btn btn-secondary fruit-exclude-reset" data-exclude-reset="defer" title="혼합 지연 (연출) 선택 초기화" aria-label="혼합 지연 (연출) 선택 초기화">초기화</button></div>
       <div id="excludeDeferReference" class="exclude-reference" aria-live="polite"></div><div class="exclude-sheet-grid" id="excludeSheetGrid"></div>
       <div class="exclude-hint" id="excludeDeferSummary">
         선택한 과일에 포함된 공의 혼합 연출만 느려집니다. 번호 선정에는 영향이 없습니다.
       </div>
       <div class="section-title" style="margin-top:12px;"><span>번호 실제 제외</span><span
-          style="font-size:0.69rem; color:#fca5a5;" id="excludeRemoveBadge">선택 0개</span></div>
+          style="font-size:0.69rem; color:#fca5a5;" id="excludeRemoveBadge">선택 0개</span><button type="button" class="btn btn-secondary fruit-exclude-reset" data-exclude-reset="remove" title="번호 실제 제외 선택 초기화" aria-label="번호 실제 제외 선택 초기화">초기화</button></div>
       <div id="excludeRemoveReference" class="exclude-reference" aria-live="polite"></div><div class="exclude-sheet-grid" id="excludeRemoveSheetGrid"></div>
       <div class="exclude-hint" style="color:#fca5a5;" id="excludeRemoveSummary">
         제외수 과일을 선택하면 해당 과일에 포함된 번호를 후보에서 완전히 제거합니다.
@@ -5072,7 +5078,7 @@ html[data-live-theme] body.live-mode #recSheetPanel > .rec-panel-heading :is(#re
       const refs=computeExcludeReferences(chosen?.name,candidateList,getFilteredCandidateNumbers(candidateList),classifyIncludeExcludeSheets().excludeSheets,recentN,rankLimitFor());
       for(const [el,r,mode] of [[deferEl,refs.defer,"defer"],[removeEl,refs.remove,"remove"]]){
         const hasSelection=(mode==="defer"?selectedExcludeSheetNames:selectedExcludeRemoveSheetNames).length>0;
-        const title="TOP "+excludeRankLimit(mode)+(hasSelection?" 다음 참고 · ":" 과거 비교 · ");
+        const title=hasSelection?"다음 참고 · ":"과거 비교 · ";
         el.textContent=r?title+getFruitLabel(r.name)+" · 대상 "+r.currentOverlap+"개 · 당첨번호 겹침 평균 "+r.avgHits.toFixed(2)+"개 ("+r.count+"회)":title+(hasSelection?"추가 조건에 맞는 과일 없음":"조건에 맞는 자료 없음");
         el.title="최근 회차의 포함수·제외수 공통 번호 중 실제 당첨번호가 겹친 개수를 비교한 기록입니다. 미래 당첨을 예측하거나 보장하지 않습니다. 자동 선택하지 않습니다.";
       }
@@ -7738,6 +7744,22 @@ ${pastHtml}
     toggle.textContent = body.hidden ? "펼치기" : "접기";toggle.title=body.hidden?"과일 옵션 펼치기":"과일 옵션 접기";toggle.setAttribute("aria-label",toggle.title);
     toggle.setAttribute("aria-expanded", String(!body.hidden));
     refresh();
+  });
+  document.querySelectorAll("[data-exclude-reset]").forEach(button=>{
+    button.addEventListener("click",()=>{
+      if(rankSettingsLocked()||pendingDropTimerId!==null||button.disabled||button.closest(".game-locked-controls"))return;
+      if(button.dataset.excludeReset==="defer"){
+        if(!selectedExcludeSheetNames.length)return;
+        selectedExcludeSheetNames=[];
+        renderExcludeSheetSelector();
+        if(!isRunning)setupBalls(false);
+      }else if(button.dataset.excludeReset==="remove"){
+        if(!selectedExcludeRemoveSheetNames.length)return;
+        selectedExcludeRemoveSheetNames=[];
+        renderExcludeSheetSelector();
+        syncCandidateListWithExcludeFilter(true);
+      }
+    });
   });
   toggle.click();
   const observer=new MutationObserver(refresh);
