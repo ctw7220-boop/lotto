@@ -4170,7 +4170,6 @@ html[data-live-theme] body.live-mode #board{background:#F5F5F3!important;border-
 body.live-mode #fruitOptionsQuickCombos[hidden],body.live-mode #recFruitQuickSelect[hidden]{display:none!important}
 body.live-mode #recSheetPanel > .rec-panel-heading{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:7px}
 body.live-mode #recSheetPanel.is-collapsed > .rec-panel-heading{grid-template-columns:auto minmax(0,1fr) auto}
-body.live-mode #recSheetPanel.is-collapsed #recFruitQuickSelect{grid-column:2;grid-row:2;min-height:40px;width:100%;min-width:0}
 body.live-mode #recSheetPanel #recFoldToggle{grid-column:3;grid-row:1}
 body.live-mode #recSheetPanel #recRecentRoundsSel{width:100%;min-width:0}
 #fruitOptionsQuickCombos{display:grid;gap:8px;margin:0 0 8px}
@@ -4194,7 +4193,13 @@ body.live-mode #recSheetPanel #recRecentRoundsSel{width:100%;min-width:0}
 #personalFilterNotice::backdrop{background:#0007}
 #personalFilterNotice p{line-height:1.5}
 #personalFilterNotice form{display:flex;justify-content:flex-end}
-@media(min-width:620px){body.live-mode #recSheetPanel.is-collapsed > .rec-panel-heading{grid-template-columns:auto minmax(100px,145px) minmax(110px,1fr) auto}body.live-mode #recSheetPanel.is-collapsed #recFruitQuickSelect{grid-column:3;grid-row:1}body.live-mode #recSheetPanel.is-collapsed #recFoldToggle{grid-column:4}}
+/* Single-selection fruit dropdown matches the exclusion controls. */
+html[data-live-theme] body.live-mode #fruitOptionsQuickCombos #recFruitQuickSelect{
+ width:100%;min-width:0;min-height:44px;height:44px;box-sizing:border-box;
+ padding:8px 10px;border:1px solid var(--lt-border,#a8a8a8);border-radius:8px;
+ background-color:var(--lt-surface,#fff);color:var(--lt-text,#252525);
+ font-size:.875rem;font-weight:650;line-height:normal;
+}
 /* Reset each exclusion mode without modifying the other selections. */
 #fruitOptionsQuickCombos .fruit-exclude-heading{display:flex;justify-content:space-between;align-items:center;gap:8px}
 #fruitOptionsBody .section-title:has(.fruit-exclude-reset){display:flex;align-items:center;justify-content:flex-start;gap:8px;flex-wrap:wrap}
@@ -4234,15 +4239,15 @@ html body .personal-repeat-controls-row #seriesStepInput{align-self:stretch!impo
 </style>
 <style id="personalMobileControlRefinements">
 /* Same dimensions for the round and fruit dropdowns. */
-html[data-live-theme] body.live-mode #recSheetPanel > .rec-panel-heading :is(#recRecentRoundsSel,#recFruitQuickSelect){
+html[data-live-theme] body.live-mode #recSheetPanel > .rec-panel-heading #recRecentRoundsSel{
   box-sizing:border-box!important;
   height:36px!important;min-height:36px!important;
   padding:4px 8px!important;font-size:.875rem!important;
   line-height:normal!important;align-self:center;
 }
 @media(max-width:900px){
-  html.compact-mobile-browser:not(.kakaotalk-browser) body.live-mode #recSheetPanel > .rec-panel-heading :is(#recRecentRoundsSel,#recFruitQuickSelect),
-  html[data-live-theme] body.live-mode #recSheetPanel > .rec-panel-heading :is(#recRecentRoundsSel,#recFruitQuickSelect){
+  html.compact-mobile-browser:not(.kakaotalk-browser) body.live-mode #recSheetPanel > .rec-panel-heading #recRecentRoundsSel,
+  html[data-live-theme] body.live-mode #recSheetPanel > .rec-panel-heading #recRecentRoundsSel{
     height:2.75rem!important;min-height:2.75rem!important;
     padding:5px 8px!important;font-size:.875rem!important;
   }
@@ -4433,11 +4438,10 @@ html[data-live-theme] body.live-mode #recSheetPanel > .rec-panel-heading :is(#re
       <small id="fruitRankHint" aria-live="polite" hidden></small>
       <div class="rec-sheet-panel" id="recSheetPanel">
         <div class="rec-panel-heading">
-          <strong class="combo-choice-heading">과일 선택</strong>
+          <strong class="combo-choice-heading">과일 정보</strong>
           <select id="recRecentRoundsSel" class="rec-select-input" title="적중 평균을 계산할 최근 회차 수" aria-label="최근 회차 수">
               <option value="1">최근 1회</option><option value="3">최근 3회</option><option value="5">최근 5회</option><option value="10" selected>최근 10회</option><option value="20">최근 20회</option><option value="30">최근 30회</option><option value="50">최근 50회</option><option value="100">최근 100회</option><option value="all">전체</option>
             </select>
-          <select id="recFruitQuickSelect" class="rec-select-input" aria-label="포함수 과일 선택" hidden><option value="">과일 선택</option></select>
           <button type="button" class="rec-fold-toggle" id="recFoldToggle" aria-expanded="true" title="과일 목록 접기" aria-label="과일 목록 접기">접기</button>
         </div>
 
@@ -4447,8 +4451,7 @@ html[data-live-theme] body.live-mode #recSheetPanel > .rec-panel-heading :is(#re
       <div class="fruit-options-heading">
         <strong>과일 옵션</strong><button type="button" id="fruitOptionsFold" class="rec-fold-toggle" aria-expanded="true" aria-controls="fruitOptionsBody" title="과일 옵션 접기" aria-label="과일 옵션 접기">접기</button>
       </div>
-      <div id="fruitOptionsSummary" class="fruit-options-summary" hidden aria-live="off"></div>
-      <div id="fruitOptionsQuickCombos" class="fruit-options-summary" hidden><div class="fruit-option-summary-row"><div class="fruit-exclude-heading"><strong>혼합 지연 (연출)</strong><button type="button" class="btn btn-secondary fruit-exclude-reset" data-exclude-reset="defer" title="혼합 지연 (연출) 선택 초기화" aria-label="혼합 지연 (연출) 선택 초기화">초기화</button></div><details class="fruit-multi-combo" id="fruitDeferCombo"><summary aria-label="혼합 지연 과일 복수 선택"><span id="fruitDeferComboText">선택 없음</span><span class="fruit-combo-arrow" aria-hidden="true">▾</span></summary><div class="fruit-checkbox-list" id="fruitDeferCheckboxList" role="group" aria-label="혼합 지연 과일 선택"></div></details></div>
+      <div id="fruitOptionsQuickCombos" class="fruit-options-summary" hidden><div class="fruit-option-summary-row"><strong>과일 선택</strong><select id="recFruitQuickSelect" class="rec-select-input" aria-label="포함수 과일 선택"><option value="">과일 선택</option></select></div><div class="fruit-option-summary-row"><div class="fruit-exclude-heading"><strong>혼합 지연 (연출)</strong><button type="button" class="btn btn-secondary fruit-exclude-reset" data-exclude-reset="defer" title="혼합 지연 (연출) 선택 초기화" aria-label="혼합 지연 (연출) 선택 초기화">초기화</button></div><details class="fruit-multi-combo" id="fruitDeferCombo"><summary aria-label="혼합 지연 과일 복수 선택"><span id="fruitDeferComboText">선택 없음</span><span class="fruit-combo-arrow" aria-hidden="true">▾</span></summary><div class="fruit-checkbox-list" id="fruitDeferCheckboxList" role="group" aria-label="혼합 지연 과일 선택"></div></details></div>
 <div class="fruit-option-summary-row"><div class="fruit-exclude-heading"><strong>번호 실제 제외</strong><button type="button" class="btn btn-secondary fruit-exclude-reset" data-exclude-reset="remove" title="번호 실제 제외 선택 초기화" aria-label="번호 실제 제외 선택 초기화">초기화</button></div><details class="fruit-multi-combo" id="fruitRemoveCombo"><summary aria-label="실제 제외 과일 복수 선택"><span id="fruitRemoveComboText">선택 없음</span><span class="fruit-combo-arrow" aria-hidden="true">▾</span></summary><div class="fruit-checkbox-list" id="fruitRemoveCheckboxList" role="group" aria-label="실제 제외 과일 선택"></div></details></div></div>
       <div id="fruitOptionsBody">
       <div class="section-title"><span>포함수 과일</span><input type="checkbox" id="multiSheetCheck" hidden disabled></div>
@@ -7631,7 +7634,6 @@ ${pastHtml}
    if(idx>=0)applySpecificRecommendedCombo(currentRecommendedCombos[idx],idx);
  });
  function refresh(){
-   if(quick)quick.hidden=!panel.classList.contains('is-collapsed');
    if(!panel.classList.contains('is-collapsed'))return;
    const selected = getSelectedRecommendedCombo();
    if (!selected) {
@@ -7657,10 +7659,9 @@ ${pastHtml}
 (function setupFruitOptionsFold(){
   const toggle = document.getElementById("fruitOptionsFold");
   const body = document.getElementById("fruitOptionsBody");
-  const summary = document.getElementById("fruitOptionsSummary");
   const quickCombos = document.getElementById("fruitOptionsQuickCombos");
   const quickSlots = ["fruitDeferCombo","fruitRemoveCombo"].map(id=>document.getElementById(id));
-  if (!toggle || !body || !summary || !quickCombos) return;
+  if (!toggle || !body || !quickCombos) return;
   // Behave like a native select without giving up multi-select checkboxes.
   const settingsDialog=document.getElementById("studioSettingsDialog");
   const GAP=4, MAX_HEIGHT=260;
@@ -7715,35 +7716,11 @@ ${pastHtml}
     for(const combo of quickSlots)if(combo)combo.open=false;
     quickCombos.hidden=!body.hidden;
   }
-  function refresh(){
-    if (!body.hidden) return;
-    const rows = [];
-    const presets = getEffectiveSheetPresets();
-    const fruitNames = [...selectedSheetIndices].sort((a,b)=>a-b).map(i=>presets[i]).filter(Boolean).map(p=>getFruitLabel(p.name));
-    if (fruitNames.length) {
-      rows.push(["과일 선택", fruitNames.join(" + ")]);
-    }
-    const key = JSON.stringify(rows);
-    if (summary.dataset.renderKey === key) return;
-    summary.dataset.renderKey = key;
-    summary.replaceChildren();
-    if (!rows.length) {
-      const empty = document.createElement("div"); empty.className = "fruit-option-detail"; empty.textContent = "선택된 포함수 과일 없음"; summary.append(empty);
-    }
-    rows.forEach(([label, names]) => {
-      const row=document.createElement("div"); row.className="fruit-option-summary-row";
-      const heading=document.createElement("strong"); heading.textContent=label;
-      const fruits=document.createElement("div"); fruits.className="fruit-option-names"; fruits.textContent=names;
-      row.append(heading,fruits); summary.append(row);
-    });
-  }
   toggle.addEventListener("click", () => {
     body.hidden = !body.hidden;
-    summary.hidden = !body.hidden;
     syncQuickCombos();
     toggle.textContent = body.hidden ? "펼치기" : "접기";toggle.title=body.hidden?"과일 옵션 펼치기":"과일 옵션 접기";toggle.setAttribute("aria-label",toggle.title);
     toggle.setAttribute("aria-expanded", String(!body.hidden));
-    refresh();
   });
   document.querySelectorAll("[data-exclude-reset]").forEach(button=>{
     button.addEventListener("click",()=>{
@@ -7762,12 +7739,6 @@ ${pastHtml}
     });
   });
   toggle.click();
-  const observer=new MutationObserver(refresh);
-  ["sheetGrid","excludeSheetGrid","excludeRemoveSheetGrid","statusText","slipSheetLabel"].forEach(id=>{
-    const node=document.getElementById(id);
-    if (node) observer.observe(node,{childList:true,subtree:true,characterData:true,attributes:true});
-  });
-  document.addEventListener("change",refresh);
 })();
 </script>
 
