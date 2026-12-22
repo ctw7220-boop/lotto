@@ -4,6 +4,49 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style id="personalInitialPaint">
+html.personal-booting{background:#F5F5F3!important;}
+html.personal-booting body{opacity:0!important;visibility:hidden!important;pointer-events:none!important;}
+</style>
+<script>
+(function(){
+  const root=document.documentElement;
+  root.classList.add("personal-booting");
+  let layoutReady=false,dataReady=false,queued=false,finished=false,layoutTimeout=null;
+  function reveal(){
+    if(finished)return;
+    finished=true;
+    clearTimeout(layoutTimeout);
+    root.classList.remove("personal-booting");
+  }
+  function stageReveal(){
+    if(!layoutReady||queued||finished)return;
+    queued=true;
+    // Draw the prepared presentation before revealing it; the simulation loop is unchanged.
+    try{
+      if(!document.body.classList.contains("personal-maintenance-locked")&&typeof drawWorld==="function"&&!isGameScreenHidden())drawWorld();
+    }catch(_){}
+    requestAnimationFrame(()=>requestAnimationFrame(reveal));
+    // Background tabs may throttle animation frames.
+    setTimeout(reveal,250);
+  }
+  window.personalBootLayoutReady=function(){
+    if(layoutReady||finished)return;
+    layoutReady=true;
+    if(dataReady||document.body.classList.contains("personal-maintenance-locked"))stageReveal();
+    else layoutTimeout=setTimeout(stageReveal,1500);
+  };
+  window.personalBootDataReady=function(){
+    dataReady=true;
+    if(layoutReady){clearTimeout(layoutTimeout);stageReveal();}
+  };
+  // Never leave a blank page forever if a browser initialization error occurs.
+  document.addEventListener("DOMContentLoaded",()=>setTimeout(()=>{
+    if(!finished&&!layoutReady)reveal();
+  },8000),{once:true});
+})();
+</script>
+
   <title>넘버랩 1000</title>
   <style>
     :root {
@@ -7394,7 +7437,7 @@ ${pastHtml}
       updatePhysics(); if (!isGameScreenHidden()) { drawWorld(); }
       requestAnimationFrame(loop);
     }
-    updateSeriesCountDisplay(); updateGameSpeedDisplay(); syncGameScreenVisibility(); setupLocalJsonFilePickers(); loadPassJsonFromServer(); initXmasTreePinModal(); bindPatternFilterControls(); renderEmptySlots(); renderSlipPreview([]); syncGameControlsLockState(); updateGameClosedCountdownUI(); setInterval(updateGameClosedCountdownUI, 1000); loadAllSheetData().then(() => { updateTopInfoBar(`초기 분류: ${currentSheetName} · 후보 ${getFilteredCandidateNumbers(candidateList).length}개`, "대기"); updateGameClosedCountdownUI(); switchTopTab(activeTopTab); requestAnimationFrame(loop); });</script>
+    updateSeriesCountDisplay(); updateGameSpeedDisplay(); syncGameScreenVisibility(); setupLocalJsonFilePickers(); loadPassJsonFromServer(); initXmasTreePinModal(); bindPatternFilterControls(); renderEmptySlots(); renderSlipPreview([]); syncGameControlsLockState(); updateGameClosedCountdownUI(); setInterval(updateGameClosedCountdownUI, 1000); loadAllSheetData().then(() => { updateTopInfoBar(`초기 분류: ${currentSheetName} · 후보 ${getFilteredCandidateNumbers(candidateList).length}개`, "대기"); updateGameClosedCountdownUI(); switchTopTab(activeTopTab); requestAnimationFrame(loop); window.personalBootDataReady?.(); });</script>
 
 <script>
 /* 방송 전용: 원본 게임 탭을 바로 열고 기존 추첨 엔진을 그대로 사용 */
@@ -7542,7 +7585,7 @@ ${pastHtml}
     }
     optionCard.id='liveOptionsColumn';
     boardCard.id='liveGameColumn';
-    workspace.dataset.broadcastView='options';
+    workspace.dataset.broadcastView=activeTopTab==='game'?'all':'options';
     workspace.classList.add('live-three-column');
     workspace.dataset.liveLayoutReady = '1';
     renderHistory(); renderExcludedHistory();
@@ -7567,6 +7610,7 @@ ${pastHtml}
     window.addEventListener('resize', refreshResultSizing);
     if (window.ResizeObserver) new ResizeObserver(refreshResultSizing).observe(resultColumn);
     applyGameTabScheduleState();
+    window.personalBootLayoutReady?.();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arrangeLiveStudio, {once:true});
   else arrangeLiveStudio();
