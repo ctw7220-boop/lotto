@@ -4222,6 +4222,9 @@ html body .personal-repeat-controls-row #seriesStepInput{width:68px;min-width:0;
   html body .personal-repeat-controls-row .stepper-control{grid-template-columns:28px minmax(0,1fr) 28px;}
   html body #liveAirControls .live-air-setting-group .personal-repeat-controls-row{gap:4px!important;}
 }
+/* Match the increment dropdown to the full count stepper height. */
+html body .personal-repeat-controls-row .series-step-label{align-self:stretch!important;}
+html body .personal-repeat-controls-row #seriesStepInput{align-self:stretch!important;height:auto!important;box-sizing:border-box;}
 </style>
 <style id="personalMobileControlRefinements">
 /* Same dimensions for the round and fruit dropdowns. */
@@ -4519,7 +4522,7 @@ html[data-live-theme] body.live-mode #recSheetPanel > .rec-panel-heading :is(#re
     <div class="card board-wrap">
       <div id="hiddenScreenNotice"
         style="display:none; width:100%; padding:14px 16px; border-radius:12px; background:rgba(15,23,42,0.85); border:1px dashed rgba(250,204,21,0.45); color:#fef08a; font-size:0.82rem; align-items:center; justify-content:space-between; gap:10px;">
-        <span>⚡ <strong>게임 화면 숨김 모드</strong> — <span id="hiddenScreenModeDescription">번호를 즉시 추첨합니다.</span></span><button type="button"
+        <span>⚡ <strong>게임 화면 숨김 모드</strong> <span id="hiddenScreenModeDescription">(즉시추첨)</span></span><button type="button"
           class="btn btn-ghost" id="showGameScreenBtn" style="padding:5px 10px; font-size:0.74rem;">게임 화면 다시 보기</button>
       </div><canvas id="board" width="790" height="660" aria-label="45개 공 시각화, 실제 추첨은 선택한 과일 후보 번호만 사용"></canvas>
       <div id="inGameScreenControls"
@@ -4527,19 +4530,18 @@ html[data-live-theme] body.live-mode #recSheetPanel > .rec-panel-heading :is(#re
         <div class="section-title" style="margin-top:12px;"><span>게임 속도 조절</span><span
             style="font-size:0.69rem; color:#7dd3fc;">최소 ~ 고속 단계 조절</span></div>
         <div class="row-actions" style="margin-top:4px; align-items:center; justify-content:space-between;">
-          <div style="font-size:0.78rem; color:#e2e8f0; display:inline-flex; align-items:center; gap:6px;"><span>현재
-              속도:</span>
+          <div style="font-size:0.78rem; color:#e2e8f0; display:inline-flex; align-items:center; gap:6px;">
             <div class="stepper-control" role="group" aria-label="게임 속도 조절"><button type="button" class="stepper-btn"
                 id="speedDownBtn" title="속도 낮추기 (최소 0.6x)">−</button><span class="stepper-val" id="gameSpeedVal">1.5x
                 (기본)</span><button type="button" class="stepper-btn" id="speedUpBtn" title="속도 올리기 (최대 4.0x)">+</button>
             </div>
-          </div><span id="gameSpeedHint" style="font-size:0.7rem; color:#94a3b8;">기본 속도</span>
+          </div>
         </div>
         <div class="row-actions" style="margin-top:6px; align-items:center; justify-content:space-between;"><label
             id="hideGameScreenLabel" title="게임 화면을 숨기면 즉시 추첨합니다."
             style="font-size:0.76rem; color:#fde047; display:inline-flex; align-items:center; gap:6px; cursor:pointer; user-select:none;"><input
               type="checkbox" id="hideGameScreenChk"
-              style="accent-color:#facc15; width:15px; height:15px; cursor:pointer;" /><span>게임 화면 숨기기</span></label><span id="instantModeBadge" style="font-size:0.69rem; color:#94a3b8;">화면 표시 중</span>
+              style="accent-color:#facc15; width:15px; height:15px; cursor:pointer;" /><span>게임 화면 숨기기</span></label>
         </div>
         <div class="section-title series-step-heading" style="margin-top:12px;"><span>선택 연속게임 설정</span></div>
         <div class="row-actions personal-repeat-controls-row" style="margin-top:4px; align-items:center;">
@@ -4582,7 +4584,6 @@ html[data-live-theme] body.live-mode #recSheetPanel > .rec-panel-heading :is(#re
           <div class="excluded-history-header"><span>🚫 제외 번호 분류</span><span
               style="font-size:0.72rem; color:#fecaca;" id="excludedCountBadge">제외 0건</span></div>
           <div class="excluded-history-list" id="excludedHistoryList">
-            <div style="color:#94a3b8; font-size:0.74rem; padding:4px 2px;">기준 % 미만으로 제외된 번호 조합이 없습니다.</div>
           </div>
         </div>
       </div>
@@ -6061,7 +6062,6 @@ ${pastHtml}
       if (badge) badge.textContent = `제외 ${excludedHistoryRecords.length}건`;
       if (!list) return;
       renderBroadcastHistoryList(list, excludedHistoryRecords, true);
-      if (!excludedHistoryRecords.length) list.innerHTML = '<div class="broadcast-empty">기준 % 미만으로 제외된 번호 조합이 없습니다.</div>';
     }
     function finishRace() {
       const gameFinishedWallMs=Date.now(), gameFinishedMonoMs=performance.now();
@@ -6105,7 +6105,6 @@ ${pastHtml}
       const badge = document.getElementById("normalCountBadge");
       if (badge) badge.textContent = historyRecords.length + "건";
       renderBroadcastHistoryList(list, historyRecords, false);
-      if (!historyRecords.length) list.innerHTML = '<div class="broadcast-empty">아직 추첨 기록이 없습니다.</div>';
     }
     function drawWorld(){drawDrum();}
     const MIN_SERIES_COUNT = 5;
@@ -6144,15 +6143,13 @@ ${pastHtml}
       }
     }
     function updateGameSpeedDisplay() {
-      SLOW_SPEED_MULT = GAME_SPEED_OPTIONS[gameSpeedIndex]; const valEl = document.getElementById("gameSpeedVal"); const hintEl = document.getElementById("gameSpeedHint"); if (valEl) { const tag = gameSpeedIndex === 0 ? "최소" : (gameSpeedIndex === 2 ? "기본" : (gameSpeedIndex >= GAME_SPEED_OPTIONS.length - 1 ? "최고" : "")); valEl.textContent = tag ? `${SLOW_SPEED_MULT.toFixed(1)}x (${tag})` : `${SLOW_SPEED_MULT.toFixed(1)}x`; }
-      if (hintEl) { if (gameSpeedIndex === 0) hintEl.textContent = "초저속 모드 (0.6x)"; else if (gameSpeedIndex < 2) hintEl.textContent = "저속 모드"; else if (gameSpeedIndex === 2) hintEl.textContent = "기본 속도"; else if (gameSpeedIndex < GAME_SPEED_OPTIONS.length - 1) hintEl.textContent = "가속 모드"; else hintEl.textContent = "초고속 모드 (4.0x)"; }
+      SLOW_SPEED_MULT = GAME_SPEED_OPTIONS[gameSpeedIndex]; const valEl = document.getElementById("gameSpeedVal"); if (valEl) { const tag = gameSpeedIndex === 0 ? "최소" : (gameSpeedIndex === 2 ? "기본" : (gameSpeedIndex >= GAME_SPEED_OPTIONS.length - 1 ? "최고" : "")); valEl.textContent = tag ? `${SLOW_SPEED_MULT.toFixed(1)}x (${tag})` : `${SLOW_SPEED_MULT.toFixed(1)}x`; }
     }
     function syncGameScreenVisibility() {
-      const hidden = isGameScreenHidden(); const notice = document.getElementById("hiddenScreenNotice"); const badge = document.getElementById("instantModeBadge"); if (canvas) { canvas.style.display = hidden ? "none" : "block"; }
+      const hidden = isGameScreenHidden(); const notice = document.getElementById("hiddenScreenNotice"); if (canvas) { canvas.style.display = hidden ? "none" : "block"; }
       if (notice) { notice.style.display = hidden ? "flex" : "none"; }
       const desc=document.getElementById("hiddenScreenModeDescription");
-      if(desc)desc.textContent="번호를 즉시 추첨합니다.";
-      if (badge) { badge.textContent = hidden ? "숨김 · 즉시 추첨" : "화면 표시 중"; badge.style.color = hidden ? "#fde047" : "#94a3b8"; }
+      if(desc)desc.textContent="(즉시추첨)";
       document.dispatchEvent(new Event("gamevisibilitychange"));
       if (isRunning) {
         document.getElementById("statusText").textContent = hidden
@@ -7526,9 +7523,7 @@ ${pastHtml}
       }
       if (hideRow) {
         const hideLabel = hideRow.querySelector('#hideGameScreenLabel');
-        const instantBadge = hideRow.querySelector('#instantModeBadge');
         if (hideLabel) airControls.appendChild(hideLabel);
-        if (instantBadge) airControls.appendChild(instantBadge);
       }
       if (repeatHeading && repeatRow) {
         const group = document.createElement('div'); group.className = 'live-air-setting-group';
