@@ -3914,7 +3914,7 @@ body.live-mode #liveAirControls .live-air-setting-group .series-step-heading,.se
     font-size:0.8125rem!important;line-height:1.35!important;
   }
   html.compact-mobile-browser:not(.kakaotalk-browser) #fruitInfoDialog #fruitInfoTableWrap:not(.with-ranks):not(.with-fruit-patterns) #fruitInfoTable{
-    min-width:32.5rem!important;max-width:none!important;
+    min-width:0!important;max-width:100%!important;
   }
   html.compact-mobile-browser:not(.kakaotalk-browser) #fruitInfoDialog #fruitInfoTable :is(th,td){
     font-size:0.875rem!important;line-height:1.4!important;
@@ -4273,6 +4273,29 @@ html[data-live-theme] body.live-mode #recSheetPanel > .rec-panel-heading :is(#re
 }
 @media(max-width:900px){
   #fruitInfoDialog[data-fruit-kind] #fruitInfoItems{grid-template-columns:repeat(2,minmax(0,1fr))!important;}
+}
+</style>
+
+<style id="mobileFruitTableFit">
+/* Basic four-column records fit the mobile viewport; detailed records still scroll horizontally. */
+@media(max-width:900px){
+ #fruitInfoDialog #fruitInfoTableWrap:not(.with-ranks):not(.with-fruit-patterns),
+ html.compact-mobile-browser:not(.kakaotalk-browser) #fruitInfoDialog #fruitInfoTableWrap:not(.with-ranks):not(.with-fruit-patterns){
+   width:100%!important;min-width:0!important;max-width:100%!important;
+ }
+ #fruitInfoDialog #fruitInfoTableWrap:not(.with-ranks):not(.with-fruit-patterns) #fruitInfoTable,
+ html.compact-mobile-browser:not(.kakaotalk-browser) #fruitInfoDialog #fruitInfoTableWrap:not(.with-ranks):not(.with-fruit-patterns) #fruitInfoTable{
+   width:100%!important;min-width:0!important;max-width:100%!important;table-layout:fixed!important;
+ }
+ #fruitInfoDialog #fruitInfoTableWrap:not(.with-ranks):not(.with-fruit-patterns) #fruitInfoTable :is(th,td),
+ html.compact-mobile-browser:not(.kakaotalk-browser) #fruitInfoDialog #fruitInfoTableWrap:not(.with-ranks):not(.with-fruit-patterns) #fruitInfoTable :is(th,td){
+   min-width:0!important;white-space:normal!important;overflow-wrap:anywhere!important;
+   box-sizing:border-box!important;padding:6px 3px!important;font-size:.82rem!important;line-height:1.3!important;
+ }
+ #fruitInfoDialog #fruitInfoTableWrap:not(.with-ranks):not(.with-fruit-patterns) #fruitInfoTable th:nth-child(1){width:23%!important}
+ #fruitInfoDialog #fruitInfoTableWrap:not(.with-ranks):not(.with-fruit-patterns) #fruitInfoTable th:nth-child(2){width:16%!important}
+ #fruitInfoDialog #fruitInfoTableWrap:not(.with-ranks):not(.with-fruit-patterns) #fruitInfoTable th:nth-child(3){width:37%!important}
+ #fruitInfoDialog #fruitInfoTableWrap:not(.with-ranks):not(.with-fruit-patterns) #fruitInfoTable th:nth-child(4){width:24%!important}
 }
 </style>
 </head>
@@ -4651,7 +4674,7 @@ html[data-live-theme] body.live-mode #recSheetPanel > .rec-panel-heading :is(#re
         <div class="pagination-controls" id="fruitInfoPager"></div>
       </section>
     </div>
-    <p class="fruit-info-note">패턴 비율은 해당 회차 이전 기록만 기준으로 합니다. 반복구간 비율은 같은 간격에 해당한 과거 회차의 적중률이며, 실제 당첨 확률을 뜻하지 않습니다. 제외수의 0개는 1개 이상 겹침의 반대 비율이며, 지연 대상의 겹침은 실제 제거를 뜻하지 않습니다.</p>
+    <p class="fruit-info-note">패턴 비율은 해당 회차 이전 기록만 기준으로 합니다. 반복구간 비율은 같은 간격에 해당한 과거 회차의 적중률이며, 실제 당첨 확률을 뜻하지 않습니다. 제외수는 과거 0개 겹침 비율이 높은 순서입니다. 0개는 1개 이상 겹침의 반대 비율이며, 지연 대상의 겹침은 실제 제거를 뜻하지 않습니다.</p>
   </dialog>
 
   <dialog id="slipGalleryDialog" aria-labelledby="slipGalleryTitle">
@@ -4863,9 +4886,22 @@ html[data-live-theme] body.live-mode #recSheetPanel > .rec-panel-heading :is(#re
     }
 
     // Presentation order only: the original preset indices remain the selection identity.
-    function orderedExcludeFruitNames(names){
+    function excludeInfoTargetRound(parsed){
+      return parseRoundNumber(parsed.predRow?.roundText);
+    }
+    function orderedExcludeFruitNames(names,mode="defer"){
       const ordinal=name=>Number(String(name).match(/^\d+/)?.[0]||0);
-      return [...names].sort((a,b)=>ordinal(a)-ordinal(b)||String(a).localeCompare(String(b),"ko-KR"));
+      const width=excludeRankLimit(mode);
+      const entries=names.map(name=>{
+        const parsed=getCachedParsedSheet(EXCLUDE_STORE,name,true);
+        const stat=excludeRepeatEstimate(parsed,excludeInfoTargetRound(parsed),width).one;
+        return {name,rate:stat?.ready&&Number.isFinite(stat.rate)?1-stat.rate:null};
+      });
+      return entries.sort((a,b)=>{
+        if(a.rate!==null&&b.rate!==null&&a.rate!==b.rate)return b.rate-a.rate;
+        if((a.rate!==null)!==(b.rate!==null))return a.rate!==null?-1:1;
+        return ordinal(a.name)-ordinal(b.name)||String(a.name).localeCompare(String(b.name),"ko-KR");
+      }).map(e=>e.name);
     }
     function orderedIncludeFruitNames(names,ranked){
       const order=new Map((ranked||[]).map((f,i)=>[f.name,i]));
@@ -5028,8 +5064,8 @@ html[data-live-theme] body.live-mode #recSheetPanel > .rec-panel-heading :is(#re
       }
     }
     function renderExcludeSheetSelector() {
-      const grid = document.getElementById("excludeSheetGrid"); const badge = document.getElementById("excludeDeferBadge"); const summary = document.getElementById("excludeDeferSummary"); const removeGrid = document.getElementById("excludeRemoveSheetGrid"); const removeBadge = document.getElementById("excludeRemoveBadge"); const removeSummary = document.getElementById("excludeRemoveSummary"); const excludeSheets=orderedExcludeFruitNames(classifyIncludeExcludeSheets().excludeSheets); selectedExcludeSheetNames = selectedExcludeSheetNames.filter(name => excludeSheets.includes(name)); selectedExcludeRemoveSheetNames = selectedExcludeRemoveSheetNames.filter(name => excludeSheets.includes(name)); if (grid) {
-        grid.innerHTML = ""; excludeSheets.forEach(sheetName => {
+      const grid = document.getElementById("excludeSheetGrid"); const badge = document.getElementById("excludeDeferBadge"); const summary = document.getElementById("excludeDeferSummary"); const removeGrid = document.getElementById("excludeRemoveSheetGrid"); const removeBadge = document.getElementById("excludeRemoveBadge"); const removeSummary = document.getElementById("excludeRemoveSummary"); const {excludeSheets}=classifyIncludeExcludeSheets();const deferOrder=orderedExcludeFruitNames(excludeSheets,"defer"),removeOrder=orderedExcludeFruitNames(excludeSheets,"remove"); selectedExcludeSheetNames = selectedExcludeSheetNames.filter(name => excludeSheets.includes(name)); selectedExcludeRemoveSheetNames = selectedExcludeRemoveSheetNames.filter(name => excludeSheets.includes(name)); if (grid) {
+        grid.innerHTML = ""; deferOrder.forEach(sheetName => {
           const isSelected = selectedExcludeSheetNames.includes(sheetName); const btn = document.createElement("button"); btn.type = "button"; btn.className = "exclude-sheet-btn" + (isSelected ? " active" : ""); btn.textContent = getFruitLabel(sheetName); btn.dataset.fruitKey=sheetName; btn.setAttribute("aria-pressed",String(isSelected)); btn.onclick = () => {
             if (isSelected) { selectedExcludeSheetNames = selectedExcludeSheetNames.filter(n => n !== sheetName); } else { selectedExcludeSheetNames.push(sheetName); }
             renderExcludeSheetSelector(); if (!isRunning) { setupBalls(false); }
@@ -5041,7 +5077,7 @@ html[data-live-theme] body.live-mode #recSheetPanel > .rec-panel-heading :is(#re
         if (!selectedExcludeSheetNames.length) { summary.textContent = "선택한 과일에 포함된 공의 혼합 연출만 느려집니다. 번호 선정에는 영향이 없습니다."; } else { const deferredNums = activeNums.filter(n => getExcludeDeferScore(n) > 0); summary.textContent = `지연 적용 중 (${selectedExcludeSheetNames.length}개 과일) · 대상 번호 ${deferredNums.length}개 (화면 연출만)`; }
       }
       if (removeGrid) {
-        removeGrid.innerHTML = ""; excludeSheets.forEach(sheetName => {
+        removeGrid.innerHTML = ""; removeOrder.forEach(sheetName => {
           const isSelected = selectedExcludeRemoveSheetNames.includes(sheetName); const btn = document.createElement("button"); btn.type = "button"; btn.className = "exclude-remove-btn" + (isSelected ? " active" : ""); btn.textContent = getFruitLabel(sheetName); btn.dataset.fruitKey=sheetName; btn.setAttribute("aria-pressed",String(isSelected)); btn.onclick = () => {
             if (isSelected) { selectedExcludeRemoveSheetNames = selectedExcludeRemoveSheetNames.filter(n => n !== sheetName); } else { selectedExcludeRemoveSheetNames.push(sheetName); }
             renderExcludeSheetSelector(); syncCandidateListWithExcludeFilter(true);
@@ -5056,8 +5092,8 @@ html[data-live-theme] body.live-mode #recSheetPanel > .rec-panel-heading :is(#re
             : `제거 적용 중 (${selectedExcludeRemoveSheetNames.length}개 과일) · 제거 대상 번호 없음`;
         }
       }
-      syncFruitComboCheckboxes("Defer",grid,excludeSheets,selectedExcludeSheetNames);
-      syncFruitComboCheckboxes("Remove",removeGrid,excludeSheets,selectedExcludeRemoveSheetNames);
+      syncFruitComboCheckboxes("Defer",grid,deferOrder,selectedExcludeSheetNames);
+      syncFruitComboCheckboxes("Remove",removeGrid,removeOrder,selectedExcludeRemoveSheetNames);
       for(const [mode,names] of [["Defer",selectedExcludeSheetNames],["Remove",selectedExcludeRemoveSheetNames]]){
         const label=document.getElementById("fruit"+mode+"ComboText");
         if(label){label.textContent=names.length?names.map(getFruitLabel).join(" · "):"선택 없음";label.title=label.textContent;}
@@ -7712,11 +7748,11 @@ ${pastHtml}
   const autoSeconds=document.getElementById("fruitAutoSeconds");
   const autoRepeat=document.getElementById("fruitAutoRepeat");
   let fruitAutoRunning=false,fruitAutoQueue=[],fruitAutoIndex=0,fruitAutoTimer=null,fruitAutoDeadline=0;
-  function fruitNamesFor(group){
+  function fruitNamesFor(group,mode=excludeViewMode){
     const store=group==="exclude"?EXCLUDE_STORE:INCLUDE_STORE;
     const mapping=group==="exclude"?EXCLUDE_FRUIT_SHEET_MAP:FRUIT_SHEET_MAP;
     const keys=Object.keys(store||{}),names=keys.length?keys:Object.keys(mapping);
-    return group==="exclude"?orderedExcludeFruitNames(names):names.slice();
+    return group==="exclude"?orderedExcludeFruitNames(names,mode):names.slice();
   }
   function stopFruitAuto(){
     fruitAutoRunning=false;
@@ -7754,7 +7790,7 @@ ${pastHtml}
     // Avoid a competing modal when a draw or five-game preview is in progress.
     if(isRunning||autoQueue>0||autoPlanRunning||broadcastPreviewActive||pendingDropTimerId!==null)return;
     stopFruitAuto();
-    fruitAutoQueue=[...orderedIncludeFruitNames(fruitNamesFor("include"),computeIndividualFruitRanks(getRecentRoundLimit())).map(name=>({kind:"include",name})),...["defer","remove"].flatMap(mode=>fruitNamesFor("exclude").map(name=>({kind:"exclude",name,mode})))];
+    fruitAutoQueue=[...orderedIncludeFruitNames(fruitNamesFor("include"),computeIndividualFruitRanks(getRecentRoundLimit())).map(name=>({kind:"include",name})),...["defer","remove"].flatMap(mode=>fruitNamesFor("exclude",mode).map(name=>({kind:"exclude",name,mode})))];
     if(!fruitAutoQueue.length)return;
     fruitAutoIndex=0;showDetails=false;fruitAutoRunning=true;autoFold.hidden=false;setFruitAutoFold(false);
     showFruitAutoItem();
@@ -7845,7 +7881,7 @@ ${pastHtml}
   }
 
   function renderExcludeRepeatCard(card,parsed,width,mode){
-    const target=parseRoundNumber(parsed.predRow?.roundText);
+    const target=excludeInfoTargetRound(parsed);
     const t=excludeRepeatEstimate(parsed,target,width);
     let label=card.querySelector(".fruit-info-exclude-repeat");
     if(!label){label=document.createElement("span");label.className="fruit-info-trend fruit-info-exclude-repeat";card.append(label);}
@@ -7893,7 +7929,14 @@ ${pastHtml}
     const rows=parsed.drawRows || [];
     const isTemporary=String(parsed.metaText||"").includes("임시 기본값");
     const exclude=kind==="exclude",mode=exclude?excludeViewMode:null,rankWidth=infoRankWidth(parsed,mode,popupRank);
-    syncExcludeModePicker();refreshFruitLatestCards();
+    syncExcludeModePicker();
+    if(exclude){
+      const byName=new Map(Array.from(items.querySelectorAll("button[data-fruit-key]")).map(btn=>[btn.dataset.fruitKey,btn]));
+      orderedExcludeFruitNames(Array.from(byName.keys()),mode).forEach((name,i)=>{
+        const btn=byName.get(name);if(items.children[i]!==btn)items.insertBefore(btn,items.children[i]||null);
+      });
+    }
+    refreshFruitLatestCards();
     range.textContent=isTemporary?"임시 예시 데이터":"";
     range.hidden=!isTemporary;
     const labels=["회차",exclude?"당첨번호 겹침수":"적중수",exclude?"겹친 번호":"적중번호","보너스 번호"];
